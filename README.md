@@ -1,10 +1,10 @@
 # Closeveo
 
-Closeveo is a B2B sales CRM built with [Jetveo](https://jetveo-web.vercel.app/). Try it locally with fictional sales data.
+Closeveo is a B2B sales CRM built with [Jetveo](https://jetveo.io/). Try it locally with fictional sales data.
 
 ## Run the demo
 
-1. [Install the Jetveo CLI](https://jetveo-web.vercel.app/starter#install). Skip the starter app.
+1. [Install the Jetveo CLI](https://jetveo.io/starter#install). Skip the starter app.
 2. [Download Closeveo](https://github.com/Alfaveo/Closeveo/archive/refs/heads/main.zip) and unzip it.
 3. Open a terminal in the extracted `Closeveo-main/app` folder and run
 
