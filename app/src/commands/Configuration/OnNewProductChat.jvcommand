@@ -1,0 +1,20 @@
+title:
+  text: On New Product Chat
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var chat = model.Entity;
+      if (ProductChatUtils.IsFromAssistant(chat))
+          return;
+      ProductChatUtils.Answer(db, chat);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ProductChat
+      defaultLabel:
+        text: Entity

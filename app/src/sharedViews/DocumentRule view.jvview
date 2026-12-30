@@ -1,0 +1,28 @@
+entity: DocumentRule
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DocumentStatus
+              options: (rule, db, ctx) => DocumentStatus.AllEntries.Where(x => x == DocumentStatus.CONFIRMED || x == DocumentStatus.SENT || x == DocumentStatus.SIGNED)
+              tooltip:
+                text: The rule runs once per document, also when it goes back to a draft and is confirmed again.
+          - - type: Field
+              property: MoveToNextStage
+      - type: Field
+        property: NextActivities
+        options: |-
+          (rule, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx)
+              .Where(x => !x.Archived && x.StepOperation != StepOperation.DOCUMENT_FILL
+                  && (x.Product == null || rule.DocumentTemplate == null || rule.DocumentTemplate.Product == null || x.Product == rule.DocumentTemplate.Product
+                      || x.Product == rule.DocumentTemplate.Product.ParentProduct))
+              .OrderBy(x => x.Name)
+      - type: Field
+        property: NextTemplates
+        options: |-
+          (rule, db, ctx) => Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx)
+              .Where(x => !x.Archived && x != rule.DocumentTemplate
+                  && (x.Product == null || rule.DocumentTemplate == null || rule.DocumentTemplate.Product == null || x.Product == rule.DocumentTemplate.Product))
+              .OrderBy(x => x.Name)

@@ -1,0 +1,48 @@
+entity: ErpLink
+entityPage: Detail
+address: erplink-detail
+elements:
+  - type: PageHeader
+    title: (erpLink, db, ctx) => SettingsUi.ErpLinkTitle(erpLink)
+    subtitle: (erpLink, db, ctx) => SettingsUi.ErpLinkSubtitle(erpLink)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: ErpLink list
+        icon: ArrowLeft
+        label:
+          text: All ERP links
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content: (erpLink, db, ctx) => erpLink.LastError
+        notificationBoxType: Error
+        visible: (erpLink, db, ctx) => !string.IsNullOrWhiteSpace(erpLink.LastError)
+      - type: PageView
+        enabled: false
+        elements:
+          - type: Stack
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Deal
+                      options: (item, db, ctx) => Scope.DealOptions(db.DealSet, db, ctx, item.Deal)
+                    - type: Field
+                      property: Company
+                      options: (item, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+                  - - type: Field
+                      property: Code
+                    - type: Field
+                      property: LocalId
+              - type: Field
+                property: Detail
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: ErpId
+                  - - type: Field
+                      property: Fingerprint
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

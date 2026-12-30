@@ -1,0 +1,1717 @@
+model:
+  attributes:
+    - type: Bool
+      name: ShowExportPreview
+      defaultLabel:
+        text: Show what will be exported
+    - type: DateTime
+      name: AfterDate
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: After Date
+    - type: DateTime
+      name: BeforeDate
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Before Date
+  references:
+    - type: CodebookManyToMany
+      name: ActivityTypes
+      codebook: ActivityType
+      defaultLabel:
+        text: Activity Types
+    - type: EntityManyToMany
+      name: Products
+      entity: Product
+      defaultLabel:
+        text: Products
+address: standalone/settings
+elements:
+  - type: PageHeader
+    title:
+      text: Settings
+    subtitle: (model, db, ctx) => SettingsUi.TenantLine(db, ctx)
+    visual:
+      type: Icon
+      icon: Cogs
+    endActions:
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: Calendar
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+        label:
+          text: Calendar
+        icon: Calendar
+  - type: TabContainer
+    tabs:
+      - label:
+          text: Company
+        icon: Building
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Link
+                    page: Tenant detail
+                    entity: (model, db, ctx) => TenantContext.Current(db, ctx)
+                    label:
+                      text: Tenant record
+                    icon: Building
+                    visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Operator.Is(db, ctx)
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: Tenant detail
+                    entity: (model, db, ctx) => TenantContext.Current(db, ctx)
+                    label:
+                      text: Edit
+                    icon: Edit
+                    visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.TenantManage)
+          - type: PageView
+            entity: Tenant
+            value: (model, db, ctx) => TenantContext.Current(db, ctx)
+            visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null
+            enabled: false
+            sharedView: Tenant view
+      - label:
+          text: Users and access
+        icon: UserCircle
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db) || Access.Can(ctx, db, Permission.MembersManage)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: ExecuteCommand
+                    style: Secondary
+                    command: GetAppUsers
+                    invokeMode: ExecuteWithoutValidation
+                    label:
+                      text: Load users
+                    icon: Redo
+                    visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.MembersManage)
+                    completion: Stay
+                  - type: Button
+                    style: Primary
+                    action: OpenPage
+                    page: TenantMembership create
+                    openTarget: Modal
+                    label:
+                      text: Add member
+                    icon: Create
+                    visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.MembersManage)
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+          - type: Text
+            style: Quoted
+            content: (model, db, ctx) => App.Translations.Tenancy.UsersNote
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            pageSize: 50
+            margin:
+              top: Md
+            label:
+              text: Users
+            dataSource: (model, db, ctx) => TenantAdmin.CurrentMembers(db.TenantMembershipSet, db, ctx)
+            entity: TenantMembership
+            columns:
+              - type: Entity
+                name: Member
+                label:
+                  text: Member
+                value: (membership, model, db, ctx) => membership
+                display: (membership, model, db, ctx) => membership.User.Name
+                detailPage: TenantMembership detail
+                openTarget: Modal
+              - type: Text
+                name: E_mail
+                label:
+                  text: E-mail
+                value: (membership, model, db, ctx) => membership.User.Email
+              - type: Text
+                name: Access
+                label:
+                  text: Access level
+                value: (membership, model, db, ctx) => membership.Role.Name
+              - type: Text
+                name: Active
+                label:
+                  text: Active
+                value: "(membership, model, db, ctx) => membership.Active ? App.Translations.Tenancy.ValueActive : App.Translations.Tenancy.ValueInactive"
+              - type: Action
+                name: Actions
+                actions:
+                  - actionType: OpenPage
+                    page: User detail
+                    entity: (row, model, db, ctx) => row.User
+                    label:
+                      text: Profile
+                    icon: UserCircle
+            filtersView:
+              elements:
+                - type: Stack
+            density: Comfortable
+            editMode: FocusToEdit
+      - label:
+          text: Modules
+        icon: Cube
+        visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.IntegrationsManage)
+        elements:
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => ModuleCatalog.CardsHtml(db, ctx)
+            stylesheet: (model, db, ctx) => ModuleCatalog.Css()
+      - label:
+          text: Products and pricing
+        icon: Socks
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: Product create
+                    label:
+                      text: New product
+                    icon: Create
+                    visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: PriceTier create
+                    openTarget: Modal
+                    label:
+                      text: New price tier
+                    icon: Create
+                    visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: PriceItem create
+                    label:
+                      text: New price item
+                    icon: Create
+                    visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Products
+            visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+            dataSource: (_, db, ctx) => Scope.Products(db.ProductSet, db, ctx)
+            entity: Product
+            defaultSortColumn: Product
+            columns:
+              - type: Entity
+                name: Product
+                label:
+                  text: Product
+                value: (item, model, db, ctx) => item
+                display: '(item, model, db, ctx) => string.IsNullOrWhiteSpace(item.Name) ? "Detail" : item.Name'
+                detailPage: Product detail
+              - type: Entity
+                name: ParentProduct
+                label:
+                  text: Parent Product
+                value: (product, model, db, ctx) => product.ParentProduct
+                display: (product, model, db, ctx) => product.ParentProduct.Name
+                detailPage: Product detail
+              - type: Text
+                name: Members
+                label:
+                  text: Members
+                value: (product, model, db, ctx) => string.Join(", ", product.Members.Select(u => u.Name))
+                sortable: false
+              - type: Document
+                name: Logo
+                label:
+                  text: Logo
+                value: (product, model, db, ctx) => product.Logo
+                display: '(document) => document == null ? "" : document.FileName'
+              - type: Document
+                name: ProductCSSFile
+                label:
+                  text: Product CSS File
+                value: (product, model, db, ctx) => product.ProductCSSFile
+                display: '(document) => document == null ? "" : document.FileName'
+              - type: Text
+                name: Currency
+                label:
+                  text: Currency
+                value: (product, model, db, ctx) => product.Currency.Name
+              - type: Entity
+                name: DealSummaryPrompt
+                label:
+                  text: Deal Summary Prompt
+                value: (product, model, db, ctx) => product.DealSummaryPrompt
+                display: (product, model, db, ctx) => product.DealSummaryPrompt.Name
+                detailPage: Prompt detail
+              - type: Document
+                name: RefLogo
+                label:
+                  text: RefLogo
+                value: (product, model, db, ctx) => product.RefLogo
+                display: '(document) => document == null ? "" : document.FileName'
+              - type: Text
+                name: Archived
+                label:
+                  text: Archived
+                value: "(product, model, db, ctx) => product.Archived ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                customSort: (product, model, db, ctx) => product.Archived
+            highlights:
+              - name:
+                  text: Archived
+                shading: Secondary
+                when: (product, model, db, ctx) => product.Archived
+            filters:
+              - name: Name
+                label:
+                  text: Name
+                constraint: Contains
+                value: (product) => product.Name
+              - name: ParentProduct
+                label:
+                  text: Parent product
+                constraint: AnyOf
+                value: (product) => product.ParentProduct
+              - name: Archived
+                label:
+                  text: Archived
+                value: (product) => product.Archived
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Name
+                    - - type: Field
+                        property: ParentProduct
+                        options: (filter, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+                    - - type: Field
+                        property: Archived
+                        value: (filterModel, db, ctx) => false
+            batchActions:
+              - actionType: ExecuteCommand
+                command: ArchiveProducts_Batch
+                visible: (_, db, ctx) => Access.CanManageConfig(ctx, db)
+                parameters:
+                  Selection: (selection, model, db, ctx) => selection
+                label:
+                  text: Archive selected
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 100
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Price tiers
+            visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+            dataSource: (_, db, ctx) => Scope.PriceTiers(db.PriceTierSet, db, ctx)
+            entity: PriceTier
+            defaultSortColumn: Product
+            columns:
+              - type: Entity
+                name: PriceTier
+                label:
+                  text: Price tier
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: PriceTier detail
+                openTarget: Modal
+              - type: Text
+                name: Product
+                label:
+                  text: Product
+                value: '(tier, model, db, ctx) => tier.Product != null ? tier.Product.Name : ""'
+                customSort: (tier, model, db, ctx) => tier.Product.Name
+              - type: Long
+                name: Order
+                label:
+                  text: Order
+                value: (tier, model, db, ctx) => tier.Order
+              - type: Text
+                name: Archived
+                label:
+                  text: Archived
+                value: "(tier, model, db, ctx) => tier.Archived ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                customSort: (tier, model, db, ctx) => tier.Archived
+            highlights:
+              - name:
+                  text: Archived
+                shading: Secondary
+                when: (tier, model, db, ctx) => tier.Archived
+            filters:
+              - name: Name
+                label:
+                  text: Name
+                constraint: Contains
+                value: (tier) => tier.Name
+              - name: Product
+                label:
+                  text: Product
+                constraint: AnyOf
+                value: (tier) => tier.Product
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Name
+                    - - type: Field
+                        property: Product
+                        options: (filter, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 100
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Price items
+            visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+            dataSource: (_, db, ctx) => Scope.PriceItems(db.PriceItemSet, db, ctx)
+            entity: PriceItem
+            defaultSortColumn: PriceTier
+            columns:
+              - type: Entity
+                name: PriceItem
+                label:
+                  text: Price Item
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: PriceItem detail
+              - type: Text
+                name: Product
+                label:
+                  text: Product
+                value: (priceItem, model, db, ctx) => priceItem.PriceTier.Product.Name
+              - type: Entity
+                name: PriceTier
+                label:
+                  text: Price Tier
+                value: (priceItem, model, db, ctx) => priceItem.PriceTier
+                display: (priceItem, model, db, ctx) => priceItem.PriceTier.Name
+                detailPage: PriceTier detail
+              - type: Decimal
+                name: Price
+                label:
+                  text: Price
+                value: (priceItem, model, db, ctx) => priceItem.Price
+              - type: Text
+                name: Recurring
+                label:
+                  text: Recurring
+                value: "(priceItem, model, db, ctx) => priceItem.Recurring ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                customSort: (priceItem, model, db, ctx) => priceItem.Recurring
+              - type: Text
+                name: Description
+                label:
+                  text: Description
+                value: (priceItem, model, db, ctx) => priceItem.Description
+            filters:
+              - name: Description
+                label:
+                  text: Description
+                constraint: Contains
+                value: (priceItem) => priceItem.Description
+              - name: Name
+                label:
+                  text: Name
+                constraint: Contains
+                value: (priceItem) => priceItem.Name
+              - name: PriceItemType
+                label:
+                  text: Price Item Type
+                constraint: AnyOf
+                value: (priceItem) => priceItem.PriceItemType
+              - name: PriceTier
+                label:
+                  text: Price Tier
+                constraint: AnyOf
+                value: (priceItem) => priceItem.PriceTier
+              - name: Price
+                label:
+                  text: Price
+                dataType: Number
+                value: (priceItem) => priceItem.Price
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Name
+                      - type: Field
+                        property: Description
+                    - - type: Field
+                        property: PriceTier
+                        options: (filter, db, ctx) => Scope.PriceTiers(db.PriceTierSet, db, ctx)
+                    - - type: Field
+                        property: PriceItemType
+                    - - type: Field
+                        property: Price
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 500
+      - label:
+          text: Sales process
+        icon: ChartNetwork
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: DealSetting create
+                    openTarget: Modal
+                    label:
+                      text: New deal setting
+                    icon: Create
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: Default Activity create
+                    openTarget: Modal
+                    label:
+                      text: New default activity
+                    icon: Create
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: Process analysis create
+                    openTarget: Modal
+                    label:
+                      text: New process analysis
+                    icon: Create
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: AnalysisSetUpFromMaterials
+                    openTarget: Modal
+                    label:
+                      text: Set up from the materials
+                    icon: Cogs
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: SalesTarget create
+                    openTarget: Modal
+                    label:
+                      text: New sales target
+                    icon: Create
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Deal settings
+            dataSource: (_, db, ctx) => Scope.DealSettings(db.DealSettingSet, db, ctx)
+            entity: DealSetting
+            columns:
+              - type: Entity
+                name: DealSetting
+                label:
+                  text: Deal Setting
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: DealSetting detail
+              - type: Text
+                name: DealStage
+                label:
+                  text: Deal Stage
+                value: (dealSetting, model, db, ctx) => dealSetting.DealStage.Name
+              - type: Entity
+                name: DefaultActivity
+                label:
+                  text: Default Activity
+                value: (dealSetting, model, db, ctx) => dealSetting.DefaultActivity
+                display: (dealSetting, model, db, ctx) => dealSetting.DefaultActivity.Name
+                detailPage: Default Activity detail
+              - type: Entity
+                name: Product
+                label:
+                  text: Product
+                value: (dealSetting, model, db, ctx) => dealSetting.Product
+                display: (dealSetting, model, db, ctx) => dealSetting.Product.Name
+                detailPage: Product detail
+              - type: Text
+                name: Archived
+                label:
+                  text: Archived
+                value: "(dealSetting, model, db, ctx) => dealSetting.Archived ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                customSort: (dealSetting, model, db, ctx) => dealSetting.Archived
+            highlights:
+              - name:
+                  text: Archived
+                shading: Secondary
+                when: (dealSetting, model, db, ctx) => dealSetting.Archived
+            filtersView:
+              elements:
+                - type: Stack
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 100
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Process steps
+            dataSource: (_, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx)
+            entity: DefaultActivity
+            defaultSortColumn: DefaultActivity
+            columns:
+              - type: Entity
+                name: DefaultActivity
+                label:
+                  text: Default Activity
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: Default Activity detail
+              - type: Text
+                name: DefaultActivityState
+                label:
+                  text: Default Activity State
+                value: (defaultActivity, model, db, ctx) => defaultActivity.DefaultActivityState.Name
+              - type: Text
+                name: Type
+                label:
+                  text: Type
+                value: (defaultActivity, model, db, ctx) => defaultActivity.Type.Name
+              - type: Entity
+                name: Product
+                label:
+                  text: Product
+                value: (defaultActivity, model, db, ctx) => defaultActivity.Product
+                display: (defaultActivity, model, db, ctx) => defaultActivity.Product.Name
+                detailPage: Product detail
+              - type: Entity
+                name: DefaultAssignmentTo
+                label:
+                  text: Default assignment to
+                value: (defaultActivity, model, db, ctx) => defaultActivity.DefaultAssignmentTo
+                display: (defaultActivity, model, db, ctx) => defaultActivity.DefaultAssignmentTo.Name
+                detailPage: User detail
+              - type: Text
+                name: StepInput
+                label:
+                  text: Step Input
+                value: (defaultActivity, model, db, ctx) => defaultActivity.StepInputSource.Name
+              - type: Text
+                name: StepOperation
+                label:
+                  text: Step Operation
+                value: (defaultActivity, model, db, ctx) => defaultActivity.StepOperation.Name
+              - type: Text
+                name: ImplicitAfterType
+                label:
+                  text: "Implicit After Type "
+                value: (defaultActivity, model, db, ctx) => string.Join(", ", defaultActivity.ImplicitAfterType.Select((item) => item.Name))
+                customSort: (defaultActivity, model, db, ctx) => defaultActivity.ImplicitAfterType.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+              - type: Entity
+                name: DocumentTemplate
+                label:
+                  text: Document Template
+                value: (defaultActivity, model, db, ctx) => defaultActivity.DocumentTemplate
+                display: (defaultActivity, model, db, ctx) => defaultActivity.DocumentTemplate.Name
+                detailPage: DocumentTemplate detail
+              - type: Text
+                name: Archived
+                label:
+                  text: Archived
+                value: "(defaultActivity, model, db, ctx) => defaultActivity.Archived ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                customSort: (defaultActivity, model, db, ctx) => defaultActivity.Archived
+              - type: Entity
+                name: InputPrompt
+                label:
+                  text: Input Prompt
+                value: (defaultActivity, model, db, ctx) => defaultActivity.InputPrompt
+                display: (defaultActivity, model, db, ctx) => defaultActivity.InputPrompt.Name
+                detailPage: Prompt detail
+              - type: Text
+                name: Visibility
+                label:
+                  text: Visibility
+                value: (defaultActivity, model, db, ctx) => defaultActivity.StepVisibility.Name
+              - type: Entity
+                name: OutputPrompt
+                label:
+                  text: Output Prompt
+                value: (defaultActivity, model, db, ctx) => defaultActivity.OutputPrompt
+                display: (defaultActivity, model, db, ctx) => defaultActivity.OutputPrompt.Name
+                detailPage: Prompt detail
+              - type: Text
+                name: AutoComplete
+                label:
+                  text: Auto Complete
+                value: "(defaultActivity, model, db, ctx) => defaultActivity.AutoComplete ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                customSort: (defaultActivity, model, db, ctx) => defaultActivity.AutoComplete
+              - type: Text
+                name: Favorite
+                label:
+                  text: Favorite
+                value: '(defaultActivity, model, db, ctx) => defaultActivity.Favorite ? "★" : ""'
+                customSort: (defaultActivity, model, db, ctx) => defaultActivity.Favorite
+              - type: Text
+                name: Health90d
+                label:
+                  text: 90d usage / cancel rate
+                value: (defaultActivity, model, db, ctx) => SmartActivityEngine.FormatHealthLabel(db.ActivitySet.Count(a => a.DefaultActivity == defaultActivity && a.DateCreated >= DateTime.Now.AddDays(-90)), db.ActivitySet.Count(a => a.DefaultActivity == defaultActivity && a.DateCreated >= DateTime.Now.AddDays(-90) && a.ActivityState == ActivityState.CANCEL))
+            highlights:
+              - name:
+                  text: High cancel rate (>50% in 90d)
+                shading: Danger
+                when: (defaultActivity, model, db, ctx) => !defaultActivity.Archived && db.ActivitySet.Count(a => a.DefaultActivity == defaultActivity && a.DateCreated >= DateTime.Now.AddDays(-90)) >= 5 && db.ActivitySet.Count(a => a.DefaultActivity == defaultActivity && a.DateCreated >= DateTime.Now.AddDays(-90) && a.ActivityState == ActivityState.CANCEL) * 2 > db.ActivitySet.Count(a => a.DefaultActivity == defaultActivity && a.DateCreated >= DateTime.Now.AddDays(-90))
+              - name:
+                  text: Archived
+                shading: Secondary
+                when: (defaultActivity, model, db, ctx) => defaultActivity.Archived
+              - name:
+                  text: Archive use in Active rule
+                icon: Error
+                when: (defaultActivity, model, db, ctx) => !defaultActivity.Archived && db.ActivityRulesSet.Any(x => x.DefaultActivity == defaultActivity && (x.NextActivities.Any(n => n.Archived) || x.NextTemplates.Any(t => t.Archived)))
+              - name:
+                  text: Auto
+                bold: true
+                when: (defaultActivity, model, db, ctx) => defaultActivity.DefaultActivityState != ActivityState.NEW || defaultActivity.AutoComplete
+            filters:
+              - name: Product
+                label:
+                  text: Product
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.Product
+              - name: Type
+                label:
+                  text: Type
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.Type
+              - name: Name
+                label:
+                  text: Name
+                constraint: Contains
+                value: (defaultActivity) => defaultActivity.Name
+              - name: DefaultActivityState
+                label:
+                  text: Default Activity State
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.DefaultActivityState
+              - name: DefaultAssignmentTo
+                label:
+                  text: Default assignment to
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.DefaultAssignmentTo
+              - name: DocumentTemplate
+                label:
+                  text: Document Template
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.DocumentTemplate
+              - name: InputPrompt
+                label:
+                  text: Input Prompt
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.InputPrompt
+              - name: OutputPrompt
+                label:
+                  text: Output Prompt
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.OutputPrompt
+              - name: StepOperation
+                label:
+                  text: Step Operation
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.StepOperation
+              - name: Visibility
+                label:
+                  text: Visibility
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.StepVisibility
+              - name: ImplicitAfterType
+                label:
+                  text: "Implicit After Type "
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.ImplicitAfterType
+              - name: ActivityRules
+                label:
+                  text: Activity Rules
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.ActivityRules
+              - name: PersonalizeByEdits
+                label:
+                  text: Personalize by Edits
+                value: (defaultActivity) => defaultActivity.PersonalizeByEdits
+              - name: ImplicitStep
+                label:
+                  text: Implicit Step
+                value: (defaultActivity) => defaultActivity.ImplicitStep
+              - name: DaysOffset
+                label:
+                  text: Days Offset
+                value: (defaultActivity) => defaultActivity.DaysOffset
+              - name: AutoComplete
+                label:
+                  text: Auto Complete
+                value: (defaultActivity) => defaultActivity.AutoComplete
+              - name: Archived
+                label:
+                  text: Archived
+                value: (defaultActivity) => defaultActivity.Archived
+              - name: StepInput
+                label:
+                  text: Step Input
+                constraint: AnyOf
+                value: (defaultActivity) => defaultActivity.StepInputSource
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Product
+                        options: (filter, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+                      - type: Field
+                        property: Name
+                      - type: Field
+                        property: ActivityRules
+                        options: (filter, db, ctx) => Scope.StepRules(db.ActivityRulesSet, db, ctx)
+                      - type: Field
+                        property: Visibility
+                      - type: Field
+                        property: StepInput
+                    - - type: Field
+                        property: Type
+                      - type: Field
+                        property: ImplicitAfterType
+                      - type: Field
+                        property: StepOperation
+                      - type: Field
+                        property: PersonalizeByEdits
+                      - type: Field
+                        property: DocumentTemplate
+                        options: (filter, db, ctx) => Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx)
+                    - - type: Field
+                        property: DefaultAssignmentTo
+                        options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                      - type: Field
+                        property: InputPrompt
+                        options: (filter, db, ctx) => Scope.Prompts(db.PromptSettingSet, db, ctx)
+                      - type: Field
+                        property: OutputPrompt
+                        options: (filter, db, ctx) => Scope.Prompts(db.PromptSettingSet, db, ctx)
+                      - type: Field
+                        property: ImplicitStep
+                    - - type: Field
+                        property: DefaultActivityState
+                      - type: Field
+                        property: Archived
+                        value: (filterModel, db, ctx) => false
+                      - type: Field
+                        property: AutoComplete
+                      - type: Field
+                        property: DaysOffset
+            batchActions:
+              - actionType: ExecuteCommand
+                command: ArchiveDefaultActivities_Batch
+                visible: (_, db, ctx) => Access.CanManageConfig(ctx, db)
+                parameters:
+                  Selection: (selection, model, db, ctx) => selection
+                label:
+                  text: Archive selected
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 500
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Process analyses
+            dataSource: (_, db, ctx) => Scope.Analyses(db.ProcessAnalysisSet, db, ctx)
+            entity: ProcessAnalysis
+            defaultSortColumn: Created
+            defaultSortDirection: Desc
+            columns:
+              - type: Entity
+                name: Analysis
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: Process analysis detail
+              - type: Text
+                name: Product
+                value: (analysis, model, db, ctx) => analysis.Product.Name
+              - type: Text
+                name: Status
+                value: (analysis, model, db, ctx) => analysis.Status.Name
+              - type: Text
+                name: Created
+                value: (analysis, model, db, ctx) => analysis.DateCreated.ToShortDateString() + " " + analysis.DateCreated.ToShortTimeString()
+                customSort: (analysis, model, db, ctx) => analysis.DateCreated
+            filtersView:
+              elements:
+                - type: Stack
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 500
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Sales targets
+            dataSource: (_, db, ctx) => Scope.SalesTargets(db.SalesTargetSet, db, ctx)
+            entity: SalesTarget
+            defaultSortColumn: PeriodFrom
+            defaultSortDirection: Desc
+            columns:
+              - type: Entity
+                name: SalesTarget
+                label:
+                  text: Sales target
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: SalesTarget detail
+                openTarget: Modal
+              - type: Text
+                name: PeriodFrom
+                label:
+                  text: Period from
+                value: '(salesTarget, model, db, ctx) => salesTarget.PeriodFrom.HasValue ? salesTarget.PeriodFrom.Value.ToShortDateString() : ""'
+                customSort: (salesTarget, model, db, ctx) => salesTarget.PeriodFrom
+              - type: Text
+                name: PeriodTo
+                label:
+                  text: Period to
+                value: '(salesTarget, model, db, ctx) => salesTarget.PeriodTo.HasValue ? salesTarget.PeriodTo.Value.ToShortDateString() : ""'
+                customSort: (salesTarget, model, db, ctx) => salesTarget.PeriodTo
+              - type: Decimal
+                name: Amount
+                label:
+                  text: Amount
+                value: (salesTarget, model, db, ctx) => salesTarget.Amount
+              - type: Text
+                name: Currency
+                label:
+                  text: Currency
+                value: (salesTarget, model, db, ctx) => salesTarget.Currency.Name
+              - type: Text
+                name: Product
+                label:
+                  text: Product
+                value: (salesTarget, model, db, ctx) => salesTarget.Product.Name
+              - type: Text
+                name: Owner
+                label:
+                  text: Salesperson
+                value: (salesTarget, model, db, ctx) => salesTarget.Owner.Name
+            density: Comfortable
+            pageSize: 100
+      - label:
+          text: Territories and tags
+        icon: Tags
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: Territory create
+                    openTarget: Modal
+                    label:
+                      text: New territory
+                    icon: Create
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: Tag create
+                    openTarget: Modal
+                    label:
+                      text: New tag
+                    icon: Create
+                    parameters:
+                      Colour: (model, db, ctx) => TagPalette.Next(db, ctx)
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Territories
+            dataSource: (_, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx)
+            entity: Territory
+            defaultSortColumn: Territory
+            columns:
+              - type: Entity
+                name: Territory
+                label:
+                  text: Territory
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: Territory detail
+                openTarget: Modal
+              - type: Text
+                name: Salespeople
+                label:
+                  text: Salespeople
+                value: (territory, model, db, ctx) => string.Join(", ", territory.Salespeople.Select(u => u.Name))
+                customSort: (territory, model, db, ctx) => territory.Salespeople.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 100
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Tags
+            dataSource: (_, db, ctx) => Scope.Tags(db.TagSet, db, ctx)
+            entity: Tag
+            defaultSortColumn: Tag
+            columns:
+              - type: Entity
+                name: Tag
+                label:
+                  text: Tag
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: Tag detail
+                openTarget: Modal
+              - type: Text
+                name: AppliesTo
+                label:
+                  text: Applies to
+                value: (tag, model, db, ctx) => tag.AppliesTo.Name
+              - type: HtmlText
+                name: Colour
+                label:
+                  text: Colour
+                value: (tag, model, db, ctx) => TagPalette.PillHtml(tag.Colour.Name, tag.Colour.Code)
+                customSort: (tag, model, db, ctx) => tag.Colour.Position
+              - type: Text
+                name: Rule
+                label:
+                  text: Repeated activity
+                value: (tag, model, db, ctx) => TagRules.Summary(tag.ActivityTemplate.Name, tag.RepeatEveryDays)
+                sortable: false
+            filtersView:
+              elements:
+                - type: Stack
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 100
+      - label:
+          text: Booking of meetings
+        icon: Calendar
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db) && BookingSettings.IsOn(db, ctx)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Button
+                style: Secondary
+                action: OpenPage
+                page: MeetingType create
+                openTarget: Modal
+                label:
+                  text: New meeting type
+                icon: Create
+          - type: Text
+            style: Quoted
+            content:
+              text: Company-wide overview of all meeting types and bookings. Each person sets their booking address, meeting types and availability directly in their profile (tab Booking of meetings); a product has them on its detail.
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Meeting types
+            dataSource: (_, db, ctx) => Scope.Owned(db.MeetingTypeSet, db, ctx)
+            entity: MeetingType
+            defaultSortColumn: MeetingType
+            columns:
+              - type: Entity
+                name: MeetingType
+                label:
+                  text: Meeting type
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: MeetingType detail
+                openTarget: Modal
+              - type: Text
+                name: Host
+                label:
+                  text: User or product
+                value: (meetingType, model, db, ctx) => meetingType.User.Name ?? meetingType.Product.Name
+              - type: Text
+                name: Slug
+                label:
+                  text: Address of the type
+                value: (meetingType, model, db, ctx) => meetingType.Slug
+              - type: Text
+                name: PublicUrl
+                label:
+                  text: Public link
+                value: (meetingType, model, db, ctx) => BookingSettings.TypePublicUrl(meetingType.Slug)
+              - type: Long
+                name: Duration
+                label:
+                  text: Duration (min)
+                value: (meetingType, model, db, ctx) => meetingType.DurationMinutes
+              - type: Text
+                name: Active
+                label:
+                  text: Active
+                value: "(meetingType, model, db, ctx) => meetingType.Active ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                customSort: (meetingType, model, db, ctx) => meetingType.Active
+              - type: Action
+                name: Actions
+                actions:
+                  - actionType: EntityDelete
+                    icon: Delete
+                    label:
+                      text: Delete
+                    confirmationQuestion:
+                      text: Delete this meeting type? Its public link stops working; bookings already made stay.
+            density: Comfortable
+            pageSize: 100
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Bookings (the last half a year and upcoming)
+            dataSource: (_, db, ctx) => BookingSettings.Recent(Scope.Owned(db.BookingSet, db, ctx))
+            entity: Booking
+            clientEvaluation: true
+            defaultSortColumn: Start
+            defaultSortDirection: Desc
+            columns:
+              - type: Text
+                name: Start
+                label:
+                  text: Start
+                value: (booking, model, db, ctx) => BookingSettings.StartText(db, ctx, booking)
+                customSort: (booking, model, db, ctx) => booking.StartUtc
+              - type: Text
+                name: Visitor
+                label:
+                  text: Visitor
+                value: "(booking, model, db, ctx) => !string.IsNullOrWhiteSpace(booking.VisitorName) ? booking.VisitorName : booking.Deal == null || booking.Deal.Contact == null ? booking.VisitorEmail : ActivityUi.PersonName(booking.Deal.Contact)"
+                customSort: (booking, model, db, ctx) => booking.VisitorName
+              - type: Text
+                name: Email
+                label:
+                  text: E-mail
+                value: (booking, model, db, ctx) => booking.VisitorEmail
+              - type: Text
+                name: Type
+                label:
+                  text: Meeting type
+                value: '(booking, model, db, ctx) => booking.MeetingType == null ? "" : booking.MeetingType.Name'
+              - type: Text
+                name: Owner
+                label:
+                  text: Host
+                value: '(booking, model, db, ctx) => booking.Owner == null ? "" : booking.Owner.Name'
+              - type: Text
+                name: Status
+                label:
+                  text: Status
+                value: (booking, model, db, ctx) => booking.Status.Name
+              - type: Entity
+                name: Deal
+                label:
+                  text: Deal
+                value: (booking, model, db, ctx) => booking.Deal
+                display: '(booking, model, db, ctx) => booking.Deal == null ? "" : booking.Deal.Name'
+                detailPage: Deal detail
+                sortable: false
+            density: Comfortable
+            pageSize: 50
+      - label:
+          text: Documents
+        icon: FileCode
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: DocumentTemplate create
+                    label:
+                      text: New document template
+                    icon: Create
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: DocumentType create
+                    openTarget: Modal
+                    label:
+                      text: New document type
+                    icon: Create
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Document templates
+            dataSource: (_, db, ctx) => Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx)
+            entity: DocumentTemplate
+            columns:
+              - type: Entity
+                name: DocumentTemplate
+                label:
+                  text: Document Template
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: DocumentTemplate detail
+              - type: Entity
+                name: Product
+                label:
+                  text: Product
+                value: (documentTemplate, model, db, ctx) => documentTemplate.Product
+                display: (documentTemplate, model, db, ctx) => documentTemplate.Product.Name
+                detailPage: Product detail
+              - type: Text
+                name: DocumentType
+                label:
+                  text: Document Type
+                value: (documentTemplate, model, db, ctx) => DocumentTypeLabels.Of(documentTemplate.DocumentType.Name)
+                customSort: (documentTemplate, model, db, ctx) => documentTemplate.DocumentType.Name
+              - type: Text
+                name: NumberPrefix
+                label:
+                  text: Number Prefix
+                value: (documentTemplate, model, db, ctx) => documentTemplate.NumberPrefix
+              - type: Text
+                name: Signable
+                label:
+                  text: Signable
+                value: "(documentTemplate, model, db, ctx) => documentTemplate.Signable ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                customSort: (documentTemplate, model, db, ctx) => documentTemplate.Signable
+              - type: Text
+                name: DateCreated
+                label:
+                  text: Date Created
+                value: (documentTemplate, model, db, ctx) => documentTemplate.DateCreated.ToShortDateString()+ " " + documentTemplate.DateCreated.ToShortTimeString()
+                customSort: (documentTemplate, model, db, ctx) => documentTemplate.DateCreated
+              - type: Text
+                name: Archived
+                label:
+                  text: Archived
+                value: "(documentTemplate, model, db, ctx) => documentTemplate.Archived ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                customSort: (documentTemplate, model, db, ctx) => documentTemplate.Archived
+            highlights:
+              - name:
+                  text: Archived
+                shading: Secondary
+                when: (documentTemplate, model, db, ctx) => documentTemplate.Archived
+            filters:
+              - name: Name
+                label:
+                  text: Name
+                constraint: Contains
+                value: (documentTemplate) => documentTemplate.Name
+              - name: DocumentType
+                label:
+                  text: Document Type
+                constraint: AnyOf
+                value: (documentTemplate) => documentTemplate.DocumentType
+              - name: Product
+                label:
+                  text: Product
+                constraint: AnyOf
+                value: (documentTemplate) => documentTemplate.Product
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Name
+                    - - type: Field
+                        property: DocumentType
+                        options: (item, db, ctx) => db.DocumentTypeSet.ToList().OrderBy(x => DocumentTypeLabels.Of(x.Name)).AsQueryable()
+                    - - type: Field
+                        property: Product
+                        options: (filter, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+                    - - null
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 100
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            pageSize: 15
+            margin:
+              top: Lg
+            label:
+              text: Document types
+            dataSource: (_, db, ctx) => db.DocumentTypeSet
+            entity: DocumentType
+            columns:
+              - type: Entity
+                name: DocumentType
+                label:
+                  text: Document Type
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: DocumentType detail
+            filtersView:
+              elements:
+                - type: Stack
+            density: Comfortable
+            editMode: FocusToEdit
+      - label:
+          text: AI
+        icon: MindShare
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: Prompt create
+                    label:
+                      text: New Prompt
+                    icon: Create
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: AIModels create
+                    openTarget: Modal
+                    visible: (model, db, ctx) => Scope.CanEditShared(db, ctx)
+                    label:
+                      text: New AI model
+                    icon: Create
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => ModuleCatalog.CardsHtml(db, ctx, true)
+            stylesheet: (model, db, ctx) => ModuleCatalog.Css()
+            visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.IntegrationsManage)
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            margin:
+              top: Lg
+            label:
+              text: Prompts
+            dataSource: (_, db, ctx) => Scope.Prompts(db.PromptSettingSet, db, ctx)
+            entity: PromptSetting
+            defaultSortColumn: Prompt
+            columns:
+              - type: Entity
+                name: Prompt
+                label:
+                  text: Prompt
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: Prompt detail
+              - type: Entity
+                name: AIModel
+                label:
+                  text: AI Model
+                value: (promptSetting, model, db, ctx) => promptSetting.AIModel
+                display: (promptSetting, model, db, ctx) => promptSetting.AIModel.Name
+                detailPage: AIModels detail
+              - type: Text
+                name: DefaultPromptFor
+                label:
+                  text: Default Prompt For
+                value: (promptSetting, model, db, ctx) => promptSetting.DefaultPromptFor.Name
+              - type: Entity
+                name: Product
+                label:
+                  text: Product
+                value: (promptSetting, model, db, ctx) => promptSetting.Product
+                display: (promptSetting, model, db, ctx) => promptSetting.Product.Name
+                detailPage: Product detail
+              - type: Text
+                name: Archived
+                label:
+                  text: Archived
+                value: "(promptSetting, model, db, ctx) => promptSetting.Archived ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                customSort: (promptSetting, model, db, ctx) => promptSetting.Archived
+            highlights:
+              - name:
+                  text: Archived
+                shading: Secondary
+                when: (promptSetting, model, db, ctx) => promptSetting.Archived
+            filters:
+              - name: DefaultPromptFor
+                label:
+                  text: Default Prompt For
+                constraint: AnyOf
+                value: (promptSetting) => promptSetting.DefaultPromptFor
+              - name: Product
+                label:
+                  text: Product
+                constraint: AnyOf
+                value: (promptSetting) => promptSetting.Product
+              - name: DefaultActivities
+                label:
+                  text: Default Activities
+                constraint: AnyOf
+                value: (promptSetting) => promptSetting.DefaultActivities
+              - name: Name
+                label:
+                  text: Name
+                constraint: Contains
+                value: (promptSetting) => promptSetting.Name
+              - name: AIModel
+                label:
+                  text: AI Model
+                constraint: AnyOf
+                value: (promptSetting) => promptSetting.AIModel
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Name
+                      - type: Field
+                        property: DefaultActivities
+                        options: (filter, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx)
+                    - - type: Field
+                        property: DefaultPromptFor
+                    - - type: Field
+                        property: AIModel
+                    - - type: Field
+                        property: Product
+                        options: (filter, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 100
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            pageSize: 15
+            margin:
+              top: Lg
+            label:
+              text: AI models
+            dataSource: (_, db, ctx) => db.AIModelSet
+            entity: AIModel
+            columns:
+              - type: Entity
+                name: AIModel
+                label:
+                  text: AI model
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: AIModels detail
+              - type: Text
+                name: Model
+                label:
+                  text: Model
+                value: (aIModel, model, db, ctx) => aIModel.Model
+              - type: Long
+                name: MaxTokens
+                label:
+                  text: Max Tokens
+                value: (aIModel, model, db, ctx) => aIModel.MaxTokens
+              - type: Text
+                name: Thinking
+                label:
+                  text: Thinking
+                value: (aIModel, model, db, ctx) => aIModel.Thinking
+              - type: Decimal
+                name: Temperature
+                label:
+                  text: Temperature
+                value: (aIModel, model, db, ctx) => aIModel.Temperature
+            filtersView:
+              elements:
+                - type: Stack
+            density: Comfortable
+            editMode: FocusToEdit
+      - label:
+          text: Import and export
+        icon: InboxOut
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db) || Access.Can(ctx, db, Permission.ConfigImport)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Settings
+            actions:
+              - type: Button
+                style: Secondary
+                action: ExecuteCommand
+                command: ExportSettings
+                label:
+                  text: Export settings
+                icon: InboxOut
+                invokeMode: ExecuteWithoutValidation
+              - type: Button
+                style: Secondary
+                action: OpenPage
+                page: ImportSettings
+                openTarget: Modal
+                label:
+                  text: Import settings
+                icon: InboxIn
+          - type: SectionHeader
+            title:
+              text: Export deals and activities
+            actions:
+              - type: Button
+                action: ExecuteCommand
+                command: ExportDeals
+                style: Primary
+                label:
+                  text: Export selected deals
+                icon: InboxOut
+                parameters:
+                  ActivityTypes: (model, db, ctx) => model.ActivityTypes
+                  AfterDate: (model, db, ctx) => model.AfterDate
+                  BeforeDate: (model, db, ctx) => model.BeforeDate
+                  Products: (model, db, ctx) => model.Products
+                invokeMode: ExecuteWithoutValidation
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Products
+                  options: (model, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+              - - type: Field
+                  property: ActivityTypes
+                  options: (model, db, ctx) => ActivityType.AllEntries.Where(x => !x.Code.StartsWith("DELETE")).OrderBy(x => x.Order)
+              - - type: Field
+                  property: AfterDate
+              - - type: Field
+                  property: BeforeDate
+          - type: Field
+            property: ShowExportPreview
+          - type: DataGrid
+            visible: (model, db, ctx) => model.ShowExportPreview
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            autoRefresh: true
+            dataSource: (model, db, ctx) => DealExportUtils.PreviewActivities(model.ShowExportPreview, Scope.DealsOfTenant(db.DealSet, db, ctx), model.AfterDate, model.BeforeDate, model.ActivityTypes, model.Products)
+            entity: Activity
+            columns:
+              - type: Text
+                name: Name
+                label:
+                  text: Name
+                value: (activity, model, db, ctx) => activity.Name
+              - type: Text
+                name: PlannedTo
+                label:
+                  text: Planned to
+                value: '(activity, model, db, ctx) => activity.PlannedTo.HasValue ? activity.PlannedTo.Value.ToShortDateString()+ " " + activity.PlannedTo.Value.ToShortTimeString() : ""'
+                customSort: (activity, model, db, ctx) => activity.PlannedTo
+              - type: Text
+                name: Deal
+                label:
+                  text: Deal
+                value: '(activity, model, db, ctx) => (activity.Deal != null) ? activity.Deal.Name : "-"'
+              - type: Text
+                name: ActivityState
+                label:
+                  text: Activity State
+                value: (activity, model, db, ctx) => activity.ActivityState.Name
+            filtersView:
+              elements:
+                - type: Stack
+            density: Comfortable
+            editMode: FocusToEdit
+            pageSize: 50
+          - type: SectionHeader
+            title:
+              text: Import deals, inquiries and customers
+            actions:
+              - type: Button
+                style: Secondary
+                action: OpenPage
+                page: ImportDeals
+                openTarget: Modal
+                label:
+                  text: Import deals
+                icon: InboxIn
+              - type: Button
+                style: Secondary
+                action: OpenPage
+                page: ImportInquiries
+                openTarget: Modal
+                label:
+                  text: Import inquiries
+                icon: InboxIn
+              - type: Button
+                style: Secondary
+                action: OpenPage
+                page: InquiryImportJob list
+                visible: (model, db, ctx) => Access.MayWrite(ctx, db)
+                label:
+                  text: Import history
+                icon: History
+      - label:
+          text: Readiness
+        icon: CheckCircle
+        visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.IntegrationsManage)
+        elements:
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => ModuleCatalog.ReadinessHtml(db, ctx)
+            stylesheet: (model, db, ctx) => ModuleCatalog.ReadinessCss()
+      - label:
+          text: Advanced
+        icon: Cogs
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db) || Operator.Is(db, ctx)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Engine and queues
+            actions:
+              - type: Button
+                style: Secondary
+                action: OpenPage
+                page: Engine
+                icon: Cogs
+                label:
+                  text: Engine
+                visible: (model, db, ctx) => Operator.Is(db, ctx)
+              - type: Button
+                style: Secondary
+                action: OpenPage
+                page: EngineRun list
+                icon: ChartScatter
+                label:
+                  text: Engine runs
+              - type: Button
+                style: Secondary
+                action: OpenPage
+                page: MailQueue list
+                icon: EnvelopeSquare
+                label:
+                  text: Mail queues
+              - type: Button
+                style: Secondary
+                action: OpenPage
+                page: AppUserEmailHistory list
+                icon: Envelope
+                label:
+                  text: Email histories
+              - type: Button
+                style: Secondary
+                action: OpenPage
+                page: WebhookHistory list
+                icon: Bullhorn
+                label:
+                  text: Webhook histories
+accessCondition: (model, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx) && Scope.CanUse(db, ctx, model.Products)
+modalWindowSize: Medium

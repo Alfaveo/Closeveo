@@ -1,0 +1,22 @@
+command: BookingCancel
+publicAddress: calendar/cancel
+publicAccessTechnicalUser: Public
+elements:
+  - type: PageHeader
+    title:
+      text: Cancel the meeting
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Cancel the meeting
+  - type: PageContent
+    elements:
+      - type: HtmlBox
+        htmlContent: (m, db, ctx) => PublicBooking.ManageHtml(db, m.Token, m.Lang, "")
+        stylesheet: (m, db, ctx) => PublicBooking.Css
+      - type: Field
+        property: Reason
+        label:
+          text: Reason (optional)

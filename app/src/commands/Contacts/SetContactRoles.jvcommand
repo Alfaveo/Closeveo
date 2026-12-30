@@ -1,0 +1,26 @@
+title:
+  text: Set roles
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Contact == null)
+          return new CommandResult(false, App.Translations.Contacts.PickContact);
+      var codes = model.Roles.Select(r => r.Code).ToList();
+      ContactRoles.Set(db, model.Contact, codes);
+      db.SaveChangesWithoutEventPropagation();
+      return new CommandResult(true, $"{model.Contact.Name} {model.Contact.Surname}: {(codes.Count == 0 ? "no role" : ContactRoles.Text(codes))}.");
+  }
+model:
+  references:
+    - type: Direct
+      name: Contact
+      entity: Contact
+      defaultLabel:
+        text: Contact
+    - type: CodebookManyToMany
+      name: Roles
+      codebook: ContactRole
+      defaultLabel:
+        text: Roles
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Contact)

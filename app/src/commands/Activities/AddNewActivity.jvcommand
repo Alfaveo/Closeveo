@@ -1,0 +1,146 @@
+title:
+  text: Add new activity
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var type = model.DefaulActivity != null ? model.DefaulActivity.Type : model.ActivityType;
+
+      if (type == ActivityType.IncomingEmail && string.IsNullOrEmpty(model.EmailFrom))
+          return new CommandResult(false, App.Translations.Activities.FillEmailSender);
+
+      if (model.AssignedTo == null || string.IsNullOrWhiteSpace(model.Name) || type == null)
+          return new CommandResult(false, App.Translations.Activities.RequiredFieldsMissing);
+
+      var refusal = ActivityUtils.RefusalToCreateByHand(type, model.DefaulActivity);
+      if (refusal != null)
+          return new CommandResult(false, refusal);
+
+      bool IsEmail = type == ActivityType.IncomingEmail || type == ActivityType.OutgoingEmail;
+
+      var deal = model.Deal;
+      var contactForName = model.Contact ?? deal?.Contact;
+
+      var born = new Activity
+      {
+          Name = ActivityUtils.ComposeActivityName(model.Name, deal, contactForName),
+          PlannedTo = model.PlannedStart,
+          PlannedEnd = model.PlannedEnd,
+          AssignedTo = model.AssignedTo,
+          PreviousActivity = model.PreviousActivity,
+          Deal = deal,
+          DealStage = deal?.DealStage ?? DealStage._0NONE,
+          Contact = (model.Contact) != null ? model.Contact : deal?.Contact,
+          DefaultActivity = model.DefaulActivity,
+          Type = type,
+          PriceTier = model.PriceTier,
+      };
+
+      AiOwnership.ApplyBirthState(db, born, model.DefaulActivity);
+      var newActivity = db.ActivitySet.Add(born);
+
+      if (type == ActivityType.Meeting)
+          foreach (var person in (model.Attendees ?? Enumerable.Empty<Contact>()).Append(model.NamedAttendee).ToList())
+              if (person != null && person != newActivity.Contact && !newActivity.Attendees.Contains(person))
+                  newActivity.Attendees.Add(person);
+
+      newActivity.Source = ActivitySource.Manual;
+
+      newActivity.Product = ProductFamilyUtils.SeedProduct(newActivity, model.Product ?? deal?.Product);
+
+      ProductFamilyUtils.SeedFromDeal(db, newActivity);
+
+      if (IsEmail)
+      {
+
+          newActivity.EmailSubject = model.EmailSubject;
+          newActivity.DisableTypeChange = true;
+          newActivity.EmailFromEmail = model.EmailFrom;
+          newActivity.Source = ActivitySource.Email;
+      }
+
+      if (IsEmail && string.IsNullOrEmpty(newActivity.EmailToEmail))
+          newActivity.EmailToEmail = ActivityIntake.RecipientEmail(newActivity);
+
+      if (IsEmail)
+      {
+          var contactForBody = newActivity.Contact ?? newActivity.Deal?.Contact;
+          ActivityIntake.PrepareEmailBody(db, newActivity, newActivity.DefaultActivity, contactForBody,
+              allowAi: newActivity.ActivityState != ActivityState.AI);
+      }
+
+      db.SaveChanges();
+
+      return new RedirectResult(App.Urls.Pages.Activity_detail.Generate(newActivity), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Description
+      stringKind: Plain
+    - type: String
+      name: EmailSubject
+      stringKind: Plain
+    - type: String
+      name: Name
+      stringKind: Plain
+    - type: DateTime
+      name: PlannedEnd
+      dateTimeKind: DateAndTime
+    - type: DateTime
+      name: PlannedStart
+      dateTimeKind: DateAndTime
+    - type: String
+      name: EmailBody
+      stringKind: Plain
+      defaultLabel:
+        text: Email body
+    - type: String
+      name: EmailFrom
+      stringKind: Plain
+  references:
+    - type: DirectNullable
+      name: Deal
+      entity: Deal
+    - type: DirectNullable
+      name: Contact
+      entity: Contact
+    - type: Direct
+      name: AssignedTo
+      entity: AppUser
+    - type: DirectNullable
+      name: DefaulActivity
+      entity: DefaultActivity
+      defaultLabel:
+        text: Default Activity
+    - type: DirectNullable
+      name: PreviousActivity
+      entity: Activity
+      defaultLabel:
+        text: Previous Activity
+    - type: DirectNullable
+      name: Product
+      defaultLabel:
+        text: Product
+      entity: Product
+    - type: DirectNullable
+      name: PriceTier
+      entity: PriceTier
+      defaultLabel:
+        text: Price Tier
+    - type: DirectNullable
+      name: NamedAttendee
+      entity: Contact
+    - type: EntityManyToMany
+      name: Attendees
+      entity: Contact
+      defaultLabel:
+        text: Attendees
+    - type: Codebook
+      name: ActivityType
+      codebook: ActivityType
+      defaultCodebookEntry: Meeting
+      defaultLabel:
+        text: Activity Type
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Deal, model.Contact, model.AssignedTo, model.DefaulActivity, model.PreviousActivity, model.Product, model.PriceTier, model.Attendees, model.NamedAttendee)

@@ -1,0 +1,27 @@
+entity: TenantModule
+entityPage: Detail
+address: tenantintegration-detail
+elements:
+  - type: PageHeader
+    title: "(integration, db, ctx) => integration.Partner != null ? integration.Partner.Name : integration.Name"
+    subtitle: (integration, db, ctx) => SettingsUi.IntegrationSubtitle(integration)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (integration, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: TenantModule
+        sharedView: TenantIntegration view
+accessCondition: (item, db, ctx) => Access.CanOn(ctx, db, Permission.IntegrationsManage, item.Tenant)
+modalWindowSize: Medium

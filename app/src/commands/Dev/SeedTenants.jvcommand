@@ -1,0 +1,11 @@
+title:
+  text: Seed tenants (DEMO)
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var seeded = TenantAdmin.SeedTenants(db);
+      return new CommandResult(true, seeded.ToString());
+  }
+executeCondition: (model, db, ctx) => Operator.IsDeveloper(db, ctx) || TenantContext.IsTechnical(ctx)

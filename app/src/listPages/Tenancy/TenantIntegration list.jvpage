@@ -1,0 +1,60 @@
+address: tenantintegration-list
+elements:
+  - type: PageHeader
+    title:
+      text: Tenant Integrations
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: TenantIntegration create
+        openTarget: Modal
+        label:
+          text: New integration
+        icon: Create
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.Integrations(db.TenantModuleSet, db, ctx)
+    entity: TenantModule
+    defaultSortColumn: Partner
+    columns:
+      - type: Entity
+        name: Partner
+        label:
+          text: Partner
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Partner.Name
+        detailPage: TenantIntegration detail
+      - type: Text
+        name: Tenant
+        label:
+          text: Tenant
+        value: (integration, model, db, ctx) => integration.Tenant.Code
+      - type: Text
+        name: Url
+        label:
+          text: Url
+        value: (integration, model, db, ctx) => integration.Url
+      - type: Text
+        name: RemoteTenant
+        label:
+          text: Remote tenant
+        value: (integration, model, db, ctx) => integration.RemoteTenantCode
+      - type: Text
+        name: Enabled
+        label:
+          text: Enabled
+        value: "(integration, model, db, ctx) => integration.Enabled ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+accessCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage)
+modalWindowSize: Small

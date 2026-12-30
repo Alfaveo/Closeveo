@@ -1,0 +1,926 @@
+entity: Company
+entityPage: Detail
+address: company-detail
+elements:
+  - type: PageHeader
+    title: (company, db, ctx) => company.Name
+    subtitle: (company, db, ctx) => ObchodUi.CompanySubtitle(db, ctx, company)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company list
+        icon: ArrowLeft
+        label:
+          text: All companies
+    endActions:
+      - type: Button
+        visible: (m, db, ctx) => ModuleCatalog.IsOn(db, ctx, "RESEARCH")
+        style: Secondary
+        action: ExecuteCommand
+        command: ResearchCompany
+        label:
+          text: Research company
+        icon: Search
+        enabled: (company, db, ctx) => company.Name != null || company.Web != null || company.ICO != null
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: SyncCompanyToErp
+        label:
+          text: Sync to ERP
+        icon: CloudDownload
+        visible: (company, db, ctx) => GuardedActions.CanOn(db, ctx, Permission.ErpExport, company) && (ErpAdapters.CompanyCan(db, company, ErpCapabilities.CustomersOut))
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: HtmlBox
+        htmlContent: (company, db, ctx) => TagPalette.BoxHtml(company.Tags)
+        stylesheet: (company, db, ctx) => TagPalette.Css()
+        visible: (company, db, ctx) => company.Tags.Any()
+      - type: ColumnLayout
+        visible: (company, db, ctx) => SalesOrders.Enabled(db, ctx) && Scope.SalesOrders(db.SalesOrderSet, db, ctx).Any(o => o.Deal.Company == company)
+        margin:
+          bottom: Md
+        columns:
+          - - type: Box
+              surface: Surface
+              border: true
+              radius: Md
+              padding: Md
+              elements:
+                - type: Statistic
+                  label:
+                    text: Revenue (12 months)
+                  value: (company, db, ctx) => PartnerSales.TotalRevenue(db, ctx, null, null, null, PartnerSales.Of(company), null)
+          - - type: Box
+              surface: Surface
+              border: true
+              radius: Md
+              padding: Md
+              elements:
+                - type: Statistic
+                  label:
+                    text: Orders
+                  value: (company, db, ctx) => PartnerSales.TotalOrders(db, ctx, null, null, null, PartnerSales.Of(company), null)
+          - - type: Box
+              surface: Surface
+              border: true
+              radius: Md
+              padding: Md
+              elements:
+                - type: Statistic
+                  label:
+                    text: Units
+                  value: (company, db, ctx) => PartnerSales.TotalUnits(db, ctx, null, null, null, PartnerSales.Of(company), null)
+          - - type: Box
+              surface: Surface
+              border: true
+              radius: Md
+              padding: Md
+              elements:
+                - type: Statistic
+                  label:
+                    text: Service calls
+                  value: (company, db, ctx) => PartnerSales.ServiceCount(db, ctx, company)
+          - - type: Box
+              surface: Surface
+              border: true
+              radius: Md
+              padding: Md
+              elements:
+                - type: Statistic
+                  label:
+                    text: Offers
+                  value: (company, db, ctx) => PartnerSales.OfferCount(db, ctx, company)
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Deals
+            icon: Fax
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (company, db, ctx) => Scope.Deals(db.DealSet, db, ctx).Where(d => d.Company == company)
+                        entity: Deal
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (deal, model, db, ctx) => deal
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Deal detail
+                          - type: Text
+                            name: Stage
+                            label:
+                              text: Stage
+                            value: |-
+                              (deal, model, db, ctx) => deal.Product.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                                ?? deal.Product.ParentProduct.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                                ?? (deal.DealStage == DealStage._0NONE ? App.Translations.Deals.InquiryStage : deal.DealStage.Name)
+                            customSort: (deal, model, db, ctx) => deal.DealStage.Code
+                          - type: Text
+                            name: Product
+                            label:
+                              text: Product
+                            value: '(deal, model, db, ctx) => deal.Product != null ? deal.Product.Name : ""'
+                            customSort: (deal, model, db, ctx) => deal.Product.Name
+                          - type: Decimal
+                            name: Value
+                            label:
+                              text: Value
+                            value: (deal, model, db, ctx) => deal.Value
+                            summaryType: Sum
+                          - type: Entity
+                            name: Contact
+                            label:
+                              text: Contact
+                            value: (deal, model, db, ctx) => deal.Contact
+                            display: '(deal, model, db, ctx) => deal.Contact.Name == "" && deal.Contact.Surname == "" ? (deal.Contact.Phone != "" ? deal.Contact.Phone : deal.Contact.Email) : deal.Contact.Name + " " + deal.Contact.Surname'
+                            detailPage: Contact detail
+                          - type: Text
+                            name: ChangedAt
+                            label:
+                              text: Changed at
+                            value: '(deal, model, db, ctx) => deal.ChangedAt.HasValue ? deal.ChangedAt.Value.ToShortDateString()+ " " + deal.ChangedAt.Value.ToShortTimeString() : ""'
+                            customSort: (deal, model, db, ctx) => deal.ChangedAt
+                          - type: Text
+                            name: ChangedBy
+                            label:
+                              text: Changed by
+                            value: (deal, model, db, ctx) => deal.ChangedBy.Name
+                        highlights:
+                          - name:
+                              text: Deal is Screening
+                            shading: Primary
+                            when: (deal, model, db, ctx) => deal.DealStage == DealStage._1SCREENING
+                          - name:
+                              text: Deal is Won
+                            shading: Success
+                            when: (deal, model, db, ctx) => deal.DealStage == DealStage._7WON
+                          - name:
+                              text: Deal is Lost
+                            shading: Danger
+                            when: (deal, model, db, ctx) => deal.DealStage == DealStage._9LOST
+                          - name:
+                              text: Inquiry
+                            shading: Warning
+                            when: (deal, model, db, ctx) => deal.DealStage == DealStage._0NONE
+                          - name:
+                              text: Deal is in follow-up
+                            shading: Info
+                            when: (deal, model, db, ctx) => deal.DealStage == DealStage._5FOLLOWUP
+                        filters:
+                          - name: Company
+                            label:
+                              text: Company
+                            value: (deal) => deal.Company
+                          - name: Contact
+                            label:
+                              text: Contact
+                            value: (deal) => deal.Contact
+                          - name: Name
+                            label:
+                              text: Name
+                            constraint: Contains
+                            value: (deal) => deal.Name
+                        filtersView:
+                          elements:
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: Name
+                                - - type: Field
+                                    property: Contact
+                                    options: (filter, db, ctx) => Scope.Contacts(db.ContactSet, db, ctx)
+                                - - null
+                                - - null
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: Statistics
+            icon: ChartBar
+            visible: (company, db, ctx) => SalesOrders.Enabled(db, ctx) && company != null && Scope.SalesOrders(db.SalesOrderSet, db, ctx).Any(o => o.Deal.Company == company)
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: BarGraph
+                      title:
+                        text: Revenue by month (last 12 months)
+                      typeCustomSettings:
+                        labelsSource: (company, _, db, ctx) => PartnerSales.MonthLabels(null, null)
+                        series:
+                          - seriesTitle:
+                              text: Revenue
+                            lineColor: "#131B1F"
+                            fillColor: "#E9A23B"
+                            seriesSource: (company, _, db, ctx) => PartnerSales.RevenueByMonth(db, ctx, null, null, null, PartnerSales.Of(company), null)
+                  - - type: BarGraph
+                      title:
+                        text: Units by product
+                      typeCustomSettings:
+                        labelsSource: (company, _, db, ctx) => PartnerSales.ItemLabels(db, ctx, null, null, null, PartnerSales.Of(company), null)
+                        series:
+                          - seriesTitle:
+                              text: Units
+                            lineColor: "#4F6D7A"
+                            fillColor: "#6B8A99"
+                            seriesSource: (company, _, db, ctx) => PartnerSales.UnitsByItem(db, ctx, null, null, null, PartnerSales.Of(company), null)
+              - type: ColumnLayout
+                columns:
+                  - - type: PieGraph
+                      title:
+                        text: Revenue by territory
+                      visualType: Doughnut
+                      slices: (company, _, db, ctx) => PartnerSales.RevenueByTerritory(db, ctx, null, null, null, PartnerSales.Of(company), null)
+                  - - type: PieGraph
+                      title:
+                        text: Service calls by product
+                      visualType: Doughnut
+                      slices: (company, _, db, ctx) => PartnerSales.ServiceByItem(db, ctx, null, null, null, PartnerSales.Of(company))
+          - label:
+              text: Activities
+            icon: Tasks
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        autoRefresh: true
+                        dataSource: (company, db, ctx) => VisibilityScope.VisibleFor(db, ctx, Scope.VisibleHistory(db.ActivitySet, db, ctx).Where(a => a.Deal.Company == company))
+                        entity: Activity
+                        defaultSortColumn: PlannedTo
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Entity
+                            name: Activity
+                            label:
+                              text: Activity
+                            value: (item, model, db, ctx) => item
+                            display: '(item, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(item.Id) ? item.Name + " · " + App.Translations.Calendar.InvitationMark : item.Name'
+                            detailPage: Activity detail
+                            customSort: (item, model, db, ctx) => item.Name
+                          - type: Text
+                            name: PlannedTo
+                            label:
+                              text: Planned to
+                            value: '(activity, model, db, ctx) => activity.PlannedTo.HasValue ? activity.PlannedTo.Value.ToShortDateString()+ " " + activity.PlannedTo.Value.ToShortTimeString() : ""'
+                            customSort: (activity, model, db, ctx) => activity.PlannedTo
+                          - type: Entity
+                            name: AssignedTo
+                            label:
+                              text: Assigned to
+                            value: (activity, model, db, ctx) => activity.AssignedTo
+                            display: (activity, model, db, ctx) => activity.AssignedTo.Name
+                            detailPage: User detail
+                          - type: Text
+                            name: ActivityState
+                            label:
+                              text: Activity State
+                            value: (activity, model, db, ctx) => activity.ActivityState.Name
+                          - type: Text
+                            name: Type
+                            label:
+                              text: Type
+                            value: (activity, model, db, ctx) => activity.Type.Name
+                          - type: Entity
+                            name: Deal
+                            label:
+                              text: Deal
+                            value: (activity, model, db, ctx) => activity.Deal
+                            display: (activity, model, db, ctx) => activity.Deal.Name
+                            detailPage: Deal detail
+                          - type: Entity
+                            name: Contact
+                            label:
+                              text: Contact
+                            value: (activity, model, db, ctx) => activity.Contact
+                            display: '(activity, model, db, ctx) => activity.Contact.Name == "" && activity.Contact.Surname == "" ? (activity.Contact.Phone != "" ? activity.Contact.Phone : activity.Contact.Email) : activity.Contact.Name + " " + activity.Contact.Surname'
+                            detailPage: Contact detail
+                        highlights:
+                          - name:
+                              text: Activity is new
+                            shading: Primary
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEW
+                          - name:
+                              text: Activity is done
+                            shading: Success
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.CLOSE || activity.ActivityState == ActivityState.STAY || activity.ActivityState == ActivityState.NEXT
+                          - name:
+                              text: Activity is cancel
+                            shading: Secondary
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.CANCEL
+                          - name:
+                              text: In delay
+                            shading: Danger
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEW && activity.PlannedTo <= DateTime.Now
+                          - name:
+                              text: Activity is AI
+                            shading: Warning
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.AI
+                          - name:
+                              text: Invitation to send
+                            shading: Danger
+                            bold: true
+                            columns:
+                              - Activity
+                            when: (activity, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(activity.Id)
+                        filters:
+                          - name: Deal
+                            label:
+                              text: Deal
+                            constraint: AnyOf
+                            value: (activity) => activity.Deal
+                          - name: Contact
+                            label:
+                              text: Contact
+                            constraint: AnyOf
+                            value: (activity) => activity.Contact
+                          - name: Type
+                            label:
+                              text: Type
+                            constraint: AnyOf
+                            value: (activity) => activity.Type
+                          - name: ChangedBy
+                            label:
+                              text: Changed by
+                            dataType: User
+                            value: (activity) => activity.ChangedBy
+                          - name: AssignedTo
+                            label:
+                              text: Assigned to
+                            value: (activity) => activity.AssignedTo
+                        filtersView:
+                          elements:
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: Type
+                                  - type: Field
+                                    property: ChangedBy
+                                    options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).ToList().Select(x => x.Account).Where(x => x != null).AsQueryable()
+                                - - type: Field
+                                    property: AssignedTo
+                                    options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                                - - type: Field
+                                    property: Deal
+                                    options: (filter, db, ctx) => Scope.Deals(db.DealSet, db, ctx)
+                                - - type: Field
+                                    property: Contact
+                                    options: (filter, db, ctx) => Scope.Contacts(db.ContactSet, db, ctx)
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 500
+          - label:
+              text: Contacts
+            icon: AddressCard
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                    style: Primary
+                    page: Contact create
+                    openTarget: Modal
+                    label:
+                      text: New contact
+                    icon: Create
+                    parameters:
+                      Company: (company, db, ctx) => company
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (company, db, ctx) => db.ContactSet.Where(c => c.Company == company)
+                        entity: Contact
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (contact, model, db, ctx) => contact
+                            display: '(item, model, db, ctx) => item.Name == "" && item.Surname == "" ? (item.Phone != "" ? item.Phone : item.Email) : item.Name + " " + item.Surname'
+                            detailPage: Contact detail
+                          - type: Text
+                            name: Email
+                            label:
+                              text: Email
+                            value: (contact, model, db, ctx) => contact.Email
+                          - type: Text
+                            name: Phone
+                            label:
+                              text: Phone
+                            value: (contact, model, db, ctx) => contact.Phone
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+                            value: (contact, model, db, ctx) => contact.DateCreated.ToShortDateString()+ " " + contact.DateCreated.ToShortTimeString()
+                            customSort: (contact, model, db, ctx) => contact.DateCreated
+                          - type: Text
+                            name: Roles
+                            label:
+                              text: Roles
+                            value: (contact, model, db, ctx) => string.Join(", ", contact.Roles.Select(r => r.Name))
+                            customSort: (contact, model, db, ctx) => contact.Roles.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Contact: (row, model, db, ctx) => row
+                                command: SetContactRoles
+                                label:
+                                  text: Set roles
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: Notes
+            icon: StickyNote
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                    page: Add company note
+                    openTarget: Modal
+                    label:
+                      text: New note
+                    icon: Create
+                    parameters:
+                      Company: (company, db, ctx) => company
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                autoRefresh: true
+                pageSize: 15
+                dataSource: (company, db, ctx) => VisibilityScope.VisibleFor(db, ctx, CompanyNotes.Of(db, company))
+                entity: Activity
+                defaultSortColumn: PlannedTo
+                defaultSortDirection: Desc
+                columns:
+                  - type: Entity
+                    name: Note
+                    label:
+                      text: Note
+                    value: (activity, model, db, ctx) => activity
+                    display: (activity, model, db, ctx) => activity.Name
+                    detailPage: Activity detail
+                  - type: Text
+                    name: PlannedTo
+                    label:
+                      text: Date
+                    value: '(activity, model, db, ctx) => activity.PlannedTo.HasValue ? activity.PlannedTo.Value.ToString("dd.MM.yyyy") : ""'
+                    customSort: (activity, model, db, ctx) => activity.PlannedTo
+                  - type: Text
+                    name: Text
+                    label:
+                      text: Text
+                    value: (activity, model, db, ctx) => CompanyNotes.Preview(activity.Description)
+                    sortable: false
+                  - type: Text
+                    name: Author
+                    label:
+                      text: Author
+                    value: (activity, model, db, ctx) => activity.AssignedTo.Name
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+          - label:
+              text: Delivered units
+            icon: Industry
+            visible: (company, db, ctx) => MachineUtils.Enabled(db, ctx)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                    page: Machine create
+                    openTarget: Modal
+                    label:
+                      text: New delivered unit
+                    icon: Create
+                    parameters:
+                      Partner: (company, db, ctx) => company
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                dataSource: (company, db, ctx) => MachineUtils.OfCompany(db, ctx, company)
+                entity: Machine
+                defaultSortColumn: InstalledOn
+                defaultSortDirection: Desc
+                columns:
+                  - type: Entity
+                    name: Machine
+                    label:
+                      text: Delivered unit
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => MachineUtils.Display(item.ModelName, item.SerialNumber)
+                    customSort: (item, model, db, ctx) => item.SerialNumber
+                    detailPage: Machine detail
+                  - type: Entity
+                    name: EndCustomer
+                    label:
+                      text: End customer
+                    value: (machine, model, db, ctx) => machine.EndCustomer
+                    display: (machine, model, db, ctx) => machine.EndCustomer.Name
+                    detailPage: Company detail
+                  - type: Text
+                    name: InstallationPlace
+                    label:
+                      text: Installation place
+                    value: (machine, model, db, ctx) => machine.InstallationPlace
+                  - type: Text
+                    name: InstalledOn
+                    label:
+                      text: Installed on
+                    value: '(machine, model, db, ctx) => machine.InstalledOn.HasValue ? machine.InstalledOn.Value.ToShortDateString() : ""'
+                    customSort: (machine, model, db, ctx) => machine.InstalledOn
+                  - type: Text
+                    name: Warranty
+                    label:
+                      text: Warranty
+                    value: (machine, model, db, ctx) => MachineUtils.WarrantyText(machine.WarrantyUntil, DateTime.Today)
+                    customSort: (machine, model, db, ctx) => machine.WarrantyUntil
+                density: Comfortable
+                editMode: FocusToEdit
+                pageSize: 100
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                label:
+                  text: Service calls
+                margin:
+                  top: Lg
+                visible: (company, db, ctx) => SalesOrders.Enabled(db, ctx) && PartnerSales.Services(db, ctx, company).Any()
+                dataSource: (company, db, ctx) => PartnerSales.Services(db, ctx, company)
+                entity: SalesOrder
+                defaultSortColumn: OrderDate
+                defaultSortDirection: Desc
+                columns:
+                  - type: Entity
+                    name: Order
+                    label:
+                      text: Service call
+                    value: (order, model, db, ctx) => order
+                    display: (order, model, db, ctx) => order.Number
+                    detailPage: SalesOrder detail
+                  - type: Text
+                    name: OrderDate
+                    label:
+                      text: Date
+                    value: (order, model, db, ctx) => order.OrderDate.ToShortDateString()
+                    customSort: (order, model, db, ctx) => order.OrderDate
+                  - type: Text
+                    name: Unit
+                    label:
+                      text: Delivered unit
+                    value: '(order, model, db, ctx) => order.ServicedUnit != null ? order.ServicedUnit.ModelName + " · " + order.ServicedUnit.SerialNumber : ""'
+                  - type: Text
+                    name: EndCustomer
+                    label:
+                      text: End customer
+                    value: '(order, model, db, ctx) => order.EndCustomer != null ? order.EndCustomer.Name : ""'
+                  - type: Text
+                    name: Note
+                    label:
+                      text: Note
+                    value: (order, model, db, ctx) => order.Note
+          - label:
+              text: Establishments
+            icon: Industry
+            visible: (company, db, ctx) => ModulesUi.HasErp(db, ctx) || db.EstablishmentSet.Any(e => e.Company == company)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                    style: Primary
+                    page: Establishment create
+                    openTarget: Modal
+                    label:
+                      text: New branch
+                    icon: Create
+                    parameters:
+                      Company: (company, db, ctx) => company
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (company, db, ctx) => db.EstablishmentSet.Where(x => x.Company == company)
+                        entity: Establishment
+                        defaultSortColumn: Establishment
+                        columns:
+                          - type: Entity
+                            name: Establishment
+                            label:
+                              text: Establishment
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Establishment detail
+                          - type: Text
+                            name: Type
+                            label:
+                              text: Type
+                            value: (establishment, model, db, ctx) => establishment.Type
+                          - type: Text
+                            name: Address
+                            label:
+                              text: Address
+                            value: (establishment, model, db, ctx) => establishment.Street + ", " + establishment.ZIP + " " + establishment.City
+                          - type: Text
+                            name: Closed
+                            label:
+                              text: Closed
+                            value: '(establishment, model, db, ctx) => establishment.Closed ? "closed" : ""'
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: Company details
+            icon: Building
+            elements:
+              - type: NotificationBox
+                content: (company, db, ctx) => ContactRoles.Summary(db, company).Text
+                visible: (company, db, ctx) => ModulesUi.HasErp(db, ctx) && !ContactRoles.Summary(db, company).Warning
+                notificationBoxType: Info
+              - type: NotificationBox
+                content: (company, db, ctx) => ContactRoles.Summary(db, company).Text
+                visible: (company, db, ctx) => ModulesUi.HasErp(db, ctx) && ContactRoles.Summary(db, company).Warning
+                notificationBoxType: Warning
+              - type: SectionHeader
+                title:
+                  text: Company
+                actions:
+                  - type: Button
+                    style: Secondary
+                    action: ExecuteCommand
+                    command: GetCompanyFromICO
+                    label:
+                      text: Look up by ID
+                    icon: Search
+                    enabled: (company, db, ctx) => company.ICO != null
+                    parameters:
+                      Entity: (model, db, ctx) => model
+                  - type: Button
+                    style: Secondary
+                    action: ExecuteCommand
+                    command: FindNameInAres
+                    label:
+                      text: Look up by name
+                    icon: Search
+                    enabled: (company, db, ctx) => company.Name != null
+                    parameters:
+                      Entity: (model, db, ctx) => model
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Name
+                    - type: Field
+                      property: ICO
+                    - type: Field
+                      property: VAT
+                    - type: Field
+                      property: CourtMark
+                  - - type: Field
+                      property: Industry
+                    - type: Field
+                      property: Territories
+                      options: (company, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+                    - type: Field
+                      property: Tags
+                      options: (company, db, ctx) => Scope.Tags(db.TagSet, db, ctx).Where(x => x.AppliesTo == TagAppliesTo.COMPANY).OrderBy(x => x.Name)
+                    - type: Field
+                      property: PaymentDueDays
+                      visible: (company, db, ctx) => ModulesUi.HasErp(db, ctx)
+                    - type: Field
+                      property: Logo
+                    - type: Field
+                      property: Tenant
+                      options: (item, db, ctx) => Scope.MyTenants(db.TenantSet, db, ctx)
+                      visible: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+              - type: PageView
+                visible: (company, db, ctx) => db.AresCompanySet.Any(x => x.Company == company)
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Found in the register
+                        description:
+                          text: Pick the right company to fill in its details.
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (company, db, ctx) => db.AresCompanySet.Where(x => x.Company == company)
+                        entity: AresCompany
+                        columns:
+                          - type: Text
+                            name: Name
+                            label:
+                              text: Name
+                            value: (aresCompany, model, db, ctx) => aresCompany.Name
+                          - type: Text
+                            name: ICO_ID
+                            label:
+                              text: ICO / ID
+                            value: '(aresCompany, model, db, ctx) => aresCompany.ICO != null && aresCompany.ICO != "" ? aresCompany.ICO : aresCompany.RegistryId'
+                          - type: Text
+                            name: Register
+                            label:
+                              text: Register
+                            value: (aresCompany, model, db, ctx) => aresCompany.Source
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                command: SelectFromAres
+                                label:
+                                  text: Select
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+              - type: SectionHeader
+                title:
+                  text: Address
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Adress
+                    - type: Field
+                      property: HomeNumber
+                    - type: Field
+                      property: ReferenceNumber
+                  - - type: Field
+                      property: City
+                    - type: Field
+                      property: ZIP
+                    - type: Field
+                      property: Country
+              - type: SectionHeader
+                title:
+                  text: Online
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Web
+                  - - type: Field
+                      property: LinkedIn
+          - label:
+              text: Agreed prices
+            icon: BadgeDollar
+            visible: (company, db, ctx) => Access.CanOn(ctx, db, Permission.PricesView, company.Tenant) && db.CustomerPriceSet.Any(x => x.Company == company) && ModulesUi.HasErp(db, ctx)
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (company, db, ctx) => db.CustomerPriceSet.Where(x => x.Company == company)
+                        entity: CustomerPrice
+                        defaultSortColumn: Service
+                        columns:
+                          - type: Text
+                            name: Service
+                            label:
+                              text: Service
+                            value: (customerPrice, model, db, ctx) => customerPrice.ServiceName
+                          - type: Text
+                            name: Currency
+                            label:
+                              text: Currency
+                            value: (customerPrice, model, db, ctx) => customerPrice.Currency
+                          - type: Decimal
+                            name: AgreedPrice
+                            label:
+                              text: Agreed price
+                            value: (customerPrice, model, db, ctx) => customerPrice.Price
+                          - type: Text
+                            name: CatalogueItem
+                            label:
+                              text: Catalogue item
+                            value: '(customerPrice, model, db, ctx) => customerPrice.PriceItem == null ? "(line of a deal)" : customerPrice.PriceItem.Name'
+                          - type: Text
+                            name: PriceList
+                            label:
+                              text: Price list
+                            value: (customerPrice, model, db, ctx) => customerPrice.PriceListName + " (" + customerPrice.ErpSystem + ")"
+                          - type: Text
+                            name: Pulled
+                            label:
+                              text: Pulled
+                            value: '(customerPrice, model, db, ctx) => customerPrice.PulledAt.HasValue ? customerPrice.PulledAt.Value.ToShortDateString() + " " + customerPrice.PulledAt.Value.ToShortTimeString() : ""'
+                            customSort: (customerPrice, model, db, ctx) => customerPrice.PulledAt
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: ERP
+            icon: MoneyCircle
+            visible: (company, db, ctx) => ModulesUi.HasErp(db, ctx)
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: HtmlBox
+                        htmlContent: (company, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-erp", company.Id, () => ErpHtml.ForCompany(db, company))
+                        stylesheet: (company, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-erp", company.Id, () => ErpHtml.ForCompany(db, company))
+          - label:
+              text: Research
+            icon: Glasses
+            visible: (company, db, ctx) => db.ResearchReportSet.Any(r => r.Company == company)
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: HtmlBox
+                        htmlContent: (company, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-research", company.Id, () => CompanyResearch.HtmlForCompany(db, company))
+                        stylesheet: (company, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-research", company.Id, () => CompanyResearch.HtmlForCompany(db, company))
+          - label:
+              text: History
+            icon: History
+            visible: (company, db, ctx) => Access.CanManageConfig(ctx, db)
+            elements:
+              - type: EntityAuditTimeline
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Large

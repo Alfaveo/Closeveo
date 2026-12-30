@@ -1,0 +1,22 @@
+entity: PromptSetting
+entityPage: Create
+address: prompt-create
+elements:
+  - type: PageHeader
+    title:
+      text: New prompt
+    visual:
+      type: Icon
+      icon: Bullhorn
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Prompt detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: PromptSetting
+        sharedView: Prompt create view
+modalWindowSize: Large
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

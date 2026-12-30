@@ -1,0 +1,7 @@
+translations:
+  - name: CompaniesCount
+    default: "{0} companies"
+  - name: DealsCount
+    default: "{0} deals"
+  - name: NobodyCovers
+    default: No salesperson assigned

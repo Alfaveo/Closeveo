@@ -1,0 +1,16 @@
+title:
+  text: Twilio record webhook
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var result = TwilioRecordings.Handle(db, ctx.User.Payload as TwilioWebhook.Payload);
+      return new CommandResult(result.Ok, result.Message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      stringKind: Plain

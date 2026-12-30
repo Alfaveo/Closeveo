@@ -1,0 +1,61 @@
+id: cc9f2c84-d583-4761-88da-0d92dc041473
+displayName:
+  text: Tenant Subscription
+displayNamePlural:
+  text: Tenant Subscriptions
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Tenant)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: f50b79bc-e29d-498b-bb8d-2bfd2938e867
+    name: Name
+  - type: String
+    id: 79d7b313-8bcc-49cb-a8ae-f1ae6b311c38
+    name: Plan
+    stringKind: Plain
+  - type: String
+    id: 189fb594-00a9-45a8-afa7-b65c98a8b1c7
+    name: Status
+    stringKind: Plain
+  - type: Long
+    id: b086bc18-8871-4936-9ea9-abbbf4d8db9a
+    name: SeatLimit
+    defaultLabel:
+      text: Seat Limit
+  - type: Decimal
+    id: 70a00ce7-7a06-4432-9951-2c1840bfd0a9
+    name: AiBudgetUsdMonth
+    defaultLabel:
+      text: AI budget (USD per month)
+  - type: Long
+    id: 1e05adb1-a875-45b6-ad37-ae2034a1aa68
+    name: ResearchRunsPerDay
+    defaultLabel:
+      text: Research Runs Per Day
+  - type: DateTime
+    id: c7ac77fe-94d5-413e-99ff-1e35642832d0
+    name: TrialUntil
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Trial Until
+  - type: DateTime
+    id: e1331cbf-1960-43fa-85b4-533b484bd06a
+    name: SuspendedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Suspended At
+  - type: String
+    id: 7f1e972e-7e54-4d2d-87af-f5263bc334fe
+    name: Note
+    stringKind: Multiline
+references:
+  - type: Direct
+    id: 3107e12d-2b1c-491f-97ea-800bac85ee99
+    name: Tenant
+    entity: Tenant

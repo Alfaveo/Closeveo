@@ -1,0 +1,22 @@
+entity: Machine
+entityPage: Create
+address: machine-create
+elements:
+  - type: PageHeader
+    title:
+      text: New delivered unit
+    visual:
+      type: Icon
+      icon: Industry
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Machine detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Machine
+        sharedView: Machine view
+accessCondition: (item, db, ctx) => MachineUtils.Enabled(db, ctx) && Access.MayWrite(ctx, db)
+modalWindowSize: Large

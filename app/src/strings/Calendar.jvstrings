@@ -1,0 +1,175 @@
+translations:
+  - name: ErrorPrefix
+    default: "Calendar:"
+  - name: CustomerBooking
+    default: booked by the customer (Cal.com) - the event belongs to the booking, change or cancel it in Cal.com.
+  - name: Over
+    default: the meeting has already taken place or the activity is closed - the calendar is left as it is.
+  - name: NoOwner
+    default: the activity has no owner (AssignedTo).
+  - name: ProviderDisabledOf
+    default: Calendar provider is disabled or not set (MeetingProvider {0}).
+  - name: CalendarSwitchedOff
+    default: the {0} calendar is switched off on this instance
+  - name: WritingOff
+    default: writing to the calendar is switched off ({0}).
+  - name: AutoSendOff
+    default: the owner's calendar is not switched on for automatic sending.
+  - name: NoEventYet
+    default: the activity has no calendar event yet, use the button to send the invitation.
+  - name: NotVerified
+    default: the existing event could not be verified ({0}), the push was aborted so that a duplicate meeting is not created.
+  - name: EventGone
+    default: the event no longer exists in the calendar, use the button to send the invitation again.
+  - name: ZoomNotCreated
+    default: the Zoom meeting was not created ({0})
+  - name: NoConferenceCreated
+    default: the calendar created no {0} meeting (is it allowed for this account?)
+  - name: SentWithoutConference
+    default: "sent without a video conference: {0}."
+  - name: SentBut
+    default: Sent to the calendar, but {0}
+  - name: SentToCalendar
+    default: Sent to the calendar.
+  - name: UnexpectedError
+    default: "unexpected error: {0}"
+  - name: UnexpectedErrorSeeLog
+    default: Unexpected error, see the log.
+  - name: NoEventCreated
+    default: The activity has no calendar event created.
+  - name: ProviderDisabled
+    default: Calendar provider is disabled or not set.
+  - name: NoOwnerToken
+    default: the activity has no owner (AssignedTo), cannot tell whose calendar token to use.
+  - name: CancelledInCrm
+    default: The meeting was cancelled in the CRM.
+  - name: CancelFailed
+    default: "failed to cancel the event: {0}"
+  - name: NotEligible
+    default: Activity does not meet the conditions for sending to the calendar (type, PlannedTo, state).
+  - name: UpToDate
+    default: Up to date, no calendar call needed.
+  - name: UpToDateEventExists
+    default: Up to date, the calendar event exists.
+  - name: RemovedFromCalendar
+    default: Removed from the calendar.
+  - name: OpenInCrm
+    default: Open in CRM
+  - name: InviteOnlyMeeting
+    default: Only a meeting has an invitation - a call goes to the calendar as a private reminder.
+  - name: InviteNotDrafted
+    default: the invitation text was not drafted ({0}) - write it in the Invitation text field and send again.
+  - name: DeclineTaskPrefix
+    default: "Declined meeting:"
+  - name: DeclineTask
+    default: "<p>An attendee declined the meeting <b>{0}</b> ({1}).</p><p>Declined: {2}</p><p>Arrange a new time, or cancel the meeting.</p>"
+  - name: RemovedTaskPrefix
+    default: "Meeting removed from the calendar:"
+  - name: CancelledTaskPrefix
+    default: "Meeting cancelled in the calendar:"
+  - name: OfMailbox
+    default: of {0}
+  - name: RemovedTask
+    default: <p>The meeting <b>{0}</b> ({1}) disappeared from the calendar{2}.</p><p>That happens when the meeting is cancelled, but also when somebody only declines or deletes the invitation, so the CRM left the meeting open.</p><p>If the meeting is off, cancel it here. Otherwise close this task.</p>
+  - name: CancelledTask
+    default: <p>The meeting <b>{0}</b> ({1}) is marked as cancelled in the calendar{2}.</p><p>The same mark appears when the organizer only removes that person from the invitation, so the CRM left the meeting open.</p><p>If the meeting is off, cancel it here. Otherwise close this task.</p>
+  - name: StatusNoOwner
+    default: No owner
+  - name: StatusNotConnected
+    default: Not connected - {0} has no calendar connected
+  - name: StatusNoReminder
+    default: No reminder in the calendar
+  - name: StatusNotInCalendar
+    default: Not in the calendar
+  - name: StatusReminderIn
+    default: Reminder in the calendar ({0})
+  - name: StatusIn
+    default: In the calendar ({0})
+  - name: StatusReminderChanged
+    default: Time changed - press Send to move the reminder
+  - name: StatusChanged
+    default: Time changed since it was sent - press Send to update
+  - name: StatusCancelledStillIn
+    default: Cancelled - still in the calendar, press Remove
+  - name: StatusBooked
+    default: Booked by the customer (Cal.com) - change it in Cal.com
+  - name: StatusOver
+    default: Over
+  - name: StatusError
+    default: "Error: {0}"
+  - name: NoActivityOwner
+    default: the activity has no owner
+  - name: NoCalendarConnected
+    default: "{0} has not connected a calendar (Calendar page or the profile: Connect Microsoft 365 / Connect Google)"
+  - name: ConnectedToOther
+    default: the event is in the {0} calendar, but {1} is now connected to {2} - connect {0} again to change or remove it
+  - name: ConnectedAsVia
+    default: Connected as {0} ({1})
+  - name: ConnectedAs
+    default: Connected as {0}
+  - name: NotConnected
+    default: Not connected
+  - name: NotConnectedBecause
+    default: Not connected - {0}
+  - name: SwitchedOffOnInstance
+    default: switched off on this instance (an administrator enables Microsoft or Google in the application features).
+  - name: AutoSendOnHtml
+    default: <b>Automatic sending is ON</b> on this instance - new meetings are sent without a click, except those the AI made from a call (feature Microsoft Internal App, Calendar Auto Push).
+  - name: AutoSendOffHtml
+    default: Nothing is sent automatically. Pick the meetings and calls below and press <b>Send</b>; after a change in the CRM press Send again.
+  - name: ConnectionLost
+    default: the {0} connection was lost ({1}) - the user has to connect their calendar again
+  - name: GoogleNotConnected
+    default: the user has not connected their Google calendar
+  - name: MicrosoftNoEmail
+    default: the user has no MicrosoftEmail set
+  - name: MicrosoftNotConnected
+    default: the user has not connected their Microsoft calendar (Connect button on the user's Microsoft tab)
+  - name: ZoomConnectionLost
+    default: the Zoom connection was lost ({0}) - the user has to connect Zoom again
+  - name: ZoomNotConnected
+    default: the user has not connected Zoom
+  - name: MyProfile
+    default: My profile
+  - name: MyProfileHint
+    default: calendar connection, notifications, what you see
+  - name: ConnectCalendarFirst
+    default: Connect your calendar first (My profile, tab Calendar).
+  - name: OnlySelfOrAdminPlanCalls
+    default: Only the user themselves or an administrator can plan their calls.
+  - name: BatchSent
+    default: "Sent to the calendar: {0}"
+  - name: BatchNothingToSend
+    default: ", nothing to send: {0}"
+  - name: BatchNotSent
+    default: ". Not sent: {0}"
+  - name: BatchRemoved
+    default: "Removed from the calendar: {0}"
+  - name: BatchNotInCalendar
+    default: ", not in the calendar: {0}"
+  - name: BatchNotRemoved
+    default: ". Not removed: {0}"
+  - name: PushRejectedCalledCalendarTechnical
+    default: "Push rejected: called by the calendar technical user (inbound), which could loop the sync."
+  - name: GoogleReconnect
+    default: The user has to connect their Google calendar (again) - the token is missing or expired.
+  - name: MicrosoftReconnect
+    default: The user has to connect their Microsoft calendar (again) - the token is missing or expired.
+  - name: InviteNoTitle
+    default: the model returned no title ('{0}')
+  - name: MeetingFromGoogle
+    default: Meeting from the Google calendar
+  - name: MeetingFromOutlook
+    default: Meeting from the Outlook calendar
+  - name: InquiryFromMeetingGoogle
+    default: "Inquiry created from a meeting in the Google calendar of {0}: '{1}' ({2}). External attendees: {3}."
+  - name: InquiryFromMeetingOutlook
+    default: "Inquiry created from a meeting in the Outlook calendar of {0}: '{1}' ({2}). External attendees: {3}."
+  - name: InvitationMark
+    default: send the invitation
+  - name: NoticeNotSent
+    default: The customer does not have the invitation yet. Read its text on the tab Calendar and invitation, then press Send invitation.
+  - name: NoticeChanged
+    default: The time has changed since the invitation was sent, the customer still has the old one. Press Send invitation.
+  - name: NoticeFailed
+    default: The last sending failed, the customer may not have the current invitation. Press Send invitation to try again.

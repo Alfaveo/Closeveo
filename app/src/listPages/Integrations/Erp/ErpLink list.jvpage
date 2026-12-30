@@ -1,0 +1,93 @@
+address: erplink-list
+elements:
+  - type: PageHeader
+    title:
+      text: Erp Links
+    visual:
+      type: Icon
+      icon: Cube
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: "(_, db, ctx) => Operator.Is(db, ctx) ? Scope.ErpLinks(db.ErpLinkSet, db, ctx) : Scope.ErpLinks(db.ErpLinkSet, db, ctx).Where(x => false)"
+    entity: ErpLink
+    defaultSortColumn: DateCreated
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: ErpLink
+        label:
+          text: Erp Link
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Kind + " " + item.LocalId
+        detailPage: ErpLink detail
+      - type: Entity
+        name: Deal
+        label:
+          text: Deal
+        value: (erpLink, model, db, ctx) => erpLink.Deal
+        display: (erpLink, model, db, ctx) => erpLink.Deal.Name
+        detailPage: Deal detail
+      - type: Text
+        name: ErpSystem
+        label:
+          text: Erp System
+        value: (erpLink, model, db, ctx) => erpLink.ErpSystem
+      - type: Text
+        name: Kind
+        label:
+          text: Kind
+        value: (erpLink, model, db, ctx) => erpLink.Kind
+      - type: Text
+        name: Code
+        label:
+          text: Code
+        value: (erpLink, model, db, ctx) => erpLink.Code
+      - type: Text
+        name: ErpId
+        label:
+          text: Erp Id
+        value: (erpLink, model, db, ctx) => erpLink.ErpId
+      - type: Text
+        name: ErpNumber
+        label:
+          text: Erp Number
+        value: (erpLink, model, db, ctx) => erpLink.ErpNumber
+      - type: Text
+        name: SyncedAt
+        label:
+          text: Synced At
+        value: '(erpLink, model, db, ctx) => erpLink.SyncedAt.HasValue ? erpLink.SyncedAt.Value.ToShortDateString() + " " + erpLink.SyncedAt.Value.ToShortTimeString() : ""'
+        customSort: (erpLink, model, db, ctx) => erpLink.SyncedAt
+      - type: Text
+        name: LastError
+        label:
+          text: Last Error
+        value: (erpLink, model, db, ctx) => erpLink.LastError
+      - type: Text
+        name: LocalId
+        label:
+          text: Local Id
+        value: (erpLink, model, db, ctx) => erpLink.LocalId
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+        value: (erpLink, model, db, ctx) => erpLink.DateCreated.ToShortDateString() + " " + erpLink.DateCreated.ToShortTimeString()
+        customSort: (erpLink, model, db, ctx) => erpLink.DateCreated
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (erpLink, model, db, ctx) => erpLink.State
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

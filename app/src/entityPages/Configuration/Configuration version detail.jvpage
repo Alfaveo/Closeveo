@@ -1,0 +1,39 @@
+entity: ConfigurationVersion
+entityPage: Detail
+address: configuration-version-detail
+elements:
+  - type: PageHeader
+    title: (version, db, ctx) => SettingsUi.VersionTitle(version)
+    subtitle: (version, db, ctx) => SettingsUi.VersionSubtitle(version)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Configuration version list
+        icon: ArrowLeft
+        label:
+          text: All versions
+    endActions:
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: RestoreConfigurationVersion
+        label:
+          text: Restore this version
+        confirmationQuestion:
+          text: Restore this version? The configuration of the product family goes back to it; steps, prompts and templates it did not have are archived. Deals and activities are not touched.
+        icon: History
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Note
+      - type: HtmlBox
+        htmlContent: (version, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-version", version.Id, () => ConfigurationVersions.VersionHtml(db, version))
+        stylesheet: (version, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-version", version.Id, () => ConfigurationVersions.VersionHtml(db, version))
+accessCondition: (item, db, ctx) => Scope.ConfigurationVersions(db.ConfigurationVersionSet, db, ctx).Any(x => x == item)
+modalWindowSize: Medium

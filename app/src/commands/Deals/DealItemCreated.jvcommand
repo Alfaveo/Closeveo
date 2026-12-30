@@ -1,0 +1,19 @@
+title:
+  text: Complete the deal item from the price list
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var item = model.Entity;
+      if (item == null || item.PriceItem == null || !Scope.CanUse(db, ctx, item))
+          return;
+      if (DealUtils.CompleteFromPriceItem(item))
+          db.SaveChangesWithoutEventPropagation();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: DealItem
+      defaultLabel:
+        text: Entity

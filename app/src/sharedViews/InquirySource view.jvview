@@ -1,0 +1,21 @@
+entity: InquirySource
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: DefaultUser
+              options: (item, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: Product
+              options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: NotifyOwner
+      - type: Field
+        property: DefaultActivities
+        options: |-
+          (inquirySource, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx)
+              .Where(x => inquirySource.DefaultActivities.Select(d => d.Id).Contains(x.Id) || (!x.Archived && (x.Product == inquirySource.Product || x.Product == null)))

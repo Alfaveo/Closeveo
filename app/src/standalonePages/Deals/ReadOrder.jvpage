@@ -1,0 +1,18 @@
+command: ReadOrder
+elements:
+  - type: PageHeader
+    title:
+      text: Read the order with AI
+    subtitle: (model, db, ctx) => FormsUi.DealSubtitle(db, ctx, model.Deal)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Read and compare
+  - type: Field
+    property: Attachment
+    tooltip:
+      text: A PDF or an image of the order attached to the deal or to one of its activities. The AI reads it and compares it with the deal's items; nothing changes until you confirm.
+    options: (model, db, ctx) => OrderReadingUtils.Candidates(db, ctx, model.Deal)
+modalWindowSize: Small

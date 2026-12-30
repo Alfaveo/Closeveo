@@ -1,0 +1,18 @@
+title:
+  text: Import of orders
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) && (ctx.User?.Payload as TenantPayload)?.TokenId != null
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = OrderImport.Handle(db, model.Data, ctx);
+      return DataResult.CommandJson(result.ToJson(), result.Success, result.Message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      stringKind: Plain
+      defaultLabel:
+        text: Data

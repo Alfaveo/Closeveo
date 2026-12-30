@@ -1,0 +1,54 @@
+command: RegenerateWithAI
+elements:
+  - type: PageHeader
+    title:
+      text: Regenerate with AI
+    subtitle: (model, db, ctx) => FormsUi.ActivitySubtitle(db, ctx, model.Activity)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Regenerate
+        icon: History
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content: (model, db, ctx) => ScriptPersonalization.DescribeRegenerate(db, model.Activity, model.FromTemplate, model.SourceActivity, model.WholeDeal, model.Template)
+        notificationBoxType: Info
+      - type: ColumnLayout
+        columns:
+          - - type: SectionHeader
+              title:
+                text: Start from
+            - type: Field
+              property: FromTemplate
+              tooltip:
+                text: "Checked: the text is written again from the template, otherwise it is improved according to the note."
+            - type: Field
+              property: Template
+              visible: (model, db, ctx) => model.FromTemplate
+              options: |-
+                (model, db, ctx) => ProductFamilyUtils.TemplateOptions(Scope.Steps(db.DefaultActivitySet, db, ctx), ProductFamilyUtils.SelectedProduct(model.Activity), model.Template,
+                    model.Activity == null ? null : model.Activity.Type, true)
+          - - type: SectionHeader
+              title:
+                text: Sources
+            - type: Field
+              label:
+                text: Source activity
+              property: SourceActivity
+              tooltip:
+                text: The activity whose transcript, summary and assessment the text is written from. Empty = the previous activity.
+              options: (model, db, ctx) => Scope.ActivitiesOfTenant(ScriptPersonalization.SourceActivityOptions(db, model.Activity), db, ctx)
+              optionLabel: (item) => item.Name
+            - type: Field
+              property: WholeDeal
+              tooltip:
+                text: Also send the summaries and assessments of every activity of the deal (without their transcripts).
+      - type: Field
+        property: Note
+        height: 160px
+        tooltip:
+          text: What the model should change, add or stress. Optional.
+modalWindowSize: Medium

@@ -1,0 +1,25 @@
+title:
+  text: Apply Price Tier
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var deal = model.Entity;
+
+      try
+      {
+          var added = DealUtils.ReplacePriceTier(db, deal, deal.PriceTier);
+          ProductFamilyUtils.SyncOpenActivitiesFromDeal(db, deal, productChanged: false);
+          return new CommandResult(true, deal.PriceTier == null ? App.Translations.Products.PriceTierRemoved : Texts.Format(App.Translations.Products.PriceItemsAdded, added, deal.PriceTier.Name));
+      }
+      catch (InvalidOperationException ex)
+      {
+          return new CommandResult(false, ex.Message);
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

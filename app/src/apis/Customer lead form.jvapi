@@ -1,0 +1,7 @@
+commandApis:
+  - type: CommandPOST
+    name: Customer lead form
+    endpointName: v1/customer/lead-form
+    command: CustomerLeadForm
+    authentication: Custom
+    customAuthentication: Inbound token (lead form)

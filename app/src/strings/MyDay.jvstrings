@@ -1,0 +1,165 @@
+translations:
+  - name: SecToday
+    default: Today
+  - name: SecTomorrow
+    default: Tomorrow
+  - name: SecLater
+    default: Later
+  - name: SecWaiting
+    default: Waiting
+  - name: SecNoDate
+    default: No next step
+  - name: HintWaiting
+    default: Prepared by the AI or waiting on an earlier step - nothing to do yet.
+  - name: HintNoDate
+    default: Plan the next step so the deal does not go cold.
+  - name: PartTomorrow
+    default: tomorrow
+  - name: NothingOpen
+    default: Nothing open. Either everything is done, or nothing has been assigned to you yet.
+  - name: Title
+    default: My day
+  - name: TileOverdue
+    default: Overdue
+  - name: CallsOne
+    default: call or meeting
+  - name: CallsFew
+    default: calls and meetings
+  - name: CallsMany
+    default: calls and meetings
+  - name: AllDay
+    default: all day
+  - name: TodayEmpty
+    default: Nothing planned for today.
+  - name: NothingYet
+    default: nothing closed yet
+  - name: StreakStart
+    default: Good start - keep the run going tomorrow too.
+  - name: StreakRecord
+    default: Your record - don't break it.
+  - name: StreakToGo
+    default: record {1} - match it in {0}
+  - name: StreakZero
+    default: Close a step to start a new run.
+  - name: TodayNext
+    default: "Next up: {0}"
+  - name: UseTimeOne
+    default: "Use the time: {0} deal has no next step."
+  - name: UseTimeFew
+    default: "Use the time: {0} deals have no next step."
+  - name: UseTimeMany
+    default: "Use the time: {0} deals have no next step."
+  - name: PassedNoResult
+    default: took place, no result yet
+  - name: Yesterday
+    default: yesterday
+  - name: DaysAgo
+    default: "{0} days ago"
+  - name: DaysOne
+    default: day
+  - name: DaysFew
+    default: days
+  - name: DaysMany
+    default: days
+  - name: SubThisWeek
+    default: This week
+  - name: SubOlder
+    default: Older than a week
+  - name: SecOutlook
+    default: Coming up
+  - name: FailedAction
+    default: Try again
+  - name: PlanStep
+    default: Plan a step
+  - name: PassedToday
+    default: passed
+  - name: SecFailed
+    default: Failed
+  - name: FigOverdue
+    default: overdue
+  - name: FigDone
+    default: done today
+  - name: StreakOne
+    default: day in a row with work done
+  - name: StreakFew
+    default: days in a row with work done
+  - name: StreakMany
+    default: days in a row with work done
+  - name: StreakShortOne
+    default: day in a row
+  - name: StreakShortFew
+    default: days in a row
+  - name: StreakShortMany
+    default: days in a row
+  - name: OtherStepsOne
+    default: other step
+  - name: OtherStepsFew
+    default: other steps
+  - name: OtherStepsMany
+    default: other steps
+  - name: KindCall
+    default: Call
+  - name: KindMeeting
+    default: Meeting
+  - name: KindEmail
+    default: Email
+  - name: KindEmailIn
+    default: Inbound
+  - name: KindDocument
+    default: Document
+  - name: KindDeal
+    default: Deal
+  - name: KindInquiry
+    default: Inquiry
+  - name: KindActivity
+    default: Task
+  - name: ReadyAssessment
+    default: assessment written by the AI
+  - name: ActReadClose
+    default: Read and close
+  - name: ReadyProposals
+    default: follow-ups proposed by the AI from the call
+  - name: ActConfirmDismiss
+    default: Confirm or dismiss
+  - name: ReadyDecided
+    default: proposals from the call decided
+  - name: ActClose
+    default: Close
+  - name: ReadyMissingEvidence
+    default: call evidence missing - upload audio or add notes on the call
+  - name: ActAddNotes
+    default: Add notes
+  - name: ReadyDraft
+    default: draft ready to review
+  - name: ActReviewSend
+    default: Review and send
+  - name: ReadyEdition
+    default: product edition must be chosen before this can move on
+  - name: ActPickEdition
+    default: Pick edition
+  - name: WaitingSystem
+    default: waiting for the system
+  - name: WaitingSystemOpen
+    default: waiting for the system - open it for details
+  - name: ActOpenRetry
+    default: Open and retry
+  - name: MarkedImportant
+    default: Marked as important.
+  - name: UnmarkedImportant
+    default: No longer important.
+  - name: MarkTitle
+    default: ★ Mark as important?
+  - name: UnmarkTitle
+    default: ☆ Remove the importance?
+  - name: ImportantStar
+    default: Important – click to change
+  - name: NotImportantStar
+    default: Mark as important
+  - name: SecInvitations
+    default: Invitations to send
+  - name: HintInvitations
+    default: Agreed meetings the customer has no current invitation to.
+  - name: InvitationNotSent
+    default: invitation not sent
+  - name: ActSendInvitation
+    default: Send invitation

@@ -1,0 +1,402 @@
+model:
+  attributes:
+    - type: String
+      name: ItemModel
+      defaultLabel:
+        text: Item name contains
+    - type: Bool
+      name: ShowInquiriesOnKanban
+      defaultLabel:
+        text: Show inquiries column
+    - type: Bool
+      name: IncludeInquiries
+      defaultLabel:
+        text: Include inquiries
+address: standalone/deals
+wide: true
+elements:
+  - type: PageHeader
+    title:
+      text: Deals
+    subtitle: (model, db, ctx) => ObchodUi.PipelineSubtitle(db, ctx)
+    visual:
+      type: Icon
+      icon: Fax
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Paused deals
+        label:
+          text: Paused deals
+        icon: AlarmClock
+      - type: Button
+        action: OpenPage
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+        style: Primary
+        page: CreateNewDeal
+        openTarget: Modal
+        label:
+          text: New deal
+        icon: Create
+  - type: TabContainer
+    tabs:
+      - label:
+          text: Kanban
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: Field
+                    property: ShowInquiriesOnKanban
+                    tooltip:
+                      text: The board shows won deals of the last 90 days; the older ones are in the tab List.
+                  - type: KanbanBoard
+                    itemEntity: Deal
+                    itemColumnReference: DealStage
+                    enabled: (model, db, ctx) => Access.MayWrite(ctx, db)
+                    itemOrderAttribute: Priority
+                    itemDetailPage: Deal detail
+                    items: (model, db, ctx) => Scope.KanbanDeals(db.DealSet, db, ctx, model.ShowInquiriesOnKanban)
+                    itemLabel: (item) => ObchodUi.KanbanLabel(item)
+                    itemDescription: (item) => ObchodUi.KanbanDescription(item)
+                    itemVisuals: |-
+                      (item, db, ctx, visuals) =>
+                      {
+                          if (item.Owner != null)
+                          {
+                              visuals.AddUserAvatar(item.Owner.Account, item.Owner.Name);
+                          }
+                          foreach (var member in RecordTeam.Of(item))
+                              visuals.AddUserAvatar(member.Account, member.Name);
+
+                          if (item.Paused)
+                              visuals.AddTag(DealPause.Note(item));
+
+                          if (DealGroup.IsLinked(db, ctx, item))
+                              visuals.AddTag(new Kanban.Tag(App.Translations.Deals.LinkedTag, Kanban.TagStyle.Info));
+
+                          var criteria = StageCriteria.KanbanBadge(db, ctx, item);
+                          if (criteria != null)
+                              visuals.AddTag(criteria);
+
+                          var latestActivity = item.Activities
+                              .Where(a => a.ActivityState == ActivityState.NEW || a.ActivityState == ActivityState.AI)
+                              .OrderByDescending(x => x.PlannedTo)
+                              .FirstOrDefault();
+
+                          if (latestActivity != null)
+                          {
+                              if (AiOwnership.IsOpen(latestActivity.ActivityState) && latestActivity.PlannedTo <= DateTime.Now)
+                                  visuals.AddTag(new Kanban.Tag(latestActivity.Type.Name, Kanban.TagStyle.Danger));
+
+                              if (AiOwnership.IsOpen(latestActivity.ActivityState) && (latestActivity.PlannedTo >= DateTime.Now || latestActivity.PlannedTo == null))
+                                  visuals.AddTag(new Kanban.Tag(latestActivity.Type.Name, Kanban.TagStyle.Primary));
+                          }
+
+                          foreach (var tag in item.Tags.OrderBy(t => t.Name))
+                              visuals.AddTag(TagPalette.KanbanTag(tag));
+
+                      }
+                    columns: "(model, db, ctx) => (model.ShowInquiriesOnKanban ? DealStage.AllEntries : DealStage.AllEntries.Where(n => n != DealStage._0NONE)).Where(n => n != DealStage._8MERGED).OrderBy(x => x.Code)"
+                    columnLabel: (item, db, ctx) => StageNames.Column(db, ctx, item)
+                    filters:
+                      - name: Name
+                        label:
+                          text: Name
+                        constraint: Contains
+                        value: (deal) => deal.Name
+                      - name: Company
+                        label:
+                          text: Company
+                        constraint: AnyOf
+                        value: (deal) => deal.Company
+                      - name: Owner
+                        label:
+                          text: Owner
+                        constraint: AnyOf
+                        value: (deal) => deal.Owner
+                      - name: Product
+                        label:
+                          text: Product
+                        constraint: AnyOf
+                        value: (deal) => deal.Product
+                      - name: Territory
+                        label:
+                          text: Territory
+                        constraint: AnyOf
+                        value: (deal) => deal.Territory
+                      - name: Tags
+                        label:
+                          text: Tags
+                        dataType: EntityCollection
+                        entity: Tag
+                        constraint: AnyOf
+                        value: (deal) => deal.Tags
+                      - name: CompanyTags
+                        label:
+                          text: Company tag
+                        dataType: EntityCollection
+                        entity: Tag
+                        constraint: AnyOf
+                        value: (deal) => deal.Company.Tags
+                    filtersView:
+                      elements:
+                        - type: ColumnLayout
+                          columns:
+                            - - type: Field
+                                property: Name
+                              - type: Field
+                                property: Territory
+                                options: (filter, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+                            - - type: Field
+                                property: Company
+                                options: (filter, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+                            - - type: Field
+                                property: Owner
+                                options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                              - type: Field
+                                property: Product
+                                options: (filter, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+                            - - type: Field
+                                property: Tags
+                                options: (filter, db, ctx) => Scope.Tags(db.TagSet, db, ctx).Where(x => x.AppliesTo == TagAppliesTo.DEAL).OrderBy(x => x.Name)
+                              - type: Field
+                                property: CompanyTags
+                                options: (filter, db, ctx) => Scope.Tags(db.TagSet, db, ctx).Where(x => x.AppliesTo == TagAppliesTo.COMPANY).OrderBy(x => x.Name)
+      - label:
+          text: List
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: ColumnLayout
+                    columns:
+                      - - type: Field
+                          property: ItemModel
+                          tooltip:
+                            text: Deals with an item whose name contains this text (a machine model, a service).
+                      - - type: Field
+                          property: IncludeInquiries
+                  - type: DataGrid
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    dataSource: (m, db, ctx) => DealFilters.ByItemModel(DealFilters.WithInquiries(Scope.Deals(db.DealSet, db, ctx), m.IncludeInquiries), m.ItemModel)
+                    entity: Deal
+                    columns:
+                      - type: Entity
+                        name: Deal
+                        label:
+                          text: Deal
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.Name
+                        secondaryText: (item, model, db, ctx) => item.Company.Name
+                        minWidth: 200px
+                        detailPage: Deal detail
+                      - type: HtmlText
+                        name: Tags
+                        label:
+                          text: Tags
+                        value: (deal, model, db, ctx) => TagPalette.PillsHtml(deal.Tags.OrderBy(t => t.Name).Select(t => t.Colour.Code + "|" + t.Name))
+                        customSort: (deal, model, db, ctx) => deal.Tags.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+                      - type: Entity
+                        name: Contact
+                        label:
+                          text: Contact
+                        value: (deal, model, db, ctx) => deal.Contact
+                        display: (deal, model, db, ctx) => $"{deal.Contact.Name} {deal.Contact.Surname}"
+                        detailPage: Contact detail
+                      - type: Text
+                        name: DealStage
+                        label:
+                          text: Deal Stage
+                        value: |-
+                          (deal, model, db, ctx) => deal.Product.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                            ?? deal.Product.ParentProduct.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                            ?? deal.Product.ParentProduct.ParentProduct.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                            ?? (deal.DealStage == DealStage._0NONE ? App.Translations.Deals.InquiryStage : deal.DealStage.Name)
+                        customSort: (deal, model, db, ctx) => deal.DealStage.Code
+                      - type: Entity
+                        name: Territory
+                        label:
+                          text: Territory
+                        value: (deal, model, db, ctx) => deal.Territory
+                        display: (deal, model, db, ctx) => deal.Territory.Name
+                        detailPage: Territory detail
+                        openTarget: Modal
+                      - type: Entity
+                        name: Owner
+                        label:
+                          text: Owner
+                        value: (deal, model, db, ctx) => deal.Owner
+                        display: (deal, model, db, ctx) => deal.Owner.Name
+                        detailPage: User detail
+                      - type: Text
+                        name: Team
+                        label:
+                          text: Team
+                        value: (deal, model, db, ctx) => string.Join(", ", deal.Team.Select(u => u.Name))
+                        customSort: (deal, model, db, ctx) => deal.Team.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+                      - type: Text
+                        name: ChangedAt
+                        label:
+                          text: Changed at
+                        value: '(deal, model, db, ctx) => deal.ChangedAt.HasValue ? deal.ChangedAt.Value.ToShortDateString()+ " " + deal.ChangedAt.Value.ToShortTimeString() : ""'
+                        customSort: (deal, model, db, ctx) => deal.ChangedAt
+                      - type: Text
+                        name: Product
+                        label:
+                          text: Product
+                        value: '(deal, model, db, ctx) => deal.Product != null ? deal.Product.Name : ""'
+                        customSort: (deal, model, db, ctx) => deal.Product.Name
+                      - type: Text
+                        name: DealKind
+                        label:
+                          text: Deal kind
+                        value: '(deal, model, db, ctx) => deal.DealKind != null ? deal.DealKind.Name : ""'
+                        customSort: (deal, model, db, ctx) => deal.DealKind.Code
+                      - type: Text
+                        name: LossReason
+                        label:
+                          text: Loss reason
+                        value: '(deal, model, db, ctx) => deal.LossReason != null && deal.LossReason != DealLossReason.NONE ? deal.LossReason.Name : ""'
+                      - type: HtmlText
+                        name: ReasonForLoss_Win
+                        label:
+                          text: Reason for loss / win
+                        value: (deal, model, db, ctx) => deal.ReasonForLossOrWin
+                    highlights:
+                      - name:
+                          text: Zombie deal (no next step or >14d silent)
+                        icon: Warning
+                        when: |-
+                          (deal, model, db, ctx) => deal.DealStage != DealStage._0NONE && deal.DealStage != DealStage._7WON && deal.DealStage != DealStage._9LOST && deal.DealStage != DealStage._8MERGED && !deal.Paused
+                            && ((!deal.Activities.Any(a => (a.ActivityState == ActivityState.NEW || a.ActivityState == ActivityState.AI) && (a.StepVisibility == null || a.StepVisibility != StepVisibility.SYSTEM))
+                                  && !db.GeneratedDocumentSet.Where(g => g.Deal != null && g.DocumentStatus == DocumentStatus.NEW).Select(g => g.Deal.Id).Contains(deal.Id))
+                                || (deal.ChangedAt.HasValue && deal.ChangedAt.Value < DateTime.Now.AddDays(-14)))
+                      - name:
+                          text: Deal is Screening
+                        shading: Primary
+                        when: (deal, model, db, ctx) => deal.DealStage == DealStage._1SCREENING
+                      - name:
+                          text: Deal is Won
+                        shading: Success
+                        when: (deal, model, db, ctx) => deal.DealStage == DealStage._7WON
+                      - name:
+                          text: Deal is Lost
+                        shading: Danger
+                        when: (deal, model, db, ctx) => deal.DealStage == DealStage._9LOST
+                      - name:
+                          text: Deal is Merged
+                        shading: Secondary
+                        when: (deal, model, db, ctx) => deal.DealStage == DealStage._8MERGED
+                      - name:
+                          text: Inquiry
+                        shading: Warning
+                        when: (deal, model, db, ctx) => deal.DealStage == DealStage._0NONE
+                      - name:
+                          text: Deal is in follow-up
+                        shading: Info
+                        when: (deal, model, db, ctx) => deal.DealStage == DealStage._5FOLLOWUP
+                    filters:
+                      - name: Company
+                        label:
+                          text: Company
+                        value: (deal) => deal.Company
+                      - name: Contact
+                        label:
+                          text: Contact
+                        value: (deal) => deal.Contact
+                      - name: Name
+                        label:
+                          text: Name
+                        constraint: Contains
+                        value: (deal) => deal.Name
+                      - name: DealStage
+                        label:
+                          text: Deal Stage
+                        constraint: AnyOf
+                        value: (deal) => deal.DealStage
+                      - name: Model
+                        label:
+                          text: Model in items
+                        constraint: AnyOf
+                        dataType: EntityCollection
+                        entity: PriceItem
+                        value: (deal) => deal.DealItems.Select(i => i.PriceItem)
+                      - name: Owner
+                        label:
+                          text: Owner
+                        constraint: AnyOf
+                        value: (deal) => deal.Owner
+                      - name: Product
+                        label:
+                          text: Product
+                        constraint: AnyOf
+                        value: (deal) => deal.Product
+                      - name: Territory
+                        label:
+                          text: Territory
+                        constraint: AnyOf
+                        value: (deal) => deal.Territory
+                      - name: Tags
+                        label:
+                          text: Tags
+                        dataType: EntityCollection
+                        entity: Tag
+                        constraint: AnyOf
+                        value: (deal) => deal.Tags
+                      - name: CompanyTags
+                        label:
+                          text: Company tag
+                        dataType: EntityCollection
+                        entity: Tag
+                        constraint: AnyOf
+                        value: (deal) => deal.Company.Tags
+                    filtersView:
+                      elements:
+                        - type: ColumnLayout
+                          columns:
+                            - - type: Field
+                                property: Name
+                              - type: Field
+                                property: Contact
+                                options: (filter, db, ctx) => Scope.Contacts(db.ContactSet, db, ctx)
+                            - - type: Field
+                                property: Company
+                                options: (filter, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+                              - type: Field
+                                property: Territory
+                                options: (filter, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+                            - - type: Field
+                                property: Owner
+                                options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                              - type: Field
+                                property: DealStage
+                            - - type: Field
+                                property: Product
+                                options: (filter, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+                              - type: Field
+                                property: Model
+                                options: (filter, db, ctx) => Scope.PriceItems(db.PriceItemSet, db, ctx).OrderBy(x => x.Name)
+                            - - type: Field
+                                property: Tags
+                                options: (filter, db, ctx) => Scope.Tags(db.TagSet, db, ctx).Where(x => x.AppliesTo == TagAppliesTo.DEAL).OrderBy(x => x.Name)
+                              - type: Field
+                                property: CompanyTags
+                                options: (filter, db, ctx) => Scope.Tags(db.TagSet, db, ctx).Where(x => x.AppliesTo == TagAppliesTo.COMPANY).OrderBy(x => x.Name)
+                    batchActions:
+                      - actionType: EntityDelete
+                        visible: (model, db, ctx) => Operator.IsDeveloper(db, ctx)
+                        label:
+                          text: Delete
+                    density: Comfortable
+                    editMode: FocusToEdit
+                    pageSize: 500
+                    pageModel: true
+accessCondition: (model, db, ctx) => TenantAdmin.HasTenant(db, ctx)
+modalWindowSize: Large

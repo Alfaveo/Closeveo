@@ -1,0 +1,31 @@
+id: d9b8428d-0562-41fb-a2a9-565ab8bc553c
+displayName: Document Status
+displayNamePlural: Document Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 5e602d1c-ea99-418e-afd0-6f1251d7d4ed
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 59439e0f-b624-4dd8-b7f0-2dd23c09ea02
+    code: NEW
+    Name:
+      text: Draft
+  - id: 83422d4d-cb45-4432-96fc-79986d56d3e8
+    code: CONFIRMED
+    Name:
+      text: Confirmed
+  - id: dbce8c59-2023-42c7-9db2-3b511463d6ec
+    code: SENT
+    Name:
+      text: Sent
+  - id: b467e34a-0a0e-4be4-8aba-4053fdb69165
+    code: SIGNED
+    Name:
+      text: Signed
+  - id: d36b4663-710e-4960-8bb3-82b73525fbfa
+    code: CANCELED
+    Name:
+      text: Canceled

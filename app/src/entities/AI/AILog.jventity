@@ -1,0 +1,36 @@
+id: d7a3d925-f528-4fde-bb8a-c7e6e2cffb29
+displayName:
+  text: AILog
+displayNamePlural:
+  text: AILogs
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Tenant)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: ffd3b67f-ff99-4eed-8c1a-76492b242ce5
+    name: Name
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Name
+  - type: String
+    id: b8cdd733-229e-4b0b-831f-f25d84dabbdf
+    name: Result
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Result
+  - type: String
+    id: 659199d3-754e-4c09-b488-c78c4a706728
+    name: Prompt
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Prompt
+references:
+  - type: Direct
+    id: 453606f7-9774-4aad-b2ba-f59659581b0f
+    name: Tenant
+    entity: Tenant
+audit: {}

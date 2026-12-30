@@ -1,0 +1,443 @@
+address: standalone/activities
+wide: true
+elements:
+  - type: PageHeader
+    title:
+      text: Activities
+    subtitle: (model, db, ctx) => ActivityUi.MyDaySubtitle(db, ctx)
+    visual:
+      type: Icon
+      icon: Tasks
+    endActions:
+      - type: Button
+        action: OpenPage
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+        style: Primary
+        page: Add new activity
+        openTarget: Modal
+        label:
+          text: Add activity
+        icon: Create
+        parameters:
+          AssignedTo: (model, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)
+  - type: TabContainer
+    tabs:
+      - label:
+          text: My Activities
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    pageSize: 15
+                    margin:
+                      top: Lg
+                    label:
+                      text: Deals without activity
+                    visible: |-
+                      (model, db, ctx) => Scope.MyDeals(db.DealSet, db, ctx).Any(x => x.DealStage != DealStage._0NONE && x.DealStage != DealStage._9LOST && x.DealStage != DealStage._7WON && x.DealStage != DealStage._8MERGED &&
+                       !x.Activities.Any(a => a.ActivityState != ActivityState.NEW && a.ActivityState != ActivityState.AI))
+                    dataSource: |-
+                      (model, db, ctx) => Scope.MyDeals(db.DealSet, db, ctx).Where(x => x.DealStage != DealStage._0NONE && x.DealStage != DealStage._9LOST && x.DealStage != DealStage._7WON && x.DealStage != DealStage._8MERGED && x.Owner.Account == ctx.User &&
+                       !x.Activities.Any(a => (a.ActivityState == ActivityState.NEW || a.ActivityState == ActivityState.AI) && (a.StepVisibility == null || a.StepVisibility != StepVisibility.SYSTEM))
+                       && !db.GeneratedDocumentSet.Where(g => g.Deal != null && g.DocumentStatus == DocumentStatus.NEW).Select(g => g.Deal.Id).Contains(x.Id))
+                    entity: Deal
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+                        value: (deal, model, db, ctx) => deal
+                        display: (item, model, db, ctx) => item.Name
+                        detailPage: Deal detail
+                      - type: Text
+                        name: Product
+                        label:
+                          text: Product
+                        value: '(deal, model, db, ctx) => deal.Product != null ? deal.Product.Name : ""'
+                        customSort: (deal, model, db, ctx) => deal.Product.Name
+                      - type: Text
+                        name: DealStage
+                        label:
+                          text: Deal Stage
+                        value: |-
+                          (deal, model, db, ctx) => deal.Product.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                            ?? deal.Product.ParentProduct.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                            ?? deal.Product.ParentProduct.ParentProduct.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                            ?? deal.DealStage.Name
+                      - type: Text
+                        name: LastActivity
+                        label:
+                          text: Last Activity
+                        value: |-
+                          (deal, model, db, ctx) => deal.Activities.Where(x => x.PlannedTo.HasValue ).OrderByDescending(x => x.PlannedTo).FirstOrDefault()!.Name + " " +
+                          deal.Activities.Where(x => x.PlannedTo.HasValue ).OrderByDescending(x => x.PlannedTo).FirstOrDefault()!.PlannedTo!.Value.ToShortDateString()
+                        customSort: (deal, model, db, ctx) => deal.Activities.Where(x => x.PlannedTo.HasValue).Max(x => x.PlannedTo)
+                    highlights:
+                      - name:
+                          text: No Activity
+                        shading: Danger
+                        when: (deal, model, db, ctx) => true
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+                  - type: DataGrid
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    autoRefresh: true
+                    dataSource: |
+                      (model, db, ctx) =>
+                       Scope.MyActivities(db.ActivitySet, db, ctx).Where(a => a.ActivityState == ActivityState.NEW || a.ActivityState == ActivityState.AI || (a.ActivityState != ActivityState.NEW && a.ActivityState != ActivityState.AI && a.PlannedTo.HasValue && a.PlannedTo.Value.Date == DateTime.Today.Date))
+                    entity: Activity
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+                        value: (activity, model, db, ctx) => activity
+                        display: '(item, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(item.Id) ? item.Name + " · " + App.Translations.Calendar.InvitationMark : item.Name'
+                        detailPage: Activity detail
+                        customSort: (item, model, db, ctx) => item.Name
+                      - type: Text
+                        name: PlannedTo
+                        label:
+                          text: Planned to
+                        value: '(activity, model, db, ctx) => activity.PlannedTo.HasValue ? activity.PlannedTo.Value.ToShortDateString()+ " " + activity.PlannedTo.Value.ToShortTimeString() : ""'
+                        customSort: (activity, model, db, ctx) => activity.PlannedTo
+                      - type: Text
+                        name: ActivityState
+                        label:
+                          text: Activity State
+                        value: (activity, model, db, ctx) => activity.ActivityState.Name
+                      - type: Entity
+                        name: Deal
+                        label:
+                          text: Deal
+                        value: (activity, model, db, ctx) => activity.Deal
+                        display: (activity, model, db, ctx) => activity.Deal.Name
+                        detailPage: Deal detail
+                      - type: Entity
+                        name: Contact
+                        label:
+                          text: Contact
+                        value: (activity, model, db, ctx) => activity.Contact
+                        display: (activity, model, db, ctx) => $"{activity.Contact.Name} {activity.Contact.Surname}"
+                        detailPage: Contact detail
+                      - type: Text
+                        name: DateCreated
+                        label:
+                          text: Date Created
+                        value: (activity, model, db, ctx) => activity.DateCreated.ToShortDateString()+ " " + activity.DateCreated.ToShortTimeString()
+                        customSort: (activity, model, db, ctx) => activity.DateCreated
+                    highlights:
+                      - name:
+                          text: Today
+                        shading: Primary
+                        when: (activity, model, db, ctx) => activity.PlannedTo!.Value.Date == DateTime.Today.Date
+                      - name:
+                          text: Activity is cancel
+                        shading: Secondary
+                        when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.CANCEL || activity.ActivityState == ActivityState.LOST || activity.ActivityState == ActivityState.NORESPONSE
+                      - name:
+                          text: Activity is done
+                        shading: Success
+                        when: |-
+                          (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEXT  || activity.ActivityState == ActivityState.STAY ||
+                          activity.ActivityState == ActivityState.CLOSE || activity.ActivityState == ActivityState.SEND || activity.ActivityState == ActivityState.WON
+                      - name:
+                          text: In delay
+                        shading: Danger
+                        when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEW && activity.PlannedTo.HasValue && activity.PlannedTo.Value.Date < DateTime.Now.Date
+                      - name:
+                          text: No date
+                        shading: Warning
+                        when: (activity, model, db, ctx) => !activity.PlannedTo.HasValue
+                      - name:
+                          text: Activity is AI
+                        shading: Warning
+                        when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.AI
+                      - name:
+                          text: Invitation to send
+                        shading: Danger
+                        bold: true
+                        columns:
+                          - Name
+                        when: (activity, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(activity.Id)
+                    filters:
+                      - name: Deal
+                        label:
+                          text: Deal
+                        constraint: AnyOf
+                        value: (activity) => activity.Deal
+                      - name: Contact
+                        label:
+                          text: Contact
+                        constraint: AnyOf
+                        value: (activity) => activity.Contact
+                      - name: Type
+                        label:
+                          text: Type
+                        constraint: AnyOf
+                        value: (activity) => activity.Type
+                      - name: ChangedBy
+                        label:
+                          text: Changed by
+                        dataType: User
+                        value: (activity) => activity.ChangedBy
+                    filtersView:
+                      elements:
+                        - type: ColumnLayout
+                          columns:
+                            - - type: Field
+                                property: Type
+                              - type: Field
+                                property: Contact
+                                options: (filter, db, ctx) => Scope.Contacts(db.ContactSet, db, ctx)
+                            - - type: Field
+                                property: Deal
+                                options: (filter, db, ctx) => Scope.Deals(db.DealSet, db, ctx)
+                            - - type: Field
+                                property: ChangedBy
+                                options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).ToList().Select(x => x.Account).Where(x => x != null).AsQueryable()
+                    batchActions:
+                      - actionType: ExecuteCommand
+                        command: CancelActivities_Batch
+                        visible: (_, db, ctx) => Access.MayWrite(ctx, db)
+                        parameters:
+                          Selection: (selection, model, db, ctx) => selection
+                        label:
+                          text: Cancel selected
+                      - actionType: ExecuteCommand
+                        command: SnoozeActivitiesTomorrow_Batch
+                        visible: (_, db, ctx) => Access.MayWrite(ctx, db)
+                        parameters:
+                          Selection: (selection, model, db, ctx) => selection
+                        label:
+                          text: Reschedule to tomorrow
+                      - actionType: ExecuteCommand
+                        command: SnoozeActivitiesNextWeek_Batch
+                        visible: (_, db, ctx) => Access.MayWrite(ctx, db)
+                        parameters:
+                          Selection: (selection, model, db, ctx) => selection
+                        label:
+                          text: Reschedule +7 days
+                    density: Comfortable
+                    editMode: FocusToEdit
+                    pageSize: 50
+      - label:
+          text: All Activities
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    autoRefresh: true
+                    dataSource: (_, db, ctx) => Scope.Activities(db.ActivitySet, db, ctx)
+                    entity: Activity
+                    columns:
+                      - type: Entity
+                        name: Activity
+                        label:
+                          text: Activity
+                        value: (item, model, db, ctx) => item
+                        display: '(item, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(item.Id) ? item.Name + " · " + App.Translations.Calendar.InvitationMark : item.Name'
+                        detailPage: Activity detail
+                        customSort: (item, model, db, ctx) => item.Name
+                      - type: Text
+                        name: PlannedTo
+                        label:
+                          text: Planned to
+                        value: '(activity, model, db, ctx) => activity.PlannedTo.HasValue ? activity.PlannedTo.Value.ToShortDateString()+ " " + activity.PlannedTo.Value.ToShortTimeString() : ""'
+                        customSort: (activity, model, db, ctx) => activity.PlannedTo
+                      - type: Entity
+                        name: AssignedTo
+                        label:
+                          text: Assigned to
+                        value: (activity, model, db, ctx) => activity.AssignedTo
+                        display: (activity, model, db, ctx) => activity.AssignedTo.Name
+                        detailPage: User detail
+                      - type: Text
+                        name: Team
+                        label:
+                          text: Team
+                        value: (activity, model, db, ctx) => string.Join(", ", activity.Team.Select(u => u.Name))
+                        customSort: (activity, model, db, ctx) => activity.Team.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+                      - type: Text
+                        name: ActivityState
+                        label:
+                          text: Activity State
+                        value: (activity, model, db, ctx) => activity.ActivityState.Name
+                      - type: Text
+                        name: Type
+                        label:
+                          text: Type
+                        value: (activity, model, db, ctx) => activity.Type.Name
+                      - type: Entity
+                        name: Deal
+                        label:
+                          text: Deal
+                        value: (activity, model, db, ctx) => activity.Deal
+                        display: (activity, model, db, ctx) => activity.Deal.Name
+                        detailPage: Deal detail
+                      - type: Entity
+                        name: Contact
+                        label:
+                          text: Contact
+                        value: (activity, model, db, ctx) => activity.Contact
+                        display: (activity, model, db, ctx) => activity.Contact.Name + " " + activity.Contact.Surname
+                        detailPage: Contact detail
+                      - type: Text
+                        name: DateCreated
+                        label:
+                          text: Date Created
+                        value: (activity, model, db, ctx) => activity.DateCreated.ToShortDateString()+ " " + activity.DateCreated.ToShortTimeString()
+                        customSort: (activity, model, db, ctx) => activity.DateCreated
+                      - type: Text
+                        name: PlannedEnd
+                        label:
+                          text: Planned end
+                        value: '(activity, model, db, ctx) => activity.PlannedEnd.HasValue ? activity.PlannedEnd.Value.ToShortDateString()+ " " + activity.PlannedEnd.Value.ToShortTimeString() : ""'
+                        customSort: (activity, model, db, ctx) => activity.PlannedEnd
+                      - type: Text
+                        name: ChangedAt
+                        label:
+                          text: Changed at
+                        value: '(activity, model, db, ctx) => activity.ChangedAt.HasValue ? activity.ChangedAt.Value.ToShortDateString()+ " " + activity.ChangedAt.Value.ToShortTimeString() : ""'
+                        customSort: (activity, model, db, ctx) => activity.ChangedAt
+                      - type: Text
+                        name: ChangedBy
+                        label:
+                          text: Changed by
+                        value: (activity, model, db, ctx) => activity.ChangedBy.Name
+                      - type: Text
+                        name: Source
+                        label:
+                          text: Source
+                        value: (activity, model, db, ctx) => activity.Source.Name
+                      - type: Action
+                        name: Actions
+                        actions:
+                          - actionType: EntityDelete
+                            visible: (activity, model, db, ctx) => Operator.IsDeveloper(db, ctx)
+                            label:
+                              text: Delete
+                    highlights:
+                      - name:
+                          text: ★ Important
+                        bold: true
+                        when: (activity, model, db, ctx) => activity.Priority > 0
+                      - name:
+                          text: Activity is new
+                        shading: Primary
+                        when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEW
+                      - name:
+                          text: Activity is done
+                        shading: Success
+                        when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEXT
+                      - name:
+                          text: Activity is cancel
+                        shading: Secondary
+                        when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.CANCEL
+                      - name:
+                          text: In delay
+                        shading: Danger
+                        when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEW && activity.PlannedTo <= DateTime.Now
+                      - name:
+                          text: Activity is AI
+                        shading: Warning
+                        when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.AI
+                      - name:
+                          text: Invitation to send
+                        shading: Danger
+                        bold: true
+                        columns:
+                          - Activity
+                        when: (activity, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(activity.Id)
+                    filters:
+                      - name: Deal
+                        label:
+                          text: Deal
+                        constraint: AnyOf
+                        value: (activity) => activity.Deal
+                      - name: Contact
+                        label:
+                          text: Contact
+                        constraint: AnyOf
+                        value: (activity) => activity.Contact
+                      - name: Type
+                        label:
+                          text: Type
+                        constraint: AnyOf
+                        value: (activity) => activity.Type
+                      - name: ChangedBy
+                        label:
+                          text: Changed by
+                        dataType: User
+                        value: (activity) => activity.ChangedBy
+                      - name: ActivityState
+                        label:
+                          text: Activity State
+                        constraint: AnyOf
+                        value: (activity) => activity.ActivityState
+                      - name: AssignedTo
+                        label:
+                          text: Assigned to
+                        value: (activity) => activity.AssignedTo
+                      - name: Important
+                        label:
+                          text: Important only
+                        dataType: Bool
+                        value: (activity) => activity.Priority > 0
+                    filtersView:
+                      elements:
+                        - type: ColumnLayout
+                          columns:
+                            - - type: Field
+                                property: Type
+                              - type: Field
+                                property: AssignedTo
+                                options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                            - - type: Field
+                                property: Deal
+                                options: (filter, db, ctx) => Scope.Deals(db.DealSet, db, ctx)
+                              - type: Field
+                                property: Contact
+                                options: (filter, db, ctx) => Scope.Contacts(db.ContactSet, db, ctx)
+                            - - type: Field
+                                property: ActivityState
+                              - type: Field
+                                property: ChangedBy
+                                options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).ToList().Select(x => x.Account).Where(x => x != null).AsQueryable()
+                            - - type: Field
+                                property: Important
+                    batchActions:
+                      - actionType: ExecuteCommand
+                        command: RestoreActivities_Batch
+                        parameters:
+                          Selection: (selection, model, db, ctx) => selection
+                        visible: (_, db, ctx) => Access.MayWrite(ctx, db)
+                        label:
+                          text: Restore cancelled
+                      - actionType: EntityDelete
+                        visible: (_, db, ctx) => Operator.IsDeveloper(db, ctx)
+                        label:
+                          text: Delete
+                    density: Comfortable
+                    editMode: FocusToEdit
+                    pageSize: 500
+accessCondition: (model, db, ctx) => TenantAdmin.HasTenant(db, ctx)
+modalWindowSize: Medium

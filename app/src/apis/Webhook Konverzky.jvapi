@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Webhook Konverzky
+    endpointName: webhook-konverzky
+    command: WebhookKonverzky
+    authentication: Custom
+    allowedUsers:
+      - System
+    customAuthentication: Konverzky webhook (signed)
+    modelMapping: MapBodyText
+    modelMappingAttribute: Payload

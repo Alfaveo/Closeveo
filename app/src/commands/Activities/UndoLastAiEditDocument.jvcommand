@@ -1,0 +1,17 @@
+title:
+  text: Undo last AI edit
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var document = model.Entity;
+
+      var result = TextChatUtils.UndoLastEdit(db, document);
+      return new CommandResult(result.Success, result.Message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: GeneratedDocument
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

@@ -1,0 +1,25 @@
+id: 2ef50c55-3668-4e8d-930d-c3465832763d
+displayName: Api Token Type
+displayNamePlural: Api Token Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: ce8d7282-e9ee-41fd-99fc-95c872d4839c
+    name: Name
+entries:
+  - id: 618a247d-8f71-4a93-9452-d76533e117f2
+    code: PARTNER
+    Name:
+      text: Partner
+  - id: a87d002c-ad4b-46ee-b1d7-b0b82f722534
+    code: PUBLIC_PAGE
+    Name:
+      text: Public page
+  - id: ae885d32-3d88-482a-9763-00895005532e
+    code: DEV
+    Name:
+      text: Developer
+  - id: 13e68e70-5cb9-44bc-9463-22ff46e0cbe4
+    code: INBOUND
+    Name:
+      text: Inbound (inquiry form, webhooks)

@@ -1,0 +1,40 @@
+title:
+  text: Import Deals
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Access.Can(ctx, db, Permission.ConfigImport))
+          return new CommandResult(false, Access.Refusal(Permission.ConfigImport));
+      if (model.Document == null || !model.Document.HasAnyRevision())
+          return new CommandResult(false, App.Translations.ExportImport.ChooseDealExport);
+      var content = model.Document.GetLatestRevision()!.Content;
+      if (content.Length > DealImportUtils.MaxBytes)
+          return new CommandResult(false, App.Translations.ExportImport.FileOver10MB);
+      var yaml = System.Text.Encoding.UTF8.GetString(content);
+      var owner = db.AppUserSet.ToList().SingleOrDefault(u => u.Account?.Id == ctx.User.Id);
+      try
+      {
+          var result = DealImportUtils.Run(db, yaml, owner, model.DryRun);
+          return new CommandResult(true, (model.DryRun ? App.Translations.ExportImport.DryRunNothingSaved : App.Translations.ExportImport.ImportFinished)
+              + " " + result.Summary + System.Environment.NewLine
+              + string.Join(System.Environment.NewLine, result.Notes.Distinct()));
+      }
+      catch (FormatException ex)
+      {
+          return new CommandResult(false, Texts.Format(App.Translations.ExportImport.ImportNotDone, ex.Message));
+      }
+
+  }
+model:
+  attributes:
+    - type: Document
+      name: Document
+      documentKind: General
+      defaultLabel:
+        text: Document
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: DryRun
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ConfigImport)

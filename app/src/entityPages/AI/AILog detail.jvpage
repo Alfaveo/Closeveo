@@ -1,0 +1,28 @@
+entity: AILog
+entityPage: Detail
+address: ailog-detail
+elements:
+  - type: PageHeader
+    title:
+      text: AI log
+    subtitle: (aILog, db, ctx) => SettingsUi.AiLogSubtitle(aILog)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: AILog list
+        label:
+          text: List
+  - type: PageContent
+    elements:
+      - type: PageView
+        enabled: false
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Prompt
+              - type: Field
+                property: Result
+accessCondition: (item, db, ctx) => Operator.Is(db, ctx) || (Scope.CanView(db, ctx, item) && Access.Can(ctx, db, Permission.UsageView))
+modalWindowSize: Large

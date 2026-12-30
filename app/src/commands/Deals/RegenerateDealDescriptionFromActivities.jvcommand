@@ -1,0 +1,26 @@
+title:
+  text: Regenerate deal description from activities
+resultType: Any
+code: |-
+  (_model, db, ctx) =>
+  {
+
+      var deal = _model.Entity;
+
+      try
+      {
+          DealUtils.GenerateDescriptionFromActivities(db, deal);
+      }
+      catch (Exception ex)
+      {
+          App.Log.Error($"RegenerateDealDescriptionFromActivities: deal '{deal.Name}'", ex);
+          return new CommandResult(false, Texts.Format(App.Translations.Deals.DescriptionFailed, ex.Message));
+      }
+      return new CommandResult(true, App.Translations.Deals.DescriptionGenerated);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

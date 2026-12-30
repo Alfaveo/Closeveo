@@ -1,0 +1,131 @@
+id: e8e40da4-b5fd-4126-95e7-c1374be358d4
+displayName:
+  text: Mail Queue
+displayNamePlural:
+  text: Mail Queues
+display: (item) => item.Name
+icon: EnvelopeSquare
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Activity, item.Tenant)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: a69af4db-906f-4803-96ea-92d10e4392bc
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: DateTime
+    id: 01f615ed-fb41-49fa-bdaf-462a5eb1e92b
+    name: ScheduledFor
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Scheduled For
+  - type: Long
+    id: 5ebe4be6-2d13-4577-ac28-3be3039e309a
+    name: Attempts
+    defaultLabel:
+      text: Attempts
+  - type: String
+    id: 9cc18e3e-20a5-4526-8542-c1d5fff4de83
+    name: LastError
+    stringKind: Plain
+    defaultLabel:
+      text: Last Error
+  - type: String
+    id: f278f8e9-5a55-4239-a16a-5ac83ac7d54f
+    name: Kind
+    stringKind: Plain
+    defaultLabel:
+      text: Kind
+  - type: String
+    id: 7322700a-07d9-4970-8af6-7e813a68e3fe
+    name: Recipient
+    stringKind: Plain
+    defaultLabel:
+      text: Recipient
+  - type: String
+    id: 8117e963-2cd2-432e-a93d-4dd6f800576c
+    name: Subject
+    stringKind: Plain
+    defaultLabel:
+      text: Subject
+  - type: String
+    id: 5040fb31-688d-4738-b786-d950eb8ccc65
+    name: BodyHtml
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: BodyHtml
+  - type: Bool
+    id: a3f3e1d9-6f17-4384-83a0-0239f77c86a8
+    name: IsHtml
+    defaultLabel:
+      text: IsHtml
+  - type: String
+    id: e91dc759-ff63-45e2-8e07-f4d67ac2fd03
+    name: InReplyTo
+    stringKind: Plain
+    defaultLabel:
+      text: In Reply To
+  - type: String
+    id: 759a5225-f930-411d-8467-d403051e62d7
+    name: References
+    stringKind: Plain
+    defaultLabel:
+      text: References
+  - type: String
+    id: 2de9336b-30fa-42ee-ae1c-05d0dee8f60b
+    name: MessageId
+    stringKind: Plain
+    defaultLabel:
+      text: Message Id
+  - type: DateTime
+    id: bd4a5abf-c44d-4fb5-8d86-1af6f4fd15d0
+    name: SentAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Sent At
+references:
+  - type: Codebook
+    id: 92f0e115-9063-47d5-9b1d-591f9f0db9b4
+    name: MailQueueState
+    codebook: MailQueueState
+    defaultCodebookEntry: QUEUED
+    defaultLabel:
+      text: Mail Queue State
+  - type: DirectNullable
+    id: 202fb77e-2b98-4bef-9e5c-270a7b5fc543
+    name: Activity
+    entity: Activity
+    defaultLabel:
+      text: Activity
+  - type: Direct
+    id: 0863b0a1-4970-4ea8-9e7b-313bca5a08e7
+    name: Tenant
+    entity: Tenant
+workflow:
+  stateReference: MailQueueState
+  states:
+    - state: SENDING
+    - state: QUEUED
+    - state: SENT
+    - state: FAILED
+    - state: CANCELLED
+  transitions:
+    - originalState: QUEUED
+      destinationState: SENDING
+    - originalState: SENDING
+      destinationState: SENT
+    - originalState: SENDING
+      destinationState: QUEUED
+    - originalState: SENDING
+      destinationState: FAILED
+    - originalState: QUEUED
+      destinationState: CANCELLED
+    - originalState: FAILED
+      destinationState: QUEUED
+    - originalState: FAILED
+      destinationState: CANCELLED
+audit: {}

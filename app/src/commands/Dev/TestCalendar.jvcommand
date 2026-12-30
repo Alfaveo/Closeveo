@@ -1,0 +1,78 @@
+title:
+  text: Test calendar
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim();
+      var owner = email == null
+          ? db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)
+          : db.AppUserSet.FirstOrDefault(u => u.MicrosoftEmail == email || u.GoogleEmail == email);
+
+      if (owner == null)
+          return new CommandResult(false, email == null ? "The signed-in user has no AppUser row." : $"No AppUser has the calendar e-mail '{email}'.");
+
+      if (!CalendarConnection.IsConnected(owner))
+          return new CommandResult(false, $"Not connected: {CalendarConnection.WhyNotConnected(owner)}");
+
+      var provider = CalendarConnection.ProviderFor(owner);
+      if (provider == null)
+          return new CommandResult(false, "The calendar of this user is switched off on this instance.");
+
+      var from = model.StartDate.Year <= 1 ? DateTime.Now.AddDays(-1) : model.StartDate;
+      var to = model.EndDate.Year <= 1 ? DateTime.Now.AddDays(7) : model.EndDate;
+
+      IReadOnlyList<CalendarEventSnapshot> events;
+      try
+      {
+          events = provider.GetChanges(db, owner, null, from, to, out _, out _);
+      }
+      catch (Exception ex)
+      {
+          return new CommandResult(false, $"Calendar read failed: {ex.Message}");
+      }
+
+      foreach (var e in events)
+      {
+          var crmActivity = CalendarSync.TryExtractActivityId(e.BodyContent);
+          App.Log.Info($"DevCalendarDump({CalendarConnection.CalendarEmail(owner)}): {(e.IsDeleted ? "[deleted] " : "")}{e.Start:yyyy-MM-dd HH:mm}-{e.End:HH:mm} "
+              + $"'{e.Subject}' id={e.ExternalEventId} iCalUId={e.ICalUid} join={(string.IsNullOrWhiteSpace(e.JoinUrl) ? "no" : "yes")} "
+              + $"attendees={string.Join(",", e.AttendeeEmails ?? Array.Empty<string>())} crmActivity={(crmActivity.HasValue ? crmActivity.Value.ToString() : "-")}");
+      }
+
+      return new CommandResult(true, $"{events.Count} events between {from:yyyy-MM-dd HH:mm} and {to:yyyy-MM-dd HH:mm} for {CalendarConnection.CalendarEmail(owner)}, details in the log.");
+
+  }
+model:
+  attributes:
+    - type: String
+      name: Email
+      stringKind: Plain
+      defaultLabel:
+        text: Email
+    - type: String
+      name: Subject
+      stringKind: Plain
+      defaultLabel:
+        text: Subject
+    - type: DateTime
+      name: StartDate
+      dateTimeKind: DateAndTime
+      defaultLabel:
+        text: StartDate
+    - type: DateTime
+      name: EndDate
+      dateTimeKind: DateAndTime
+      defaultLabel:
+        text: EndDate
+    - type: Bool
+      name: IsAllDay
+      defaultLabel:
+        text: IsAllDay
+    - type: String
+      name: Url
+      stringKind: Plain
+      defaultLabel:
+        text: Url

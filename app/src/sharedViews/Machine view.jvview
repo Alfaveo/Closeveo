@@ -1,0 +1,43 @@
+entity: Machine
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Delivered unit
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Model
+              tooltip:
+                text: The item of the price list; the model name is taken from it when left empty.
+              options: (machine, db, ctx) => Scope.PriceItems(db.PriceItemSet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: ModelName
+            - type: Field
+              property: SerialNumber
+          - - type: Field
+              property: InstalledOn
+            - type: Field
+              property: WarrantyUntil
+            - type: Field
+              property: InstallationPlace
+      - type: SectionHeader
+        title:
+          text: Partner and customer
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Partner
+              options: (machine, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: EndCustomer
+              options: (machine, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: SaleDeal
+              options: (machine, db, ctx) => Scope.Deals(db.DealSet, db, ctx).Where(d => d == machine.SaleDeal || d.DealStage == DealStage._7WON).OrderBy(x => x.Name)
+            - type: Field
+              property: ServiceDeals
+              options: (machine, db, ctx) => Scope.Deals(db.DealSet, db, ctx).Where(d => d.DealStage != DealStage._0NONE || machine.ServiceDeals.Select(s => s.Id).Contains(d.Id)).OrderBy(x => x.Name)
+      - type: Field
+        property: Note

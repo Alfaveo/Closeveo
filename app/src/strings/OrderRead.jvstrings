@@ -1,0 +1,43 @@
+translations:
+  - name: NothingRead
+    default: The AI found no ordered lines in the file.
+  - name: ColItem
+    default: Item
+  - name: ColOrdered
+    default: Ordered
+  - name: ColOffered
+    default: Offered
+  - name: ColDifference
+    default: Difference
+  - name: ColPrice
+    default: Unit price (order / offer)
+  - name: ColState
+    default: State
+  - name: StateSame
+    default: as offered
+  - name: StateQuantity
+    default: other quantity
+  - name: StatePrice
+    default: other price
+  - name: StateNotOffered
+    default: not in the offer
+  - name: StateNotOrdered
+    default: not ordered
+  - name: PickFile
+    default: Pick the file of the order (a PDF or an image).
+  - name: CannotRead
+    default: The AI could not read the file. Check the file, or that the AI is set up (prompt for reading documents).
+  - name: NoLines
+    default: The AI read the file but found no ordered lines in it.
+  - name: ReadingName
+    default: "Order: {0}"
+  - name: AddedFromOrder
+    default: Added from the customer's order (read by AI).
+  - name: Applied
+    default: "Deal items updated from the order: {0}."
+  - name: AlreadyApplied
+    default: This order has already been applied to the deal.
+  - name: NothingToApply
+    default: The order matches the deal's items; nothing to change.
+  - name: Explanation
+    default: Read by AI - check it against the file. Confirming changes the quantities of the matched items and adds the lines the offer lacks; items the order lacks stay on the deal.

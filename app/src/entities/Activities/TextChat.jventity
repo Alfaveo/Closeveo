@@ -1,0 +1,47 @@
+id: 666709c0-a5e4-4901-8459-21f78ecd2a9d
+displayName:
+  text: Text Chat
+displayNamePlural:
+  text: Text Chats
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Activity, item.Document, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 874f63d4-006f-4b38-bdda-58968be06fa8
+    name: Text
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Text
+  - type: String
+    id: 49323963-4d5d-4aa2-8880-ce601e7eb166
+    name: Snapshot
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Snapshot
+references:
+  - type: DirectNullable
+    id: 8e66ba90-9780-4eac-93eb-86f27b9204df
+    name: Activity
+    entity: Activity
+    defaultLabel:
+      text: Activity
+  - type: DirectNullable
+    id: f7684973-4dcf-473f-bb2c-da89949576a7
+    name: Document
+    entity: GeneratedDocument
+    defaultLabel:
+      text: Document
+  - type: Direct
+    id: b7dea2bf-cf82-4fe0-bb4f-ecb1f9d69237
+    name: Tenant
+    entity: Tenant
+businessEvents:
+  - command: OnNewTextChat
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit: {}

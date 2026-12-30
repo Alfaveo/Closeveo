@@ -1,0 +1,108 @@
+id: 317fc2d4-ee28-4f52-9483-46e8f1f12a89
+displayName:
+  text: Deal Item
+displayNamePlural:
+  text: Deal Items
+display: (item) => item.Name
+icon: Cube
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Deal, item.PriceTier, item.PriceItem, item.Product)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.Product)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - Items
+attributes:
+  - type: DateTime
+    id: 3d0dbf45-71f4-466b-a295-270cbd84818d
+    name: ValidFrom
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Valid From
+  - type: DateTime
+    id: 4e87184a-205d-466b-92aa-def9e5703300
+    name: NextBilling
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Next Billing
+  - type: Bool
+    id: 1ee73164-e0ec-40a4-8e05-53a490dc0edb
+    name: EndOfMonthBilling
+    defaultLabel:
+      text: End of Month Billing
+  - type: String
+    id: 87eb9408-fe7f-4840-ab45-84ae38f035ec
+    name: ErpId
+    stringKind: Plain
+    defaultLabel:
+      text: Erp Id
+  - type: Long
+    id: 23c34bf3-16f0-4504-866c-10bc451a9485
+    name: Order
+    defaultLabel:
+      text: Order
+  - type: Bool
+    id: ed5f0ee6-c6e9-4a88-b6e0-44dbaeb687e4
+    name: Optional
+    defaultLabel:
+      text: Optional
+  - type: Long
+    id: 77d5f050-c89e-40d2-a9ad-bb10fbe99342
+    name: OrderGroup
+    defaultLabel:
+      text: Order Group
+  - type: Long
+    id: 3f1c9a2e-7b44-4d0e-9a61-2c5d8e7f1a02
+    name: BillingMonths
+    defaultLabel:
+      text: Billing Every (Months)
+references:
+  - type: Direct
+    id: 26b36308-d189-472f-a747-bfb309e47187
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - type: DirectNullable
+    id: 1b58f9bb-7be0-4890-9e8f-ac43bcd1839e
+    name: PriceTier
+    entity: PriceTier
+    defaultLabel:
+      text: Price Tier
+  - type: DirectNullable
+    id: c18c399e-ce44-4032-9301-46b6ca90d78c
+    name: PriceItem
+    entity: PriceItem
+    defaultLabel:
+      text: Price Item
+  - type: DirectNullable
+    id: 5e2b6cb4-4b5b-414d-94fc-19c8fbc4f2bb
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+businessEvents:
+  - command: DealItemCreated
+    triggers:
+      - type: EntityCreated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: StampProductOfDealItem
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: PriceItem
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: StartStepsOfDealItem
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: PriceItem
+      - type: EntityPropertyUpdated
+        property: Product
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit: {}

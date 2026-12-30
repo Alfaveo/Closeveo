@@ -1,0 +1,146 @@
+id: a048dc58-f37b-4816-9030-f5465d07a6ad
+displayName:
+  text: Mailbox
+displayNamePlural:
+  text: Mailboxes
+display: (item) => item.Name + " <" + item.Email + ">"
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.InquirySource, item.Owner, item.Products, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 08b92209-9ea3-45fb-b672-8b3d098f4edf
+    name: DisplayName
+    defaultLabel:
+      text: Display Name
+  - type: Bool
+    id: aa554905-4a0c-4681-b02e-8f335d304773
+    name: Archived
+    defaultLabel:
+      text: Archived
+  - type: String
+    id: 3a1400d9-3095-4802-b067-13b912f19091
+    name: Email
+    stringKind: Plain
+    defaultLabel:
+      text: Email
+  - type: String
+    id: 40ab6398-1b62-4a57-b874-ea2041b34874
+    name: ImapLogin
+    stringKind: Plain
+    defaultLabel:
+      text: Imap Login
+  - type: String
+    id: 49f21b37-d8f9-461f-98e9-e55961d71748
+    name: ImapPassword
+    stringKind: Plain
+    defaultLabel:
+      text: Imap Password
+  - type: Long
+    id: 99a6372b-fdbd-42d2-800c-3f3b5411a2b2
+    name: ImapPort
+    defaultLabel:
+      text: Imap Port
+  - type: String
+    id: 3c6ee6d5-4e54-429f-b76c-b4286ee6d78a
+    name: ImapServer
+    stringKind: Plain
+    defaultLabel:
+      text: Imap Server
+  - type: Bool
+    id: bce41f33-b59e-43ee-a1ec-ff886b663cd5
+    name: IsDefault
+    defaultLabel:
+      text: Is Default
+  - type: String
+    id: 1a7987ed-04e7-4135-8dfc-264fa48fc645
+    name: LastError
+    stringKind: Plain
+    defaultLabel:
+      text: Last Error
+  - type: DateTime
+    id: dc8abc93-1ba0-466f-9313-1872df576066
+    name: LastProblem
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Last Problem
+  - type: DateTime
+    id: f74997f3-6f4e-41e3-9d5d-3d8bfd71e9ff
+    name: LastSync
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Last Sync
+  - type: String
+    id: 313e241f-52cd-4e78-97bb-2a8dbde6f3d0
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Bool
+    id: 72717809-a903-4efc-a36b-bdd87dd01871
+    name: ReadInbound
+    defaultLabel:
+      text: Read Inbound
+  - type: String
+    id: b39f64a0-898a-4bd4-9739-5408f4b2d45c
+    name: Signature
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Signature
+  - type: String
+    id: b305632b-969b-4e8c-870d-a1fb12dec0c5
+    name: SmtpLogin
+    stringKind: Plain
+    defaultLabel:
+      text: Smtp Login
+  - type: String
+    id: c8179727-f3b5-43bf-a6a7-f0f631e6950c
+    name: SmtpPassword
+    stringKind: Plain
+    defaultLabel:
+      text: Smtp Password
+  - type: Long
+    id: 1f1aabe7-9f9e-47b1-a9f3-db84181b73a5
+    name: SmtpPort
+    defaultLabel:
+      text: Smtp Port
+  - type: String
+    id: 3a9411f4-2236-4a8d-a4ce-1ced692c4d57
+    name: SmtpServer
+    stringKind: Plain
+    defaultLabel:
+      text: Smtp Server
+references:
+  - type: DirectNullable
+    id: 13e94740-00cd-4a78-91c3-244dfd2d7e44
+    name: InquirySource
+    entity: InquirySource
+    defaultLabel:
+      text: Inquiry source
+  - type: Direct
+    id: 7d854ee9-28b1-40de-965f-bc6dee57d3ed
+    name: Owner
+    entity: AppUser
+    defaultLabel:
+      text: Owner
+  - type: EntityManyToMany
+    id: c752c1bb-d342-4f7d-8d9b-25632344bbbb
+    name: Products
+    entity: Product
+    defaultLabel:
+      text: Products
+  - type: Codebook
+    id: 0ae76880-4bc8-4a12-985c-37a678f5f1d6
+    name: EmailProvider
+    codebook: EmailProvider
+    defaultCodebookEntry: Smtp
+    defaultLabel:
+      text: Email Provider
+  - type: Direct
+    id: 20f69b3d-5f4c-4d24-a13e-cc36614fd711
+    name: Tenant
+    entity: Tenant

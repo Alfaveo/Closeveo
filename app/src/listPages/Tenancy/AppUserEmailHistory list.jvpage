@@ -1,0 +1,221 @@
+address: appuseremailhistory-list
+elements:
+  - type: PageHeader
+    title:
+      text: App user email histories
+    visual:
+      type: Icon
+      icon: Envelope
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.EmailHistory(db.AppUserEmailHistorySet, db, ctx)
+    entity: AppUserEmailHistory
+    defaultSortColumn: Date
+    defaultSortDirection: Desc
+    columns:
+      - type: Text
+        name: Date
+        label:
+          text: Date
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.Date.ToShortDateString()+ " " + appUserEmailHistory.Date.ToShortTimeString()
+        customSort: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.Date
+      - type: Entity
+        name: ParsedActivity
+        label:
+          text: Parsed activity
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.ParsedActivity
+        display: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.ParsedActivity.Name
+        detailPage: Activity detail
+      - type: Entity
+        name: User
+        label:
+          text: User
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.User
+        display: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.User.Name
+        detailPage: User detail
+      - type: Text
+        name: Subject
+        label:
+          text: Subject
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.Subject
+      - type: Text
+        name: Mailbox
+        label:
+          text: Mailbox
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.Mailbox
+      - type: Text
+        name: To
+        label:
+          text: To
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.To
+      - type: Text
+        name: InReplyTo
+        label:
+          text: InReplyTo
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.InReplyTo
+      - type: Text
+        name: From
+        label:
+          text: From
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.From
+      - type: Text
+        name: Folder
+        label:
+          text: Folder
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.Folder
+      - type: Text
+        name: Cc
+        label:
+          text: Cc
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.Cc
+      - type: Text
+        name: Bcc
+        label:
+          text: Bcc
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.Bcc
+      - type: Text
+        name: ImapUid
+        label:
+          text: Imap uid
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.ImapUid
+      - type: Text
+        name: MessageId
+        label:
+          text: Message id
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.MessageId
+      - type: Text
+        name: HasAttachments
+        label:
+          text: Has attachments
+        value: "(appUserEmailHistory, model, db, ctx) => appUserEmailHistory.HasAttachments ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+        customSort: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.HasAttachments
+      - type: Text
+        name: UserAgent
+        label:
+          text: UserAgent
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.UserAgent
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.DateCreated.ToShortDateString()+ " " + appUserEmailHistory.DateCreated.ToShortTimeString()
+        customSort: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.DateCreated
+      - type: Text
+        name: MailTriage
+        label:
+          text: MailTriage
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.MailTriage.Name
+      - type: Text
+        name: Provider
+        label:
+          text: Provider
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.Provider.Name
+      - type: Entity
+        name: SourceMailbox
+        label:
+          text: Source Mailbox
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.SourceMailbox
+        display: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.SourceMailbox.Name
+        detailPage: Mailbox detail
+      - type: Text
+        name: TriageReason
+        label:
+          text: Triage Reason
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.TriageReason
+      - type: Decimal
+        name: TriageConfidence
+        label:
+          text: Triage Confidence
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.TriageConfidence
+      - type: Text
+        name: References
+        label:
+          text: References
+        value: (appUserEmailHistory, model, db, ctx) => appUserEmailHistory.References
+    filters:
+      - name: Cc
+        label:
+          text: Cc
+        constraint: Contains
+        value: (appUserEmailHistory) => appUserEmailHistory.Cc
+      - name: Folder
+        label:
+          text: Folder
+        constraint: Contains
+        value: (appUserEmailHistory) => appUserEmailHistory.Folder
+      - name: From
+        label:
+          text: From
+        constraint: Contains
+        value: (appUserEmailHistory) => appUserEmailHistory.From
+      - name: HasAttachments
+        label:
+          text: Has attachments
+        value: (appUserEmailHistory) => appUserEmailHistory.HasAttachments
+      - name: ImapUid
+        label:
+          text: Imap uid
+        constraint: Contains
+        value: (appUserEmailHistory) => appUserEmailHistory.ImapUid
+      - name: Mailbox
+        label:
+          text: Mailbox
+        constraint: Contains
+        value: (appUserEmailHistory) => appUserEmailHistory.Mailbox
+      - name: MessageId
+        label:
+          text: Message id
+        constraint: Contains
+        value: (appUserEmailHistory) => appUserEmailHistory.MessageId
+      - name: Subject
+        label:
+          text: Subject
+        constraint: Contains
+        value: (appUserEmailHistory) => appUserEmailHistory.Subject
+      - name: To
+        label:
+          text: To
+        constraint: Contains
+        value: (appUserEmailHistory) => appUserEmailHistory.To
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Cc
+              - type: Field
+                property: HasAttachments
+              - type: Field
+                property: To
+            - - type: Field
+                property: Folder
+              - type: Field
+                property: From
+            - - type: Field
+                property: ImapUid
+              - type: Field
+                property: Mailbox
+            - - type: Field
+                property: Subject
+              - type: Field
+                property: MessageId
+    batchActions:
+      - actionType: EntityDelete
+        label:
+          text: Delete
+      - actionType: ExecuteCommand
+        parameters:
+          Selection: (selection, model, db, ctx) => selection
+        command: DevImapDeleteParsedActivity_Batch
+        label:
+          text: Delete parsed activity
+        icon: ExclamationCircle
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+modalWindowSize: Medium

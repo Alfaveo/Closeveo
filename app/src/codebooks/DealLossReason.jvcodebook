@@ -1,0 +1,40 @@
+id: 45682427-2c78-47fb-b43f-5e401c4df10c
+displayName: Deal Loss Reason
+displayNamePlural: Deal Loss Reasons
+display: (item) => item.Name
+attributes:
+  - id: 0824e4be-072a-422f-820a-f2145efc7e2a
+    type: String
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: bfdbb7d7-ac41-445d-91bb-afabce2fda39
+    code: NONE
+    Name:
+      text: None
+  - id: d555909a-b6e0-4f97-bcc0-375c4ae6c520
+    code: NO_SHOW
+    Name:
+      text: No-show / Ghosting
+  - id: b8004b6b-cdbe-431b-989e-ea5278ac11f7
+    code: NO_URGENCY
+    Name:
+      text: No urgency / Status quo
+  - id: 70ff9ef2-ad72-4ec9-ace2-3c46654728f7
+    code: OUT_OF_ICP
+    Name:
+      text: Out of ICP / Scope
+  - id: cbc8ee40-56cf-43e7-b23b-fa9c6803bde2
+    code: PRICE_BUDGET
+    Name:
+      text: Price / Budget
+  - id: 37ed6b04-7173-4674-850b-92ccee23552e
+    code: COMPETITOR_INHOUSE
+    Name:
+      text: In-house IT / Competitor
+  - id: 2b26618b-61b8-4263-a1c1-751e7a9bd0af
+    code: NON_BUSINESS_DUPLICATE
+    Name:
+      text: Non-business / Duplicate

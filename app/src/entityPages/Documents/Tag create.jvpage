@@ -1,0 +1,21 @@
+entity: Tag
+entityPage: Create
+address: tag-create
+elements:
+  - type: PageHeader
+    title:
+      text: New tag
+    visual:
+      type: Icon
+      icon: Tags
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Tag detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Tag
+        sharedView: Tag view
+modalWindowSize: Medium

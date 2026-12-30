@@ -1,0 +1,44 @@
+entity: DefaultActivity
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+          validators:
+            - message:
+                text: Can't be null
+              severity: Error
+              when: (defaultActivity, db, ctx) => !string.IsNullOrEmpty(defaultActivity.Name)
+        - type: Field
+          property: Type
+          options: (defaultActivity, db, ctx) => ActivityType.AllEntries.Where(x => x == defaultActivity.Type || ActivityUtils.MayCreateByHand(x)).OrderBy(x => x.Order)
+        - type: Field
+          property: Product
+          options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+        - type: Field
+          property: Key
+          tooltip:
+            text: Steps of two processes with the same key are one step. When a deal sells a product of another process as an item, a step whose key already runs or ran on the deal is not created again. An empty key means the key made of the name.
+        - type: Field
+          property: DefaultAssignmentTo
+          options: (item, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+      - - type: Field
+          property: DefaultActivityState
+          options: (defaultActivity, db, ctx) => ActivityState.AllEntries.Where(x => x == defaultActivity.DefaultActivityState || (!x.Code.StartsWith("DELETE") && x != ActivityState.AI))
+        - type: Field
+          property: DaysOffset
+          label:
+            text: Offset
+          tooltip:
+            text: How many days after the previous step the activity is planned.
+          rightAddon: (defaultActivity, db, ctx) => FieldAddon.OfString(App.Translations.ActivityUi.Days)
+        - type: Field
+          property: ExpectedDuration
+          label:
+            text: Expected duration
+          rightAddon: min
+          visible: (defaultActivity, db, ctx) => defaultActivity.Type == ActivityType.Meeting || defaultActivity.Type == ActivityType.PhoneCall
+        - type: Field
+          property: Favorite
+        - type: Field
+          property: Archived

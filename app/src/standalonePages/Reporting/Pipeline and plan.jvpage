@@ -1,0 +1,272 @@
+model:
+  attributes:
+    - type: Bool
+      name: IncludeAllKinds
+      defaultLabel:
+        text: All deal kinds
+  references:
+    - type: Codebook
+      name: DealKind
+      codebook: DealKind
+      defaultCodebookEntry: NEW_BUSINESS
+      defaultLabel:
+        text: Deal kind
+    - type: DirectNullable
+      name: Product
+      defaultLabel:
+        text: Product
+      entity: Product
+    - type: DirectNullable
+      name: Owner
+      entity: AppUser
+    - type: DirectNullable
+      name: Territory
+      entity: Territory
+      defaultLabel:
+        text: Territory
+address: standalone/pipeline-and-plan
+elements:
+  - type: PageHeader
+    title:
+      text: Pipeline and plan
+    visual:
+      type: Icon
+      icon: Bullseye
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Product
+              options: (model, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: Owner
+              label:
+                text: Salesperson
+              options: (model, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: Territory
+              options: (model, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: DealKind
+              enabled: (model, db, ctx) => !model.IncludeAllKinds
+          - - type: Field
+              property: IncludeAllKinds
+      - type: TabContainer
+        margin:
+          top: Md
+        tabs:
+          - label:
+              text: Overview
+            icon: Analytics
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Active deals
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Active
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label: (m, db, ctx) => SalesReport.MoneyLabel("Weighted pipeline", "Weighted pipeline", SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Currency)
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Weighted
+                          display: (m, db, ctx) => SalesReport.MoneyTotal(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Weighted)
+                          caption: (m, db, ctx) => SalesReport.PipelineCaption(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds))
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label: (m, db, ctx) => SalesReport.MoneyLabel("Forecast with evidence", "Forecast with evidence", SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Currency)
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).WeightedEvidence
+                          display: (m, db, ctx) => SalesReport.MoneyTotal(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).WeightedEvidence)
+                          caption: (m, db, ctx) => SalesReport.EvidenceCaption(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds))
+                  - - type: Box
+                      surface: "(m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).NoNextStep > 0 ? BoxSurface.Danger : BoxSurface.Surface"
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: No next step
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).NoNextStep
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Overdue activities
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Overdue
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Plan met
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).PlanPct
+                          display: (m, db, ctx) => SalesReport.PlanPctText(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds))
+                          caption: (m, db, ctx) => SalesReport.PlanCaption(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds))
+              - type: HtmlBox
+                htmlContent: (m, db, ctx) => SalesReport.PipelineCharts(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds))
+                stylesheet: (m, db, ctx) => ReportCharts.Css()
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                label:
+                  text: Needs attention
+                margin:
+                  top: Lg
+                entity: Deal
+                visible: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Red.Count > 0
+                dataSource: (m, db, ctx) => SalesReport.Deals(db, SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Red).ToList().AsQueryable()
+                pageSize: 15
+                displayMode: Compact
+                density: Comfortable
+                columns:
+                  - type: Entity
+                    name: Deal
+                    label:
+                      text: Deal
+                    value: (d, m, db, ctx) => d
+                    display: (d, m, db, ctx) => d.Name
+                    detailPage: Deal detail
+                  - type: Text
+                    name: Product
+                    label:
+                      text: Product
+                    value: '(d, m, db, ctx) => d.Product != null ? d.Product.Name : ""'
+                  - type: Text
+                    name: Salesperson
+                    label:
+                      text: Salesperson
+                    value: '(d, m, db, ctx) => d.Owner != null ? d.Owner.Name : ""'
+                  - type: Text
+                    name: Stage
+                    label:
+                      text: Stage
+                    value: (d, m, db, ctx) => SalesReport.StageName(d)
+                  - type: Decimal
+                    name: Value
+                    label:
+                      text: Value
+                    value: (d, m, db, ctx) => d.Value
+                    display: (d, m, db, ctx) => SalesReport.MoneyText(d.Value, SalesReport.CurrencyOf(d))
+                  - type: Text
+                    name: Why
+                    label:
+                      text: Why
+                    value: (d, m, db, ctx) => SalesReport.Why(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds), d.Id)
+                  - type: Action
+                    name: Actions
+                    actions:
+                      - actionType: ExecuteCommand
+                        command: BreakUpAndCloseLost
+                        visible: (d, m, db, ctx) => Access.MayWrite(ctx, db) && d.DealStage != DealStage._7WON && d.DealStage != DealStage._9LOST && d.DealStage != DealStage._8MERGED
+                        parameters:
+                          Deal: (d, m, db, ctx) => d
+                        label:
+                          text: Break-up & Lost
+                        confirmationQuestion:
+                          text: Prepare a break-up e-mail draft and close this deal as Lost (No-show / Ghosting)?
+              - type: Text
+                margin:
+                  top: Lg
+                content:
+                  text: No deal needs attention right now.
+                visible: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Red.Count == 0
+          - label:
+              text: Plan
+            icon: Bullseye
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label: (m, db, ctx) => SalesReport.MoneyLabel("Sales target", "Sales target", SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Currency)
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).PlanTarget
+                          display: (m, db, ctx) => SalesReport.MoneyTotal(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).PlanTarget)
+                          caption: (m, db, ctx) => SalesReport.PlanCaption(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds))
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label: (m, db, ctx) => SalesReport.MoneyLabel("Won toward the target", "Won toward the target", SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Currency)
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).PlanWon
+                          display: (m, db, ctx) => SalesReport.MoneyTotal(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).PlanWon)
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Plan met
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).PlanPct
+                          display: (m, db, ctx) => SalesReport.PlanPctText(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds))
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label: (m, db, ctx) => SalesReport.MoneyLabel("Weighted pipeline", "Weighted pipeline", SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Currency)
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Weighted
+                          display: (m, db, ctx) => SalesReport.MoneyTotal(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Weighted)
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label: (m, db, ctx) => SalesReport.MoneyLabel("Forecast with evidence", "Forecast with evidence", SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).Currency)
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).WeightedEvidence
+                          display: (m, db, ctx) => SalesReport.MoneyTotal(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds).WeightedEvidence)
+                          caption: (m, db, ctx) => SalesReport.EvidenceCaption(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds))
+              - type: HtmlBox
+                htmlContent: (m, db, ctx) => SalesReport.PlanCharts(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, null, null, null, m.DealKind, m.IncludeAllKinds))
+                stylesheet: (m, db, ctx) => ReportCharts.Css()
+accessCondition: (model, db, ctx) => (TenantAdmin.HasTenant(db, ctx) && Access.Can(ctx, db, Permission.ReportsView)) && Scope.CanUse(db, ctx, model.Product, model.Owner, model.Territory)

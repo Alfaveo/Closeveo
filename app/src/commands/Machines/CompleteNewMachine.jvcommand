@@ -1,0 +1,20 @@
+title:
+  text: Model name of a new machine
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var name = MachineUtils.ModelNameOf(model.Entity.ModelName, model.Entity.Model?.Name);
+      if (name != (model.Entity.ModelName ?? ""))
+      {
+          model.Entity.ModelName = name;
+          db.SaveChangesWithoutEventPropagation();
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Machine
+      defaultLabel:
+        text: Entity

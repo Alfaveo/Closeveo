@@ -1,0 +1,28 @@
+title:
+  text: Sync the role aliases of a contact
+code: |-
+  (model, db, ctx) =>
+  {
+
+      ContactRoles.Sync(db, model.Entity, model.Created, model.ApproverSet, model.BillingSet);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Created
+      defaultLabel:
+        text: Created
+    - type: Bool
+      name: ApproverSet
+      defaultLabel:
+        text: Approver set
+    - type: Bool
+      name: BillingSet
+      defaultLabel:
+        text: Billing set
+  references:
+    - type: Direct
+      name: Entity
+      entity: Contact
+      defaultLabel:
+        text: Entity

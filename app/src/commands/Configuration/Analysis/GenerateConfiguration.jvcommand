@@ -1,0 +1,12 @@
+title:
+  text: Generate configuration
+resultType: Any
+code: (model, db, ctx) => ConfigGenerator.Request(db, model.Entity)
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ProcessAnalysis
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

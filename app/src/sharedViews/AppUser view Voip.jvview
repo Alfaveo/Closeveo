@@ -1,0 +1,13 @@
+entity: AppUser
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: VoipProvider
+        - type: Field
+          property: MyPhoneNumber
+      - - type: Field
+          property: OutgoingNumber
+        - type: Field
+          property: SipName
+          visible: (appUser, db, ctx) => appUser.VoipProvider == VoipProvider.Odorik

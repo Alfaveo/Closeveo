@@ -1,0 +1,29 @@
+title:
+  text: Reschedule selected to next week
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var targetDate = DateTime.Today.AddDays(7).AddHours(9);
+      var count = 0;
+      foreach (var a in model.Selection.Query().ToList())
+      {
+          if (a.ActivityState != ActivityState.NEW && a.ActivityState != ActivityState.AI)
+              continue;
+          a.PlannedTo = targetDate;
+          if (a.PlannedEnd.HasValue && a.Duration > 0m)
+              a.PlannedEnd = targetDate.AddMinutes((double)a.Duration);
+          count++;
+      }
+      if (count > 0)
+          db.SaveChangesWithoutEventPropagation();
+      return new CommandResult(true, $"Postponed by a week: {count}");
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Activity
+      defaultLabel:
+        text: Selection
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Selection)

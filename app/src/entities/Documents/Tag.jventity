@@ -1,0 +1,51 @@
+id: 06eb72b0-4983-4ffb-b99d-3babc17fc434
+displayName:
+  text: Tag
+displayNamePlural:
+  text: Tags
+display: (item) => item.Name
+icon: Tags
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Tenant, item.ActivityTemplate) && ((item.ActivityTemplate == null && item.RepeatEveryDays == null) || Access.CanManageConfig(ctx, db))
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.ActivityTemplate) && ((item.ActivityTemplate == null && item.RepeatEveryDays == null) || Access.CanManageConfig(ctx, db))
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 80ed7d90-cc1a-43dc-97fe-6195e1670bc7
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: 272282a3-1228-464b-88d6-be7defdfbcd9
+    type: Long
+    name: RepeatEveryDays
+    nullable: true
+    defaultLabel:
+      text: Repeat every (days)
+references:
+  - type: Direct
+    id: 3f2c2c71-98ad-4a1b-9b5c-bdce7fcc8f79
+    name: Tenant
+    entity: Tenant
+  - id: dc2635e6-80ac-4926-b9fc-8b39358a3ae9
+    type: Codebook
+    name: AppliesTo
+    codebook: TagAppliesTo
+    defaultCodebookEntry: DEAL
+    defaultLabel:
+      text: Applies to
+  - id: 9d63798e-2661-4d18-81c6-c5682c2c6384
+    type: Codebook
+    name: Colour
+    codebook: TagColour
+    defaultCodebookEntry: GREY
+    defaultLabel:
+      text: Colour
+  - id: 6b88f0c9-4ed9-407b-bd35-39b9397ee591
+    type: DirectNullable
+    name: ActivityTemplate
+    entity: DefaultActivity
+    options: (tag, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx).Where(x => !x.Archived).OrderBy(x => x.Name)
+    defaultLabel:
+      text: Activity template
+audit: {}

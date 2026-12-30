@@ -1,0 +1,25 @@
+title:
+  text: Archive selected inquiry sources
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var count = 0;
+      foreach (var ls in model.Selection.Query().ToList())
+      {
+          if (ls.Archived) continue;
+          ls.Archived = true;
+          count++;
+      }
+      if (count > 0)
+          db.SaveChangesWithoutEventPropagation();
+      return new CommandResult(true, $"Inquiry sources archived: {count}");
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: InquirySource
+      defaultLabel:
+        text: Selection
+executeCondition: (model, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, model.Selection)

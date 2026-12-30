@@ -1,0 +1,77 @@
+id: aa2d5e23-5080-429d-bb99-c2989ae6131c
+displayName: Activity State
+displayNamePlural: Activity States
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 1597da81-da0e-4165-aa73-c49f5904beee
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 0bf9bab2-400f-4558-bfa5-2dddd7e9b889
+    name: Action
+    stringKind: Plain
+    defaultLabel:
+      text: Action
+entries:
+  - id: a6de1346-df2a-4dc0-a0de-5711aac390bb
+    code: NEW
+    Name:
+      text: Todo
+    Action:
+      text: New
+  - id: e65f5db1-b7ea-4287-bf59-b1db762c62c8
+    code: NEXT
+    Name:
+      text: Done - Next
+    Action:
+      text: Next
+  - id: 53d4537d-b3bf-477b-8028-6849fc5a7465
+    code: CANCEL
+    Name:
+      text: Canceled
+    Action:
+      text: Cancel
+  - id: 6233cc4d-0cc2-451e-92c9-79e5c002ebeb
+    code: STAY
+    Name:
+      text: Done - Follow-up
+    Action:
+      text: Follow-up
+  - id: 6244862b-fdec-4aed-a38f-84e4cb22740d
+    code: CLOSE
+    Name:
+      text: Done - Stop
+    Action:
+      text: Stop
+  - id: db3f9d2d-0ffa-4b01-8cf0-dd3ded0acb2d
+    code: NORESPONSE
+    Name:
+      text: No Response
+    Action:
+      text: No Response
+  - id: 3e7e4e06-c95b-4606-8f27-dd0df10a369b
+    code: LOST
+    Name:
+      text: Done - Lost
+    Action:
+      text: Lost
+  - id: f073e021-d7d3-45e2-931a-cef13d470070
+    code: WON
+    Name:
+      text: Won
+    Action:
+      text: Won
+  - id: 6463eadb-65ee-4296-b00d-93bbe2e55db6
+    code: AI
+    Name:
+      text: AI is preparing
+    Action:
+      text: AI
+  - id: 392b0933-d830-4673-94e4-a7688e31f3eb
+    code: SEND
+    Name:
+      text: Sent
+    Action:
+      text: Send

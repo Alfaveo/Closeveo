@@ -1,0 +1,128 @@
+id: 957c1b99-c453-4591-ba9d-d73aaaf488a2
+displayName:
+  text: AresCompany
+displayNamePlural:
+  text: AresCompanies
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Company)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 5fa4408c-62e2-480a-82ff-c028f74149fd
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 48278624-8472-40b9-a3f1-923392cf049a
+    name: Adress
+    stringKind: Plain
+    defaultLabel:
+      text: Address
+  - type: String
+    id: a49566f7-6ef0-41da-85a4-33f6c31263b0
+    name: City
+    stringKind: Plain
+    defaultLabel:
+      text: City
+  - type: String
+    id: 54076d5a-8969-41c6-a572-74a1194eb93e
+    name: Country
+    stringKind: Plain
+    defaultLabel:
+      text: Country
+  - type: String
+    id: 2b09adfb-349f-4660-b517-56f8b245d28d
+    name: CountMark
+    stringKind: Plain
+    defaultLabel:
+      text: Count Mark
+  - type: String
+    id: 0ad18f0e-79fb-424d-8214-74a1f0969cc4
+    name: HomeNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Home Number
+  - type: String
+    id: 097ca15c-ec58-4ea4-9fb4-137e4165e523
+    name: ICO
+    stringKind: Plain
+    defaultLabel:
+      text: ICO
+  - type: User
+    id: c01e2f43-a090-4853-800e-3844b83f1d77
+    name: ModifiedBy
+    defaultLabel:
+      text: Modified By
+    default: (ares, db, ctx) => ctx.User
+  - type: DateTime
+    id: 45a0a60c-56fa-46ad-aca8-a23396bc498d
+    name: ModifiedDate
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Modified Date
+    default: (ares, db, ctx) => DateTime.Now
+  - type: String
+    id: 57ffbb0d-9133-464a-9a58-35b0a16561f5
+    name: MunicipalDistrict
+    stringKind: Plain
+    defaultLabel:
+      text: Municipal District
+  - type: Bool
+    id: 9cd71cdd-07e8-4424-a841-fab07c35c3d9
+    name: PayVAT
+    defaultLabel:
+      text: Pay VAT
+  - type: String
+    id: 0806a081-6635-410f-adb8-8790137cb009
+    name: ReferenceNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Reference Number
+  - type: String
+    id: 652ef871-51e7-45a0-a023-db8da91b2f0b
+    name: Street
+    stringKind: Plain
+    defaultLabel:
+      text: Street
+  - type: String
+    id: 07d72c95-3bc3-4341-bfd1-97a692c42255
+    name: VAT
+    stringKind: Plain
+    defaultLabel:
+      text: VAT
+  - type: String
+    id: 0717cdc6-0018-4eaf-911f-29ed1587ac40
+    name: ZIP
+    stringKind: Plain
+    defaultLabel:
+      text: ZIP
+  - type: String
+    id: e8e82ba2-4517-409b-9810-94294ac5bda0
+    name: CourtMark
+    stringKind: Plain
+    defaultLabel:
+      text: CourtMark
+  - type: String
+    id: 3ccd3108-d73c-4783-830f-297f8e1aa28c
+    name: RegistryId
+    stringKind: Plain
+    defaultLabel:
+      text: Registry Id
+  - type: String
+    id: 67e3c2e0-dfc8-44b8-ac52-f58d6cf4a1ed
+    name: Source
+    stringKind: Plain
+    defaultLabel:
+      text: Source
+references:
+  - type: Direct
+    id: 6933b6e7-c410-46ac-b245-941fd6a166bf
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+audit: {}

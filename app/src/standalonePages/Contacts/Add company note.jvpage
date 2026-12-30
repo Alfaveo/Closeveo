@@ -1,0 +1,20 @@
+command: AddCompanyNote
+elements:
+  - type: PageHeader
+    title:
+      text: New note
+    subtitle: '(model, db, ctx) => model.Company != null ? model.Company.Name : ""'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Title
+      - type: Field
+        property: Text
+        height: 12rem
+modalWindowSize: Medium

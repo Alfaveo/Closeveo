@@ -1,0 +1,10 @@
+commandApis:
+  - type: CommandPOST
+    name: Fireflies webhook
+    endpointName: v1/fireflies/webhook
+    description: ""
+    command: FirefliesWebhook
+    authentication: Custom
+    customAuthentication: Fireflies webhook
+    modelMapping: MapBodyText
+    modelMappingAttribute: Payload

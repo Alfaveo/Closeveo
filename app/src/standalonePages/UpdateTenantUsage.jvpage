@@ -1,0 +1,14 @@
+command: UpdateTenantUsage
+elements:
+  - type: PageHeader
+    title:
+      text: Update the usage of the month
+    subtitle:
+      text: Recounts the usage of this month for every tenant.
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Run
+modalWindowSize: Small

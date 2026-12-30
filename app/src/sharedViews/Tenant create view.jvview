@@ -1,0 +1,24 @@
+entity: Tenant
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: IdentificationNumber
+            - type: Field
+              property: DefaultLanguage
+              tooltip:
+                text: Language code, e.g. en.
+          - - type: Field
+              property: Code
+            - type: Field
+              property: VatIdentificationNumber
+            - type: Field
+              property: DefaultCurrency
+              tooltip:
+                text: Currency code, e.g. CZK or EUR.
+      - type: Field
+        property: Active

@@ -1,0 +1,345 @@
+address: standalone/search
+accessCondition: (m, db, ctx) => TenantAdmin.HasTenant(db, ctx)
+model:
+  attributes:
+    - type: String
+      name: Term
+      defaultLabel:
+        text: Name, email, phone or record number
+elements:
+  - type: PageHeader
+    title:
+      text: Search
+    visual:
+      type: Icon
+      icon: Search
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Term
+        leftAddon: (m, db, ctx) => FieldAddon.OfIcon(AppIcon.Search)
+      - type: Text
+        visible: (m, db, ctx) => !CrmSearch.Ready(m.Term)
+        content:
+          text: Enter at least two characters. Try a company name to find its contacts and deals too.
+      - type: NotificationBox
+        visible: (m, db, ctx) => new CrmSearch(m.Term, db, ctx).NoMatches()
+        notificationBoxType: Simple
+        title:
+          text: No matches
+        content:
+          text: Try a shorter name or check the spelling.
+      - type: Stack
+        gap: Md
+        elements:
+          - type: DataGrid
+            entity: Company
+            label:
+              text: Companies
+            visible: (m, db, ctx) => CrmSearch.Ready(m.Term) && new CrmSearch(m.Term, db, ctx).Companies().Any()
+            dataSource: (m, db, ctx) => new CrmSearch(m.Term, db, ctx).Companies()
+            displayMode: Compact
+            hideHeader: true
+            pageSize: 5
+            defaultSortColumn: Company
+            responsive:
+              mode: OverflowToDropdown
+              visibleFirstColumns: 1
+            columns:
+              - type: Entity
+                name: Company
+                label:
+                  text: Company
+                bold: true
+                value: (x, m, db, ctx) => x
+                display: (x, m, db, ctx) => x.Name
+                secondaryText: (x, m, db, ctx) => x.City
+                customSort: (x, m, db, ctx) => x.Name
+                detailPage: Company detail
+                openTarget: Modal
+              - type: Text
+                name: Website
+                width: 32%
+                label:
+                  text: Website
+                value: (x, m, db, ctx) => x.Web
+              - type: Text
+                name: CompanyID
+                width: 23%
+                label:
+                  text: Company ID
+                value: (x, m, db, ctx) => x.ICO
+          - type: DataGrid
+            entity: Contact
+            label:
+              text: Contacts
+            visible: (m, db, ctx) => CrmSearch.Ready(m.Term) && new CrmSearch(m.Term, db, ctx).Contacts().Any()
+            dataSource: (m, db, ctx) => new CrmSearch(m.Term, db, ctx).Contacts()
+            displayMode: Compact
+            hideHeader: true
+            pageSize: 5
+            defaultSortColumn: Contact
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+            columns:
+              - type: Entity
+                name: Contact
+                label:
+                  text: Contact
+                bold: true
+                value: (x, m, db, ctx) => x
+                display: '(x, m, db, ctx) => x.Name == "" && x.Surname == "" ? (x.Email == "" ? x.Phone : x.Email) : (x.Name + " " + x.Surname).Trim()'
+                secondaryText: (x, m, db, ctx) => x.Company.Name
+                customSort: (x, m, db, ctx) => x.Surname + x.Name
+                detailPage: Contact detail
+                openTarget: Modal
+              - type: Text
+                name: Email
+                width: 32%
+                label:
+                  text: Email
+                value: (x, m, db, ctx) => x.Email
+              - type: Text
+                name: Phone
+                width: 23%
+                label:
+                  text: Phone
+                value: (x, m, db, ctx) => x.Phone
+          - type: DataGrid
+            entity: Deal
+            label:
+              text: Deals
+            visible: (m, db, ctx) => CrmSearch.Ready(m.Term) && new CrmSearch(m.Term, db, ctx).Deals(false).Any()
+            dataSource: (m, db, ctx) => new CrmSearch(m.Term, db, ctx).Deals(false)
+            displayMode: Compact
+            hideHeader: true
+            pageSize: 5
+            defaultSortColumn: Deal
+            defaultSortDirection: Desc
+            responsive:
+              mode: OverflowToDropdown
+              visibleFirstColumns: 1
+            columns:
+              - type: Entity
+                name: Deal
+                label:
+                  text: Deal
+                bold: true
+                value: (x, m, db, ctx) => x
+                display: (x, m, db, ctx) => x.Name
+                secondaryText: (x, m, db, ctx) => x.Company.Name
+                customSort: (x, m, db, ctx) => x.DateCreated
+                detailPage: Deal detail
+                openTarget: Modal
+              - type: Tags
+                name: Stage
+                width: 32%
+                label:
+                  text: Stage
+                tags:
+                  - label: |-
+                      (x, m, db, ctx) => x.Product.StageNames.Where(n => n.DealStage == x.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                        ?? x.Product.ParentProduct.StageNames.Where(n => n.DealStage == x.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                        ?? x.Product.ParentProduct.ParentProduct.StageNames.Where(n => n.DealStage == x.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                        ?? x.DealStage.Name
+                    color: '(x, m, db, ctx) => x.DealStage == DealStage._7WON ? "Success" : x.DealStage == DealStage._9LOST ? "Danger" : "Info"'
+              - type: Text
+                name: Owner
+                width: 23%
+                label:
+                  text: Owner
+                value: (x, m, db, ctx) => x.Owner.Name
+          - type: DataGrid
+            entity: Deal
+            label:
+              text: Inquiries
+            visible: (m, db, ctx) => CrmSearch.Ready(m.Term) && new CrmSearch(m.Term, db, ctx).Deals(true).Any()
+            dataSource: (m, db, ctx) => new CrmSearch(m.Term, db, ctx).Deals(true)
+            displayMode: Compact
+            hideHeader: true
+            pageSize: 5
+            defaultSortColumn: Inquiry
+            defaultSortDirection: Desc
+            responsive:
+              mode: OverflowToDropdown
+              visibleFirstColumns: 1
+            columns:
+              - type: Entity
+                name: Inquiry
+                label:
+                  text: Inquiry
+                bold: true
+                value: (x, m, db, ctx) => x
+                display: (x, m, db, ctx) => x.Name
+                secondaryText: (x, m, db, ctx) => x.Company.Name
+                customSort: (x, m, db, ctx) => x.DateCreated
+                detailPage: Deal detail
+                openTarget: Modal
+              - type: Text
+                name: Contact
+                width: 32%
+                label:
+                  text: Contact
+                value: (x, m, db, ctx) => (x.Contact.Name + " " + x.Contact.Surname).Trim()
+              - type: Text
+                name: Received
+                width: 23%
+                label:
+                  text: Received
+                value: (x, m, db, ctx) => x.DateCreated.ToShortDateString()
+          - type: DataGrid
+            entity: Activity
+            label:
+              text: Activities
+            visible: (m, db, ctx) => CrmSearch.Ready(m.Term) && new CrmSearch(m.Term, db, ctx).Activities().Any()
+            dataSource: (m, db, ctx) => new CrmSearch(m.Term, db, ctx).Activities()
+            displayMode: Compact
+            hideHeader: true
+            pageSize: 5
+            defaultSortColumn: Activity
+            defaultSortDirection: Desc
+            responsive:
+              mode: OverflowToDropdown
+              visibleFirstColumns: 1
+            columns:
+              - type: Entity
+                name: Activity
+                label:
+                  text: Activity
+                bold: true
+                value: (x, m, db, ctx) => x
+                display: (x, m, db, ctx) => x.Name
+                secondaryText: (x, m, db, ctx) => x.Company.Name
+                customSort: (x, m, db, ctx) => x.DateCreated
+                detailPage: Activity detail
+                openTarget: Modal
+              - type: Tags
+                name: Status
+                width: 32%
+                label:
+                  text: Status
+                tags:
+                  - label: (x, m, db, ctx) => x.ActivityState.Name
+                    color: '(x, m, db, ctx) => x.ActivityState == ActivityState.NEW ? "Warning" : "Secondary"'
+              - type: Text
+                name: AssignedTo
+                width: 23%
+                label:
+                  text: Assigned to
+                value: (x, m, db, ctx) => x.AssignedTo.Name
+          - type: DataGrid
+            entity: GeneratedDocument
+            label:
+              text: Documents
+            visible: (m, db, ctx) => CrmSearch.Ready(m.Term) && new CrmSearch(m.Term, db, ctx).Documents().Any()
+            dataSource: (m, db, ctx) => new CrmSearch(m.Term, db, ctx).Documents()
+            displayMode: Compact
+            hideHeader: true
+            pageSize: 5
+            defaultSortColumn: Document
+            defaultSortDirection: Desc
+            responsive:
+              mode: OverflowToDropdown
+              visibleFirstColumns: 1
+            columns:
+              - type: Entity
+                name: Document
+                label:
+                  text: Document
+                bold: true
+                value: (x, m, db, ctx) => x
+                display: (x, m, db, ctx) => x.Name
+                secondaryText: (x, m, db, ctx) => x.DocumentNumber
+                customSort: (x, m, db, ctx) => x.DateCreated
+                detailPage: Document detail
+                openTarget: Modal
+              - type: Tags
+                name: Status
+                width: 32%
+                label:
+                  text: Status
+                tags:
+                  - label: (x, m, db, ctx) => x.DocumentStatus.Name
+                    color: '(x, m, db, ctx) => x.DocumentStatus == DocumentStatus.SIGNED || x.DocumentStatus == DocumentStatus.CONFIRMED ? "Success" : x.DocumentStatus == DocumentStatus.CANCELED ? "Danger" : "Secondary"'
+              - type: Text
+                name: Created
+                width: 23%
+                label:
+                  text: Created
+                value: (x, m, db, ctx) => x.DateCreated.ToShortDateString()
+          - type: DataGrid
+            entity: SalesOrder
+            label:
+              text: Orders
+            visible: (m, db, ctx) => CrmSearch.Ready(m.Term) && new CrmSearch(m.Term, db, ctx).Orders().Any()
+            dataSource: (m, db, ctx) => new CrmSearch(m.Term, db, ctx).Orders()
+            displayMode: Compact
+            hideHeader: true
+            pageSize: 5
+            defaultSortColumn: Order
+            defaultSortDirection: Desc
+            responsive:
+              mode: OverflowToDropdown
+              visibleFirstColumns: 1
+            columns:
+              - type: Entity
+                name: Order
+                label:
+                  text: Order
+                bold: true
+                value: (x, m, db, ctx) => x
+                display: (x, m, db, ctx) => x.Number
+                secondaryText: (x, m, db, ctx) => x.Deal.Company.Name
+                customSort: (x, m, db, ctx) => x.OrderDate
+                detailPage: SalesOrder detail
+                openTarget: Modal
+              - type: Text
+                name: EndCustomer
+                width: 32%
+                label:
+                  text: End customer
+                value: (x, m, db, ctx) => x.EndCustomer.Name
+              - type: Text
+                name: OrderDate
+                width: 23%
+                label:
+                  text: Order date
+                value: (x, m, db, ctx) => x.OrderDate.ToShortDateString()
+          - type: DataGrid
+            entity: Machine
+            label:
+              text: Delivered units
+            visible: (m, db, ctx) => CrmSearch.Ready(m.Term) && new CrmSearch(m.Term, db, ctx).Machines().Any()
+            dataSource: (m, db, ctx) => new CrmSearch(m.Term, db, ctx).Machines()
+            displayMode: Compact
+            hideHeader: true
+            pageSize: 5
+            defaultSortColumn: Unit
+            responsive:
+              mode: OverflowToDropdown
+              visibleFirstColumns: 1
+            columns:
+              - type: Entity
+                name: Unit
+                label:
+                  text: Unit
+                bold: true
+                value: (x, m, db, ctx) => x
+                display: (x, m, db, ctx) => MachineUtils.Display(x.ModelName, x.SerialNumber)
+                secondaryText: (x, m, db, ctx) => x.EndCustomer.Name
+                customSort: (x, m, db, ctx) => x.SerialNumber
+                detailPage: Machine detail
+                openTarget: Modal
+              - type: Text
+                name: Partner
+                width: 32%
+                label:
+                  text: Partner
+                value: (x, m, db, ctx) => x.Partner.Name
+              - type: Text
+                name: Location
+                width: 23%
+                label:
+                  text: Location
+                value: (x, m, db, ctx) => x.InstallationPlace

@@ -1,0 +1,25 @@
+title:
+  text: Archive selected default activities
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var count = 0;
+      foreach (var da in model.Selection.Query().ToList())
+      {
+          if (da.Archived) continue;
+          da.Archived = true;
+          count++;
+      }
+      if (count > 0)
+          db.SaveChangesWithoutEventPropagation();
+      return new CommandResult(true, $"Activity templates archived: {count}");
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: DefaultActivity
+      defaultLabel:
+        text: Selection
+executeCondition: (model, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, model.Selection)

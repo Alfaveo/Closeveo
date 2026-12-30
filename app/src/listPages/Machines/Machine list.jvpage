@@ -1,0 +1,102 @@
+address: machine-list
+elements:
+  - type: PageHeader
+    title:
+      text: Delivered units
+    subtitle:
+      text: Installed machines with serial numbers, partners and warranty
+    visual:
+      type: Icon
+      icon: Industry
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Machine create
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+        label:
+          text: New delivered unit
+        icon: Create
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.Machines(db.MachineSet, db, ctx)
+    entity: Machine
+    defaultSortColumn: InstalledOn
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Machine
+        label:
+          text: Delivered unit
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => MachineUtils.Display(item.ModelName, item.SerialNumber)
+        customSort: (item, model, db, ctx) => item.SerialNumber
+        detailPage: Machine detail
+      - type: Entity
+        name: Partner
+        label:
+          text: Partner
+        value: (machine, model, db, ctx) => machine.Partner
+        display: (machine, model, db, ctx) => machine.Partner.Name
+        detailPage: Company detail
+      - type: Entity
+        name: EndCustomer
+        label:
+          text: End customer
+        value: (machine, model, db, ctx) => machine.EndCustomer
+        display: (machine, model, db, ctx) => machine.EndCustomer.Name
+        detailPage: Company detail
+      - type: Text
+        name: InstalledOn
+        label:
+          text: Installed on
+        value: '(machine, model, db, ctx) => machine.InstalledOn.HasValue ? machine.InstalledOn.Value.ToShortDateString() : ""'
+        customSort: (machine, model, db, ctx) => machine.InstalledOn
+      - type: Text
+        name: WarrantyUntil
+        label:
+          text: Warranty until
+        value: '(machine, model, db, ctx) => machine.WarrantyUntil.HasValue ? machine.WarrantyUntil.Value.ToShortDateString() : ""'
+        customSort: (machine, model, db, ctx) => machine.WarrantyUntil
+    highlights:
+      - name:
+          text: Warranty ended
+        shading: Secondary
+        when: (machine, model, db, ctx) => machine.WarrantyUntil.HasValue && machine.WarrantyUntil.Value < DateTime.Today
+    filters:
+      - name: SerialNumber
+        label:
+          text: Serial number
+        constraint: Contains
+        value: (machine) => machine.SerialNumber
+      - name: ModelName
+        label:
+          text: Model
+        constraint: Contains
+        value: (machine) => machine.ModelName
+      - name: Partner
+        label:
+          text: Partner
+        constraint: AnyOf
+        value: (machine) => machine.Partner
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: SerialNumber
+            - - type: Field
+                property: Partner
+                options: (filter, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+            - - type: Field
+                property: ModelName
+            - - null
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 100
+    pageModel: true
+    fullPage: true
+accessCondition: (model, db, ctx) => MachineUtils.Enabled(db, ctx)

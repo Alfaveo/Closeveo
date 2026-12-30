@@ -1,0 +1,19 @@
+command: AlignCatalogueWithErp
+elements:
+  - type: PageHeader
+    title:
+      text: Align the catalogue with FlowERP
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Align
+  - type: Field
+    property: Json
+    label:
+      text: JSON
+    tooltip:
+      text: '{"items":[{"id":"<PriceItem>","name":"...","price":null,"erpServiceId":null}],"delete":["<PriceItem>"]} - for the current tenant.'
+accessCondition: (model, db, ctx) => Operator.Is(db, ctx)
+modalWindowSize: Medium

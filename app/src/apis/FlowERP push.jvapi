@@ -1,0 +1,10 @@
+commandApis:
+  - type: CommandPOST
+    name: FlowERP push
+    endpointName: v1/erp/push
+    description: FlowERP "Send to Closeveo"; authenticated by ApiToken or the legacy key
+    command: ErpPush
+    authentication: Custom
+    customAuthentication: Partner token (FlowERP)
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

@@ -1,0 +1,36 @@
+entity: ActivityRules
+entityPage: Detail
+address: activityresultconfig-detail
+elements:
+  - type: PageHeader
+    title: (rule, db, ctx) => StepUi.RuleTitle(rule)
+    subtitle: (rule, db, ctx) => StepUi.RuleSubtitle(rule)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Default Activity detail
+        entity: (rule, db, ctx) => rule.DefaultActivity
+        icon: ArrowLeft
+        label:
+          text: Step template
+        visible: (rule, db, ctx) => rule.DefaultActivity != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: ActivityResultConfig list
+        icon: ArrowLeft
+        label:
+          text: All rules
+        visible: (rule, db, ctx) => rule.DefaultActivity == null
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: ActivityRules
+        sharedView: ActivityResultConfig view
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.StepRules(db.ActivityRulesSet, db, ctx).Any(x => x == item)
+modalWindowSize: Small

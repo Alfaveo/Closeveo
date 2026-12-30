@@ -1,0 +1,14 @@
+title:
+  text: Odorik Webhook
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      OdorikRecordings.Handle(db, ctx.User.Payload as OdorikDto.FileWebhook);
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      stringKind: Plain

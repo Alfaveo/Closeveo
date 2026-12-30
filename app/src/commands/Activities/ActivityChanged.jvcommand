@@ -1,0 +1,16 @@
+title:
+  text: Activity changed at
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = model.Entity;
+
+      ActivityIntake.OnChanged(db, activity, ctx.User);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity

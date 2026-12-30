@@ -1,0 +1,849 @@
+command: ConfigureIntegration
+elements:
+  - type: PageHeader
+    title: "(model, db, ctx) => model.Partner != null ? ModuleCatalog.TitleOf(model.Partner) : App.Translations.Modules.ModuleSettings"
+    subtitle: (model, db, ctx) => FormsUi.CurrentTenant(db, ctx)
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: ConfigureIntegration
+        invokeMode: Validate
+        style: Primary
+        icon: Save
+        label:
+          text: Save
+        visible: (model, db, ctx) => model.Partner != null && model.Partner != Module.API && !ModuleCatalog.IsSwitchOnly(model.Partner)
+        parameters:
+          Enabled: (model, db, ctx) => ModuleCatalog.EnabledOf(db, ctx, model.Partner)
+  - type: PageContent
+    elements:
+      - type: Box
+        direction: Horizontal
+        gap: Sm
+        align: Center
+        wrap: true
+        elements:
+          - type: Box
+            visible: (model, db, ctx) => ModuleCatalog.StateIs(db, ctx, model.Partner, ModuleCatalog.Level.On)
+            surface: Success
+            border: true
+            radius: Lg
+            padding:
+              vertical: Xs
+              horizontal: Md
+            elements:
+              - type: Text
+                style: Important
+                content:
+                  text: ● On
+          - type: Box
+            visible: (model, db, ctx) => ModuleCatalog.StateIs(db, ctx, model.Partner, ModuleCatalog.Level.Missing)
+            surface: Warning
+            border: true
+            radius: Lg
+            padding:
+              vertical: Xs
+              horizontal: Md
+            elements:
+              - type: Text
+                style: Important
+                content:
+                  text: ● Needs setup
+          - type: Box
+            visible: (model, db, ctx) => ModuleCatalog.StateIs(db, ctx, model.Partner, ModuleCatalog.Level.Off)
+            surface: Surface
+            border: true
+            radius: Lg
+            padding:
+              vertical: Xs
+              horizontal: Md
+            elements:
+              - type: Text
+                style: Important
+                content:
+                  text: ○ Off
+          - type: Text
+            content: ›
+            visible: (model, db, ctx) => ModuleCatalog.HasSwitch(model.Partner)
+          - type: Button
+            action: ExecuteCommand
+            command: ConfigureIntegration
+            invokeMode: Validate
+            style: Success
+            label:
+              text: Switch on
+            visible: (model, db, ctx) => ModuleCatalog.HasSwitch(model.Partner) && !ModuleCatalog.EnabledOf(db, ctx, model.Partner)
+            parameters:
+              Enabled: true
+          - type: Button
+            action: ExecuteCommand
+            command: SwitchModule
+            style: Danger
+            label:
+              text: Switch off
+            confirmationQuestion:
+              text: Switch the module off? Its settings stay saved.
+            visible: (model, db, ctx) => ModuleCatalog.HasSwitch(model.Partner) && ModuleCatalog.EnabledOf(db, ctx, model.Partner)
+            parameters:
+              Partner: (model, db, ctx) => model.Partner
+              Enabled: false
+      - type: Text
+        content: (model, db, ctx) => ModuleCatalog.StateSentence(db, ctx, model.Partner)
+        visible: (model, db, ctx) => ModuleCatalog.StateSentence(db, ctx, model.Partner) != ""
+      - type: NotificationBox
+        content: (model, db, ctx) => ModuleCatalog.InfoText(db, ctx, model.Partner)
+        notificationBoxType: Simple
+        visible: (model, db, ctx) => model.Partner != null && ModuleCatalog.InfoText(db, ctx, model.Partner) != ""
+      - type: Box
+        direction: Horizontal
+        gap: Sm
+        wrap: true
+        elements:
+          - type: Button
+            action: OpenUrl
+            style: Secondary
+            url: (model, db, ctx) => ModuleCatalog.AdminConsentUrl(db, ctx)
+            openTarget: NewTab
+            label:
+              text: Grant admin consent
+            visible: (model, db, ctx) => model.Partner == Module.MICROSOFT && ModuleCatalog.AdminConsentUrl(db, ctx) != ""
+          - type: Button
+            action: ExecuteCommand
+            style: Secondary
+            command: NewWebhookKey
+            label:
+              text: New webhook key
+            confirmationQuestion:
+              text: A new key replaces the old one; the provider then needs the new address. Continue?
+            visible: (model, db, ctx) => model.Partner == Module.ODORIK || model.Partner == Module.FIREFLIES || model.Partner == Module.META || model.Partner == Module.KONVERZKY || model.Partner == Module.CALCOM
+            parameters:
+              Partner: (model, db, ctx) => model.Partner
+      - type: Text
+        content: (model, db, ctx) => ModuleCatalog.SecretsSummary(db, ctx, model.Partner)
+        visible: (model, db, ctx) => ModuleCatalog.SecretsSummary(db, ctx, model.Partner) != ""
+      - type: PageView
+        visible: (model, db, ctx) => model.Partner == Module.SMTP
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Mailboxes for customers
+              - type: Field
+                property: UserMailboxes
+                value: (model, db, ctx) => ModuleCatalog.Flag(db, ctx, model.Partner, "userMailboxes", false)
+                tooltip:
+                  text: Each user may connect their own mailbox in their profile (sending and reading their mail).
+              - type: Box
+                direction: Horizontal
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: Mailbox create
+                    openTarget: Modal
+                    label:
+                      text: New mailbox
+                    icon: Create
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                label:
+                  text: Mailboxes
+                dataSource: (_, db, ctx) => Scope.Mailboxes(db.MailboxSet, db, ctx)
+                entity: Mailbox
+                columns:
+                  - type: Entity
+                    name: Mailbox
+                    label:
+                      text: Mailbox
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Mailbox detail
+                  - type: Text
+                    name: E_mail
+                    label:
+                      text: E-mail
+                    value: (mailbox, model, db, ctx) => mailbox.Email
+                  - type: Text
+                    name: Owner
+                    label:
+                      text: Owner
+                    value: (mailbox, model, db, ctx) => mailbox.Owner.Name
+                  - type: Text
+                    name: Provider
+                    label:
+                      text: Provider
+                    value: (mailbox, model, db, ctx) => mailbox.EmailProvider.Code
+                  - type: Text
+                    name: Default
+                    label:
+                      text: Default
+                    value: '(mailbox, model, db, ctx) => mailbox.IsDefault ? "✓" : ""'
+                  - type: Text
+                    name: Reads
+                    label:
+                      text: Reads
+                    value: '(mailbox, model, db, ctx) => mailbox.ReadInbound ? "✓" : ""'
+                  - type: Text
+                    name: LastProblem
+                    label:
+                      text: Last problem
+                    value: (mailbox, model, db, ctx) => mailbox.LastError
+                filters:
+                  - name: Name
+                    label:
+                      text: Name
+                    constraint: Contains
+                    value: (mailbox) => mailbox.Name
+                  - name: Email
+                    label:
+                      text: E-mail
+                    constraint: Contains
+                    value: (mailbox) => mailbox.Email
+                  - name: Owner
+                    label:
+                      text: Owner
+                    constraint: AnyOf
+                    value: (mailbox) => mailbox.Owner
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: Name
+                        - - type: Field
+                            property: Email
+                        - - type: Field
+                            property: Owner
+                            options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                density: Comfortable
+                editMode: FocusToEdit
+      - type: PageView
+        name: SMTP
+        visible: (model, db, ctx) => model.Partner == Module.SMTP
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Sender of system notifications (optional)
+              - type: Text
+                style: Quoted
+                content:
+                  text: Notifications to your users (new activity, summaries). Empty = they go from the address of the instance. Never used for e-mails to customers.
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Server
+                      value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "server")
+                    - type: Field
+                      property: Login
+                      value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "login")
+                    - type: Field
+                      property: Email
+                      value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "email")
+                  - - type: Field
+                      property: Port
+                      value: (model, db, ctx) => ModuleCatalog.Number(db, ctx, model.Partner, "port")
+                    - type: Field
+                      property: Password
+                      tooltip:
+                        text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+                    - type: Field
+                      property: DisplayName
+                      value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "displayName")
+      - type: PageView
+        name: AI Gateway
+        visible: (model, db, ctx) => model.Partner == Module.AIGATEWAY
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Url
+                  value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "url")
+                  tooltip:
+                    text: Empty = the default.
+              - - type: Field
+                  property: ApiKey
+                  tooltip:
+                    text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+      - type: PageView
+        name: Odorik
+        visible: (model, db, ctx) => model.Partner == Module.ODORIK
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Url
+                value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "url")
+                tooltip:
+                  text: Empty = the default.
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Login
+                      value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "login")
+                  - - type: Field
+                      property: Password
+                      tooltip:
+                        text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+      - type: PageView
+        name: Twilio
+        visible: (model, db, ctx) => model.Partner == Module.TWILIO
+        elements:
+          - type: Stack
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: AccountSid
+                      value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "accountSid")
+                    - type: Field
+                      property: AuthToken
+                      tooltip:
+                        text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+                    - type: Field
+                      property: WebhookSecret
+                      tooltip:
+                        text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+                  - - type: Field
+                      property: TokenSid
+                      value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "tokenSid")
+                    - type: Field
+                      property: TokenSecret
+                      tooltip:
+                        text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+                    - type: Field
+                      property: SignatureAuthToken
+                      tooltip:
+                        text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+              - type: Field
+                property: DefaultCountryCode
+                value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "defaultCountryCode")
+              - type: Field
+                property: PublicBaseUrl
+                label:
+                  text: Public base address
+                tooltip:
+                  text: Only behind a proxy, when Twilio sees another address than the application. Empty = the application's address.
+                value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "publicBaseUrl")
+      - type: PageView
+        name: Microsoft
+        visible: (model, db, ctx) => model.Partner == Module.MICROSOFT
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: AzureTenantId
+                  value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "azureTenantId")
+                - type: Field
+                  property: ClientId
+                  value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "clientId")
+                - type: Field
+                  property: CalendarAutoPush
+                  value: (model, db, ctx) => ModuleCatalog.Flag(db, ctx, model.Partner, "calendarAutoPush", false)
+                - type: Field
+                  property: RedirectUri
+                  value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "redirectUri")
+                  tooltip:
+                    text: Empty = https://www.closeveo.com/crm-relay/microsoft-oauth
+              - - type: Field
+                  property: Authority
+                  value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "authority")
+                  tooltip:
+                    text: Empty = the default.
+                - type: Field
+                  property: ClientSecret
+                  tooltip:
+                    text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+                - type: Field
+                  property: CalendarOutboundEnabled
+                  value: (model, db, ctx) => ModuleCatalog.Flag(db, ctx, model.Partner, "calendarOutboundEnabled", false)
+      - type: PageView
+        name: Google
+        visible: (model, db, ctx) => model.Partner == Module.GOOGLE
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: ClientId
+                  value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "clientId")
+                - type: Field
+                  property: CalendarOutboundEnabled
+                  value: (model, db, ctx) => ModuleCatalog.Flag(db, ctx, model.Partner, "calendarOutboundEnabled", false)
+                - type: Field
+                  property: RedirectUri
+                  value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "redirectUri")
+                  tooltip:
+                    text: Empty = https://www.closeveo.com/crm-relay/google-oauth
+              - - type: Field
+                  property: ClientSecret
+                  tooltip:
+                    text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+      - type: PageView
+        name: Zoom
+        visible: (model, db, ctx) => model.Partner == Module.ZOOM
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: ClientId
+                  value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "clientId")
+                - type: Field
+                  property: RedirectUri
+                  value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "redirectUri")
+              - - type: Field
+                  property: ClientSecret
+                  tooltip:
+                    text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+      - type: PageView
+        name: Meta
+        visible: (model, db, ctx) => model.Partner == Module.META
+        elements:
+          - type: Stack
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Secret
+                      tooltip:
+                        text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+                  - - type: Field
+                      property: VerifyToken
+                      tooltip:
+                        text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+              - type: Field
+                property: PageIds
+                value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "pageIds")
+                tooltip:
+                  text: Comma separated.
+      - type: PageView
+        name: Konverzky and Cal.com
+        visible: (model, db, ctx) => model.Partner == Module.KONVERZKY || model.Partner == Module.CALCOM
+        elements:
+          - type: Field
+            property: Secret
+            tooltip:
+              text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+      - type: PageView
+        name: Registries
+        visible: (model, db, ctx) => model.Partner == Module.REGISTRIES
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: OpenRegisterApiKey
+                  tooltip:
+                    text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+              - - type: Field
+                  property: CompaniesHouseApiKey
+                  tooltip:
+                    text: Saved encrypted and never shown again. Leave the field empty to keep the saved value.
+      - type: PageView
+        name: Research
+        visible: (model, db, ctx) => model.Partner == Module.RESEARCH
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: MaxRunsPerDay
+                  label:
+                    text: Researches a day
+                  value: (model, db, ctx) => ModuleCatalog.NumberOr(db, ctx, model.Partner, "maxRunsPerDay", new ResearchConfig.Settings().MaxRunsPerDay)
+                - type: Field
+                  property: MaxSearchesPerRun
+                  label:
+                    text: Searches a research
+                  value: (model, db, ctx) => ModuleCatalog.NumberOr(db, ctx, model.Partner, "maxSearchesPerRun", new ResearchConfig.Settings().MaxSearchesPerRun)
+                - type: Field
+                  property: MaxFetchesPerRun
+                  label:
+                    text: Pages read a research
+                  value: (model, db, ctx) => ModuleCatalog.NumberOr(db, ctx, model.Partner, "maxFetchesPerRun", new ResearchConfig.Settings().MaxFetchesPerRun)
+              - - type: Field
+                  property: MaxTurnsPerRun
+                  label:
+                    text: AI turns a research
+                  value: (model, db, ctx) => ModuleCatalog.NumberOr(db, ctx, model.Partner, "maxTurnsPerRun", new ResearchConfig.Settings().MaxTurnsPerRun)
+                - type: Field
+                  property: MaxSecondsPerRun
+                  label:
+                    text: Seconds a research
+                  value: (model, db, ctx) => ModuleCatalog.NumberOr(db, ctx, model.Partner, "maxSecondsPerRun", new ResearchConfig.Settings().MaxSecondsPerRun)
+                - type: Field
+                  property: SearchTool
+                  label:
+                    text: Search tool
+                  tooltip:
+                    text: Empty = the default of the AI gateway.
+                  value: (model, db, ctx) => ModuleCatalog.Opt(db, ctx, model.Partner, "searchTool")
+      - type: PageView
+        name: Orders
+        visible: (model, db, ctx) => model.Partner == Module.ORDERS
+        elements:
+          - type: Field
+            property: WatchRetention
+            tooltip:
+              text: Every day the customers with at least 3 orders in 24 months are checked; one who stops ordering or orders much less gets a task for its salesperson. The report Sales from orders gets the tab Customers (customers gained, and lost after 180 days without an order).
+            value: (model, db, ctx) => Retention.Option(db, ctx)
+      - type: PageView
+        name: Reports
+        visible: (model, db, ctx) => model.Partner == Module.REPORTS
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: ShowSalesResults
+                label:
+                  text: Sales results
+                value: (model, db, ctx) => ModuleCatalog.ReportFlag(db, ctx, "salesResults")
+              - type: Text
+                content:
+                  text: What was won and lost in the period, the win rate, the loss reasons and the results of each salesperson.
+              - type: Field
+                property: ShowPipelinePlan
+                margin:
+                  top: Md
+                label:
+                  text: Pipeline and plan
+                value: (model, db, ctx) => ModuleCatalog.ReportFlag(db, ctx, "pipelinePlan")
+              - type: Text
+                content:
+                  text: The open deals by stage, what needs attention and how the sales plan is met.
+              - type: Field
+                property: ShowPartnerSales
+                margin:
+                  top: Md
+                label:
+                  text: Sales from orders
+                value: (model, db, ctx) => ModuleCatalog.ReportFlag(db, ctx, "partnerSales")
+              - type: Text
+                content:
+                  text: Revenue, units and orders by customer, territory and product; customers gained and lost.
+              - type: Field
+                property: ShowAiCosts
+                margin:
+                  top: Md
+                label:
+                  text: AI costs
+                value: (model, db, ctx) => ModuleCatalog.ReportFlag(db, ctx, "aiCosts")
+              - type: Text
+                content:
+                  text: What the AI costs by month, model and activity type.
+      - type: PageView
+        visible: (model, db, ctx) => model.Partner == Module.LEADS
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Inquiry sources
+              - type: Box
+                direction: Horizontal
+                gap: Sm
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: ConfigureIntegration
+                    openTarget: Modal
+                    label: (model, db, ctx) => ModuleCatalog.CardLabel(db, ctx, "META")
+                    parameters:
+                      Partner: (model, db, ctx) => Module.META
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: ConfigureIntegration
+                    openTarget: Modal
+                    label: (model, db, ctx) => ModuleCatalog.CardLabel(db, ctx, "KONVERZKY")
+                    parameters:
+                      Partner: (model, db, ctx) => Module.KONVERZKY
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: ConfigureIntegration
+                    openTarget: Modal
+                    label: (model, db, ctx) => ModuleCatalog.CardLabel(db, ctx, "CALCOM")
+                    parameters:
+                      Partner: (model, db, ctx) => Module.CALCOM
+              - type: HtmlBox
+                htmlContent: (model, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-int", null, () => TenantIntegrationAdmin.WebhookAddressesHtml(db, ctx))
+                stylesheet: (model, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-int", null, () => TenantIntegrationAdmin.WebhookAddressesHtml(db, ctx))
+      - type: PageView
+        visible: (model, db, ctx) => model.Partner == Module.LEADS
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Inquiry sources
+              - type: Box
+                direction: Horizontal
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: InquirySource create
+                    openTarget: Modal
+                    label:
+                      text: New inquiry source
+                    icon: Create
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                label:
+                  text: Inquiry sources
+                dataSource: (_, db, ctx) => Scope.InquirySources(db.InquirySourceSet, db, ctx)
+                entity: InquirySource
+                columns:
+                  - type: Entity
+                    name: InquirySource
+                    label:
+                      text: Inquiry source
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: InquirySource detail
+                  - type: Entity
+                    name: DefaultUser
+                    label:
+                      text: Default User
+                    value: (inquirySource, model, db, ctx) => inquirySource.DefaultUser
+                    display: (inquirySource, model, db, ctx) => inquirySource.DefaultUser.Name
+                    detailPage: User detail
+                  - type: Entity
+                    name: Product
+                    label:
+                      text: Product
+                    value: (inquirySource, model, db, ctx) => inquirySource.Product
+                    display: (inquirySource, model, db, ctx) => inquirySource.Product.Name
+                    detailPage: Product detail
+                  - type: Text
+                    name: Archived
+                    label:
+                      text: Archived
+                    value: "(inquirySource, model, db, ctx) => inquirySource.Archived ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                    customSort: (inquirySource, model, db, ctx) => inquirySource.Archived
+                  - type: Text
+                    name: DefaultActivities
+                    label:
+                      text: Default Activities
+                    value: (inquirySource, model, db, ctx) => string.Join(", ", inquirySource.DefaultActivities.Select((item) => item.Name))
+                    customSort: (inquirySource, model, db, ctx) => inquirySource.DefaultActivities.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+                highlights:
+                  - name:
+                      text: Archived
+                    shading: Secondary
+                    when: (inquirySource, model, db, ctx) => inquirySource.Archived
+                filters:
+                  - name: Archived
+                    label:
+                      text: Archived
+                    value: (inquirySource) => inquirySource.Archived
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: Archived
+                            value: (filterModel, db, ctx) => false
+                batchActions:
+                  - actionType: ExecuteCommand
+                    command: ArchiveInquirySources_Batch
+                    visible: (_, db, ctx) => Access.CanManageConfig(ctx, db)
+                    parameters:
+                      Selection: (selection, model, db, ctx) => selection
+                    label:
+                      text: Archive selected
+                density: Comfortable
+                editMode: FocusToEdit
+                pageSize: 100
+      - type: PageView
+        visible: (model, db, ctx) => model.Partner == Module.TELEPHONY
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Provider
+              - type: Box
+                direction: Horizontal
+                gap: Sm
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: ConfigureIntegration
+                    openTarget: Modal
+                    label: (model, db, ctx) => ModuleCatalog.CardLabel(db, ctx, "ODORIK")
+                    parameters:
+                      Partner: (model, db, ctx) => Module.ODORIK
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: ConfigureIntegration
+                    openTarget: Modal
+                    label: (model, db, ctx) => ModuleCatalog.CardLabel(db, ctx, "TWILIO")
+                    parameters:
+                      Partner: (model, db, ctx) => Module.TWILIO
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: User list
+                    label:
+                      text: Users ›
+      - type: PageView
+        visible: (model, db, ctx) => model.Partner == Module.FLOWERP || model.Partner == Module.FAKTAPP || model.Partner == Module.MAKEJ
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Connections
+              - type: Box
+                direction: Horizontal
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: ErpTarget create
+                    openTarget: Modal
+                    label:
+                      text: New connection
+                    icon: Create
+                    parameters:
+                      Adapter: '(model, db, ctx) => model.Partner != null ? model.Partner.Code : ""'
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                      Name: '(model, db, ctx) => model.Partner != null ? model.Partner.Name : ""'
+                      Code: '(model, db, ctx) => model.Partner != null ? ErpTargets.NextCode(db, ctx, TenantContext.Current(db, ctx), model.Partner.Code) : ""'
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                dataSource: (model, db, ctx) => Scope.ErpTargets(db.ErpTargetSet, db, ctx).ToList().Where(x => model.Partner != null && string.Equals((x.Adapter ?? "").Trim(), model.Partner.Code, StringComparison.OrdinalIgnoreCase)).AsQueryable()
+                entity: ErpTarget
+                defaultSortColumn: ERPTarget
+                columns:
+                  - type: Entity
+                    name: ERPTarget
+                    label:
+                      text: ERP target
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Code
+                    detailPage: ErpTarget detail
+                  - type: Text
+                    name: Name
+                    label:
+                      text: Name
+                    value: (erpTarget, model, db, ctx) => erpTarget.Name
+                  - type: Text
+                    name: Adapter
+                    label:
+                      text: Adapter
+                    value: (erpTarget, model, db, ctx) => erpTarget.Adapter
+                  - type: Text
+                    name: Url
+                    label:
+                      text: Url
+                    value: (erpTarget, model, db, ctx) => erpTarget.Url
+                  - type: Text
+                    name: Enabled
+                    label:
+                      text: Enabled
+                    value: "(erpTarget, model, db, ctx) => erpTarget.Enabled ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                  - type: Text
+                    name: AutoExportOnWon
+                    label:
+                      text: Auto export on won
+                    value: "(erpTarget, model, db, ctx) => erpTarget.AutoExportOnWon ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                  - type: Text
+                    name: SyncFromERP
+                    label:
+                      text: Sync from ERP
+                    value: "(erpTarget, model, db, ctx) => erpTarget.SyncFromErp ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                  - type: Text
+                    name: Transport
+                    label:
+                      text: Transport
+                    value: (erpTarget, model, db, ctx) => erpTarget.Transport
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+                pageSize: 500
+      - type: PageView
+        visible: (model, db, ctx) => model.Partner == Module.API
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: API tokens
+              - type: Box
+                direction: Horizontal
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: IssueApiToken
+                    openTarget: Modal
+                    label:
+                      text: Issue API token
+                    icon: Create
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                label:
+                  text: API tokens
+                dataSource: (model, db, ctx) => TenantAdmin.CurrentTokens(db.ApiTokenSet, db, ctx)
+                entity: ApiToken
+                columns:
+                  - type: Entity
+                    name: Token
+                    label:
+                      text: Token
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: ApiToken detail
+                  - type: Text
+                    name: Prefix
+                    label:
+                      text: Prefix
+                    value: (apiToken, model, db, ctx) => apiToken.Prefix
+                  - type: Text
+                    name: Type
+                    label:
+                      text: Type
+                    value: (apiToken, model, db, ctx) => apiToken.Type.Name
+                  - type: Text
+                    name: Active
+                    label:
+                      text: Active
+                    value: "(apiToken, model, db, ctx) => apiToken.Active ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.Revoked"
+                  - type: Text
+                    name: LastUsed
+                    label:
+                      text: Last used
+                    value: '(apiToken, model, db, ctx) => apiToken.LastUsedAt.HasValue ? apiToken.LastUsedAt.Value.ToShortDateString() + " " + apiToken.LastUsedAt.Value.ToShortTimeString() : ""'
+                    customSort: (apiToken, model, db, ctx) => apiToken.LastUsedAt
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.IntegrationsManage)

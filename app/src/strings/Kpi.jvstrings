@@ -1,0 +1,399 @@
+translations:
+  - name: ByProduct
+    default: By product
+  - name: BySalesperson
+    default: By salesperson
+  - name: SalesReport
+    default: Weekly sales overview
+  - name: RevenueOutlook
+    default: Revenue outlook
+  - name: RevenueOutlookSub
+    default: An estimate from the stage ladder, not a forecast from close dates - the deals carry no close date. One block per currency.
+  - name: Plan
+    default: Plan
+  - name: Estimate
+    default: Estimate
+  - name: WeightedPipelineLower
+    default: weighted pipeline
+  - name: Won
+    default: Won
+  - name: InPlanPeriod
+    default: in the plan period
+  - name: NoPlan
+    default: No plan set for this currency - see How to read the report.
+  - name: CommitProbableEarly
+    default: commit {0} · probable {1} · early {2}
+  - name: NoValueNote
+    default: "{0} of {1} active deals in {2} carry no value and count as zero, so the estimate is a floor - the real number is higher."
+  - name: PlanCoverage
+    default: won {0} % of the plan, estimate covers {1} % of it
+  - name: WhatHappened
+    default: What happened in the period
+  - name: InquiriesCreated
+    default: Inquiries
+  - name: CallsHeld
+    default: Calls and meetings held
+  - name: WithEvidence
+    default: with a transcript or summary
+  - name: RecordingNoTranscript
+    default: recording but no transcript
+  - name: NoStageOnCall
+    default: no stage recorded on the call
+  - name: QualificationCalls
+    default: Qualification calls
+  - name: MovedToNext
+    default: moved to a next step
+  - name: Disqualified
+    default: disqualified
+  - name: OffersIssued
+    default: Offers issued
+  - name: MovesForward
+    default: Stage moves forward
+  - name: MovesBackward
+    default: Stage moves backward
+  - name: DealsWon
+    default: Deals won
+  - name: DealsLost
+    default: Deals lost
+  - name: LogStarts
+    default: The stage log starts {0}
+  - name: LogEmpty
+    default: The stage log is empty
+  - name: Covers
+    default: "{0} covers {1} of {2}"
+  - name: StarNote
+    default: "{0}, so the starred figures are a floor, not a count: {1}. Stage moves, wins and losses are read from the transition log because the deal itself does not record when it changed stage."
+  - name: WonWithoutLog
+    default: "{0} deal(s) sit in the Won stage with no transition row, so they appear in the pipeline but in no period above. They were won before the log existed."
+  - name: CallsNotOnDeal
+    default: "{0} call(s) or meeting(s) in the period are not attached to a deal. They are counted in the totals but in no product or salesperson row, because work reaches a breakdown through its deal."
+  - name: CallsWithoutStage
+    default: "{0} of {1} calls in {2} carry no stage, so they cannot be placed in the funnel and are not qualification calls. The qualification rates below are therefore about a small, explicitly screening-stage slice of the calls - not about all of them."
+  - name: ActiveDeals
+    default: Active deals
+  - name: NoNextStep
+    default: No next step
+  - name: ShouldBeZero
+    default: should always be zero
+  - name: OverdueActivities
+    default: Overdue activities
+  - name: PastDateOpen
+    default: past their date and still open
+  - name: Pipeline
+    default: Pipeline
+  - name: FullValue
+    default: Full value
+  - name: Weighted
+    default: Weighted
+  - name: OneRowPerCurrency
+    default: One row per currency on purpose. The pipeline holds deals in more than one currency and a single total would be the sum of crowns and pounds.
+  - name: FunnelSub
+    default: Occupancy is right now; moved on, lost and conversion are over {0}, from the transition log.
+  - name: ColStage
+    default: Stage
+  - name: ColProb
+    default: Prob.
+  - name: ColDeals
+    default: Deals
+  - name: ColMovedOn
+    default: Moved on
+  - name: ColLost
+    default: Lost
+  - name: ColConversion
+    default: Conversion
+  - name: ColMedianDays
+    default: Median days in stage
+  - name: OfCount
+    default: "{0} of {1}"
+  - name: BreakdownSub
+    default: Occupancy and pipeline are right now; moves, offers, won and lost are over {0}.
+  - name: ColCcy
+    default: Ccy
+  - name: ColActive
+    default: Active
+  - name: WeightedPipeline
+    default: Weighted pipeline
+  - name: ColMoves
+    default: Moves
+  - name: ColOffers
+    default: Offers
+  - name: ColWonLost
+    default: Won / lost
+  - name: ColTranscripts
+    default: Transcripts
+  - name: FamilyTotalNote
+    default: A family total is a roll-up for deciding, not another row in the sum - it repeats deals already counted in its editions above.
+  - name: MixedCurrencyNote
+    default: A row with no currency code mixes currencies, so its pipeline figure is a sum of different money. Filter to one product to get a comparable number.
+  - name: NeedsAttention
+    default: Needs attention
+  - name: RedDeals
+    default: Red deals ({0})
+  - name: ColDeal
+    default: Deal
+  - name: ColProduct
+    default: Product
+  - name: ColSalesperson
+    default: Salesperson
+  - name: ColValue
+    default: Value
+  - name: ColWhy
+    default: Why
+  - name: MoreRed
+    default: ... and {0} more - see the Deals list.
+  - name: AmberDeals
+    default: "Amber deals: {0}"
+  - name: Legend
+    default: Legend
+  - name: LegendSub
+    default: What each number means, where it is read from, and what it cannot tell you.
+  - name: Source
+    default: "Source:"
+  - name: Caveat
+    default: "Caveat:"
+  - name: NoCurrency
+    default: No currency
+  - name: Mixed
+    default: mixed
+  - name: Leg1Name
+    default: Weighted pipeline
+  - name: Leg1What
+    default: The value of every deal in an active stage multiplied by the probability of that stage, as of now.
+  - name: Leg1Source
+    default: Deal value (the annual value of its deal items) times the stage probability (5 / 20 / 40 / 60 / 80 / 90 %).
+  - name: Leg1Caveat
+    default: "{0} of {1} active deals have no value entered and count as zero, so this is a floor. Totals are split by currency because the pipeline mixes them."
+  - name: Leg2Name
+    default: Commit / probable / early
+  - name: Leg2What
+    default: "The weighted pipeline split by how far the deal has got: commit = contract or follow-up, probable = sales call or trial, early = screening or demo."
+  - name: Leg2Source
+    default: The stage of the deal. The three add up to the weighted pipeline exactly.
+  - name: Leg2Caveat
+    default: This is not a schedule. The deals carry no expected close date - the field exists but is empty on every deal - so nothing here says WHEN the money arrives, only how far along it is.
+  - name: Leg3Name
+    default: Estimate and plan
+  - name: Leg3What
+    default: Estimate is the weighted pipeline. Plan is the target for the period. Won is what actually closed in the plan period.
+  - name: Leg3Source
+    default: The plan comes from the revenue target records valid on the day the report looks at (today, or the end of a past period); when none exist for a currency, no plan is shown and Won is reported over the selected period instead.
+  - name: Leg3Caveat
+    default: Targets are summed within one level of detail only (per product and salesperson, else per salesperson, else per product, else team-wide), so a team target and per-person targets never add up to twice the plan.
+  - name: Leg4Name
+    default: Stage moves forward / backward
+  - name: Leg4What
+    default: How many times a deal moved up or down the stage ladder in the period.
+  - name: Leg4Source
+    default: The stage transition log, which records every change with its own timestamp.
+  - name: Leg4Caveat
+    default: A move into Lost is counted as a loss, not as a backward move; a move out of Lost counts as forward, because the deal came back. Starred figures are a floor - the log does not reach back to the start of the period.
+  - name: Leg5Name
+    default: Deals won / lost
+  - name: Leg5What
+    default: Distinct deals that entered the Won or Lost stage inside the period.
+  - name: Leg5Source
+    default: The stage transition log, dated by the transition itself.
+  - name: Leg5Caveat
+    default: "Deliberately NOT dated by the deal record: any edit refreshes its changed-at stamp, so a deal won in July and edited yesterday used to count as won this week. Deals won before the log existed appear in no period at all and are counted separately under the table."
+  - name: Leg6Name
+    default: Calls with a transcript or summary
+  - name: Leg6What
+    default: The share of held calls and meetings that have evidence of what was said.
+  - name: Leg6Source
+    default: The call's own transcript (or processed notes) or summary.
+  - name: Leg6Caveat
+    default: This is the ceiling on how useful everything the AI produces can be. When it is low, fix the recording and matching first - the conversion numbers below it are then an estimate, not a measurement.
+  - name: Leg7Name
+    default: Qualification calls, moved to a next step, disqualified
+  - name: Leg7What
+    default: Calls held while the deal was in the screening stage, and what they led to.
+  - name: Leg7Source
+    default: The stage stamped on the activity when it was created, and the result the rep chose.
+  - name: Leg7Caveat
+    default: 'Only calls stamped with the screening stage count. Most calls carry the default stamp instead and are listed separately as "no stage recorded" - so this is a slice of the calls, not all of them. Zero disqualifications is a warning, not a success: it usually means nobody is being screened out, and the losses show up later and more expensively.'
+  - name: Leg8Name
+    default: Conversion out of a stage
+  - name: Leg8What
+    default: Of the deals that left a stage in the period, the share that moved further up rather than being lost.
+  - name: Leg8Source
+    default: The stage transition log, grouped by the stage they left.
+  - name: Leg8Caveat
+    default: It says nothing about deals still sitting in the stage - a rung with high conversion and a large, motionless occupancy is still a blockage.
+  - name: Leg9Name
+    default: Median days in stage
+  - name: Leg9What
+    default: How long the deals currently in a stage have been sitting there.
+  - name: Leg9Source
+    default: The most recent transition into that stage in the log.
+  - name: Leg9Caveat
+    default: Only deals whose entry is in the log can be measured; the count in brackets says how many of them that is. A deal that has not moved since before the log started is not in the median.
+  - name: Leg10Name
+    default: Silent {0}+ days and no next step
+  - name: Leg10What
+    default: Deals in an active stage with no activity for two weeks, and deals with nothing planned at all.
+  - name: Leg10Source
+    default: The activities attached to the deal.
+  - name: Leg10Caveat
+    default: No next step should be zero - a deal with nothing planned is not being worked. {0} days is amber, {1} is red, and {2} follow-ups without progress is red as well.
+  - name: Leg11Name
+    default: Offers issued and won / lost
+  - name: Leg11What
+    default: Documents of type Offer that got a number in the period, against the deals that closed.
+  - name: Leg11Source
+    default: The generated documents, filtered to the Offer type; a document gets its number when it is frozen.
+  - name: Leg11Caveat
+    default: The win rate only compares within one product - price levels across products are not comparable. Old documents with no type set are counted, because before types existed only the offer path produced numbers.
+  - name: Leg12Name
+    default: Overdue activities
+  - name: Leg12What
+    default: Work that is past its planned date and still open, right now.
+  - name: Leg12Source
+    default: The planned date and the state of the activity.
+  - name: Leg12Caveat
+    default: It replaces an earlier figure that claimed to measure how much was resolved on time. Nothing records WHEN an activity was resolved, so that figure counted a month late exactly like on the day.
+  - name: Leg13Name
+    default: Currencies
+  - name: Leg13What
+    default: Every money figure is printed next to its currency.
+  - name: Leg13Source
+    default: The currency of the product the deal hangs on.
+  - name: Leg13Caveat
+    default: A deal with no product has no currency and lands in its own bucket rather than being added to the crowns. A breakdown row with no currency code mixes them and its total is not comparable money.
+  - name: NoSource
+    default: (no source)
+  - name: NoProduct
+    default: (no product)
+  - name: FamilyTotal
+    default: "{0} (family total)"
+  - name: UnnamedUser
+    default: (unnamed user)
+  - name: ResultsData
+    default: Results data
+  - name: ResultsSub
+    default: "The period {0} - {1}: where deals are lost, whether recordings land on the right deal, whether finished calls were assessed, and how much of the funnel the stage log can vouch for."
+  - name: RecMatch
+    default: Recording match rate
+  - name: RecMatchHint
+    default: "{0} of {1} recordings on a deal or contact; {2} on an automatic inquiry"
+  - name: AssessCoverage
+    default: Assessment coverage
+  - name: AssessCoverageHint
+    default: "{0} of {1} finished calls with evidence"
+  - name: LogCompleteness
+    default: Stage log completeness
+  - name: LogCompletenessHint
+    default: "{0} of {1} deals past screening have a log row for their stage"
+  - name: StageMovesInWindow
+    default: "{0} stage moves in the period"
+  - name: NoLossCategory
+    default: (no category)
+  - name: LossReasons
+    default: Loss reasons
+  - name: LossReasonsSource
+    default: the category of the loss reason of the deals that moved to Lost in this period
+  - name: Verdicts
+    default: Assessment verdicts
+  - name: VerdictsSource
+    default: the AI assessments of the calls of this period
+  - name: VerdictsMissing
+    default: "{0} assessments are not counted yet (they are added within an hour)"
+  - name: LogStartsInside
+    default: "The stage log starts on {0}, inside this period: losses and moves before that date are not counted."
+  - name: NothingInWindow
+    default: Nothing in the period.
+  - name: NoRows
+    default: No rows.
+  - name: ColTopLoss
+    default: Top loss reason
+  - name: ColRecMatched
+    default: Recordings matched
+  - name: ColAssessed
+    default: Assessed
+  - name: ColStageLog
+    default: Stage log
+  - name: TopPartners
+    default: Top partners
+  - name: TopSalespeople
+    default: Top salespeople
+  - name: RankingSource
+    default: Deals won in the period; units = items of the deal (without optional ones), revenue = the deal's value.
+  - name: ColUnits
+    default: Units
+  - name: ColRevenue
+    default: Revenue
+  - name: ColWon
+    default: Deals won
+  - name: NoName
+    default: (not filled in)
+  - name: TabOverview
+    default: Overview
+  - name: TabTeam
+    default: Team
+  - name: HowToRead
+    default: How to read the report
+  - name: StagesTitle
+    default: Deal stages
+  - name: PeriodSub
+    default: Period {0}.
+  - name: OutlookSub
+    default: The plan, the estimate from the open deals and what was won, the company currency first. Period {0}.
+  - name: HowToReadSub
+    default: What each number means, where it comes from and what it cannot tell you. The figures are for {0}.
+  - name: CaveatsTitle
+    default: Caveats about the current figures
+  - name: SeeHowToRead
+    default: "* See How to read the report."
+  - name: WonInPeriod
+    default: Won in the period
+  - name: WonDealsCount
+    default: "{0} deal(s)"
+  - name: ComparedWith
+    default: compared with {0}
+  - name: WithEvidenceNote
+    default: times the share of evidenced criteria
+  - name: AsOfToday
+    default: as of today
+  - name: MedianNote
+    default: Occupancy and median days in stage are as of today; moved on, lost and conversion count the stage transitions of the period, so a short period has few of them.
+  - name: UnassignedNote
+    default: "{0} active deal(s) have no salesperson: they are in the totals but in no row of the Team tab."
+  - name: PreviousPeriodNote
+    default: The arrow of the won tile compares with the previous period of the same length; a period that is still running is compared over the days elapsed so far. With From and To empty the report counts the whole history, which has no previous period, so the won tile has no arrow. The pipeline, the active deals and the overdue activities are as of today and have no previous value.
+  - name: WeekNote
+    default: "The salesperson week (tab Team) does not follow the dates of the filter. With the filter Week empty, next week is next Monday to Sunday and last week the Monday to Sunday before this week. A day in Week picks its Monday to Sunday: the tab shows the results of that week and everything that was planned for it, done or not."
+  - name: Leg14Name
+    default: New customer
+  - name: Leg14What
+    default: A deal won last week whose company had never won a deal before.
+  - name: Leg14Source
+    default: The stage log of every deal of the company in the whole account; the filter does not apply here.
+  - name: Leg14Caveat
+    default: A deal in Won with no log row was won before the log existed, so its company counts as an existing customer.
+  - name: ProductUnassigned
+    default: "{0} (unassigned)"
+  - name: Unassigned
+    default: (unassigned)
+  - name: ColCalls
+    default: Calls and meetings
+  - name: OutcomeLost
+    default: Lost
+  - name: WholeHistoryLabel
+    default: the whole history to {0}
+  - name: NextWeekPlanTitle
+    default: Next week's plan
+  - name: LastWeekResultsTitle
+    default: Last week's results
+  - name: WeekPlanTitle
+    default: Planned for the week
+  - name: WeekResultsTitle
+    default: Results of the week
+  - name: NothingPlannedWeek
+    default: Nothing was planned for the week.
+  - name: NothingClosedWeek
+    default: No deal was won or lost in the week.
+  - name: NothingPlannedNextWeek
+    default: Nothing is planned for next week.
+  - name: NothingClosedLastWeek
+    default: No deal was won or lost last week.
+  - name: NewCustomerTag
+    default: new customer

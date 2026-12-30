@@ -1,0 +1,8 @@
+@namespace AppTemplates
+@model System.Object
+
+@{
+    var model = (TemplateObject.MarkdownToHtml)Model;
+}
+
+@Html.Markdown(model.Content)

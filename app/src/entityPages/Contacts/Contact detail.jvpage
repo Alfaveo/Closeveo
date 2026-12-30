@@ -1,0 +1,236 @@
+entity: Contact
+entityPage: Detail
+address: contact-detail
+elements:
+  - type: PageHeader
+    title: '(contact, db, ctx) => contact.Name == "" && contact.Surname == "" ? (contact.Phone != "" ? contact.Phone : contact.Email) : contact.Name + " " + contact.Surname'
+    subtitle: (contact, db, ctx) => ObchodUi.ContactSubtitle(contact)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Contact list
+        icon: ArrowLeft
+        label:
+          text: All contacts
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company detail
+        entity: (contact, db, ctx) => contact.Company
+        label:
+          text: Company
+        icon: Building
+        visible: (contact, db, ctx) => contact.Company != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Deal detail
+        entity: (contact, db, ctx) => Scope.Deals(db.DealSet, db, ctx).FirstOrDefault(x => x.Contact == contact)!
+        label:
+          text: Deal
+        icon: Fax
+        visible: (contact, db, ctx) => Scope.Deals(db.DealSet, db, ctx).Count(x => x.Contact == contact) == 1
+    endActions:
+      - type: Button
+        visible: (m, db, ctx) => ModuleCatalog.IsOn(db, ctx, "TELEPHONY")
+        style: Secondary
+        action: ExecuteCommand
+        command: MakeCall
+        label:
+          text: Call
+        icon: PhonePlus
+        enabled: (contact, db, ctx) => AddressBook.CanCall(db, contact)
+        parameters:
+          User: (contact, db, ctx) => db.AppUserSet.FirstOrDefault(a => a.Account == ctx.User)
+          Phone: (contact, db, ctx) => contact.Phone
+          Contact: (contact, db, ctx) => contact
+          Deal: (contact, db, ctx) => AddressBook.CallDeal(db, contact)
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        label:
+          text: Delete
+        icon: Delete
+        visible: (contact, db, ctx) => Access.MayWrite(ctx, db) && (Scope.CanDeleteFromAddressBook(db, ctx))
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Contact
+        sharedView: Contact view
+      - type: SectionHeader
+        title:
+          text: Note
+      - type: Field
+        property: Note
+        label: ""
+        height: 200px
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Activities
+            icon: Tasks
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                    page: Add new activity
+                    openTarget: Modal
+                    label:
+                      text: Add new activity
+                    icon: Create
+                    parameters:
+                      FromContext: true
+                      AssignedTo: (contact, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)
+                      Contact: (contact, db, ctx) => contact
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                autoRefresh: true
+                pageSize: 15
+                dataSource: (contact, db, ctx) => VisibilityScope.VisibleFor(db, ctx, ActivityUtils.OfContact(Scope.VisibleHistory(db.ActivitySet, db, ctx), db, contact))
+                entity: Activity
+                defaultSortColumn: PlannedTo
+                defaultSortDirection: Desc
+                highlights:
+                  - name:
+                      text: Invitation to send
+                    shading: Danger
+                    bold: true
+                    columns:
+                      - Activity
+                    when: (activity, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(activity.Id)
+                columns:
+                  - type: Entity
+                    name: Activity
+                    label:
+                      text: Activity
+                    value: (item, model, db, ctx) => item
+                    display: '(item, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(item.Id) ? item.Name + " · " + App.Translations.Calendar.InvitationMark : item.Name'
+                    detailPage: Activity detail
+                    customSort: (item, model, db, ctx) => item.Name
+                  - type: Text
+                    name: PlannedTo
+                    label:
+                      text: Planned to
+                    value: '(activity, model, db, ctx) => activity.PlannedTo.HasValue ? activity.PlannedTo.Value.ToShortDateString()+ " " + activity.PlannedTo.Value.ToShortTimeString() : ""'
+                    customSort: (activity, model, db, ctx) => activity.PlannedTo
+                  - type: Entity
+                    name: AssignedTo
+                    label:
+                      text: Assigned to
+                    value: (activity, model, db, ctx) => activity.AssignedTo
+                    display: (activity, model, db, ctx) => activity.AssignedTo.Name
+                    detailPage: User detail
+                  - type: Text
+                    name: Type
+                    label:
+                      text: Type
+                    value: (activity, model, db, ctx) => activity.Type.Name
+                  - type: Text
+                    name: ActivityState
+                    label:
+                      text: Activity State
+                    value: (activity, model, db, ctx) => activity.ActivityState.Name
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+          - label:
+              text: Deals
+            icon: Fax
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                    page: CreateNewDeal
+                    openTarget: Modal
+                    label:
+                      text: Create New Deal
+                    icon: Create
+                    parameters:
+                      FromContact: true
+                      Contact: (contact, db, ctx) => contact
+                      Company: (contact, db, ctx) => contact.Company
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                dataSource: (contact, db, ctx) => Scope.Deals(db.DealSet, db, ctx).Where(d => d.Contact == contact)
+                entity: Deal
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+                    value: (deal, model, db, ctx) => deal
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Deal detail
+                  - type: Entity
+                    name: Company
+                    label:
+                      text: Company
+                    value: (deal, model, db, ctx) => deal.Company
+                    display: (deal, model, db, ctx) => deal.Company.Name
+                    detailPage: Company detail
+                  - type: Entity
+                    name: Contact
+                    label:
+                      text: Contact
+                    value: (deal, model, db, ctx) => deal.Contact
+                    display: (deal, model, db, ctx) => deal.Contact.Name
+                    detailPage: Contact detail
+                  - type: Text
+                    name: ChangedAt
+                    label:
+                      text: Changed at
+                    value: '(deal, model, db, ctx) => deal.ChangedAt.HasValue ? deal.ChangedAt.Value.ToShortDateString()+ " " + deal.ChangedAt.Value.ToShortTimeString() : ""'
+                    customSort: (deal, model, db, ctx) => deal.ChangedAt
+                highlights:
+                  - name:
+                      text: Deal is Screening
+                    shading: Primary
+                    when: (deal, model, db, ctx) => deal.DealStage == DealStage._1SCREENING
+                  - name:
+                      text: Deal is Won
+                    shading: Success
+                    when: (deal, model, db, ctx) => deal.DealStage == DealStage._7WON
+                  - name:
+                      text: Deal is Lost
+                    shading: Danger
+                    when: (deal, model, db, ctx) => deal.DealStage == DealStage._9LOST
+                  - name:
+                      text: Inquiry
+                    shading: Warning
+                    when: (deal, model, db, ctx) => deal.DealStage == DealStage._0NONE
+                  - name:
+                      text: Deal is in follow-up
+                    shading: Info
+                    when: (deal, model, db, ctx) => deal.DealStage == DealStage._5FOLLOWUP
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

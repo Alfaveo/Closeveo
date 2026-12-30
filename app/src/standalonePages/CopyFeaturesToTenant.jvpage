@@ -1,0 +1,17 @@
+command: CopyFeaturesToTenant
+elements:
+  - type: PageHeader
+    title:
+      text: Copy the Features into a tenant
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Copy
+  - type: Field
+    property: Tenant
+    label:
+      text: Tenant
+    options: (model, db, ctx) => Scope.Tenants(db.TenantSet, db, ctx).OrderBy(x => x.Code)
+modalWindowSize: Small

@@ -1,0 +1,18 @@
+entity: Activity
+elements:
+  - type: Stack
+    elements:
+      - type: NotificationBox
+        content: |-
+          (activity, db, ctx) => ActivityUtils.IsAiRunning(activity)
+              ? App.Translations.Documents.BeingGeneratedLinkAppears
+              : DocumentFill.Status(db, activity.GeneratedDocument) ?? DocumentFlow.DescribeNotReady(activity.GeneratedDocument)
+        notificationBoxType: Info
+        visible: (activity, db, ctx) => ActivityUtils.IsAiRunning(activity) || !DocumentFlow.IsReadyForCustomer(activity.GeneratedDocument)
+      - type: Field
+        property: GeneratedDocument
+        visible: (activity, db, ctx) => Operator.IsDeveloper(db, ctx)
+        options: (activity, db, ctx) => db.GeneratedDocumentSet.Where(x => x == activity.GeneratedDocument || (x.Deal != null && x.Deal == activity.Deal) || x.Activity == activity)
+      - type: HtmlBox
+        htmlContent: (activity, db, ctx) => DocumentPreview.Html(activity.GeneratedDocument)
+        stylesheet: (activity, db, ctx) => DocumentPreview.Css(activity.GeneratedDocument)

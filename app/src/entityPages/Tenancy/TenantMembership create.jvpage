@@ -1,0 +1,19 @@
+entity: TenantMembership
+entityPage: Create
+address: tenantmembership-create
+elements:
+  - type: PageHeader
+    title:
+      text: New member
+    subtitle: '(membership, db, ctx) => membership.Tenant != null ? membership.Tenant.Name : ""'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: TenantMembership detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: TenantMembership
+        sharedView: TenantMembership create view
+modalWindowSize: Medium

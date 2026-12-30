@@ -1,0 +1,16 @@
+title:
+  text: Deal changed
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var deal = model.Entity;
+
+      DealUtils.ApplySelectedPriceTier(db, deal);
+      ProductFamilyUtils.SyncOpenActivitiesFromDeal(db, deal, productChanged: false);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal

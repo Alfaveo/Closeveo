@@ -1,0 +1,22 @@
+command: RegenerateOpenActivities
+elements:
+  - type: PageHeader
+    title:
+      text: Regenerate open activities
+    subtitle: (model, db, ctx) => FormsUi.TemplateSubtitle(db, ctx, model.Template)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Regenerate
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content: (model, db, ctx) => ScriptPersonalization.DescribeTemplateRegeneration(db, model.Template)
+        notificationBoxType: Info
+      - type: Field
+        property: IncludeEdited
+        label:
+          text: Include activities the rep edited
+modalWindowSize: Small

@@ -1,0 +1,21 @@
+id: 1976ba6c-0aab-406e-919f-779926c85269
+displayName: Booking status
+displayNamePlural: Booking statuses
+display: (item) => item.Name
+attributes:
+  - id: 027013a9-652b-40f6-9642-590435e1576a
+    type: String
+    name: Name
+entries:
+  - id: 282aa068-a0df-46dd-9e58-865f20f0e45b
+    code: CONFIRMED
+    Name:
+      text: Confirmed
+  - id: 07e9c00f-f115-44fd-b8ce-2a02e5e57b82
+    code: CANCELLED
+    Name:
+      text: Cancelled
+  - id: 62cf8eeb-e040-47cd-b5be-3de5c55b99f2
+    code: RESCHEDULED
+    Name:
+      text: Rescheduled

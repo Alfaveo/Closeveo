@@ -1,0 +1,431 @@
+model:
+  attributes:
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From
+    - type: DateTime
+      name: To
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: To
+    - type: DateTime
+      name: Week
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Week
+    - type: Bool
+      name: IncludeAllKinds
+      defaultLabel:
+        text: All deal kinds
+  references:
+    - type: Codebook
+      name: DealKind
+      codebook: DealKind
+      defaultCodebookEntry: NEW_BUSINESS
+      defaultLabel:
+        text: Deal kind
+    - type: DirectNullable
+      name: Product
+      defaultLabel:
+        text: Product
+      entity: Product
+    - type: DirectNullable
+      name: Owner
+      entity: AppUser
+    - type: DirectNullable
+      name: Territory
+      entity: Territory
+      defaultLabel:
+        text: Territory
+address: standalone/sales-results
+elements:
+  - type: PageHeader
+    title:
+      text: Sales results
+    visual:
+      type: Icon
+      icon: Analytics
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: From
+              tooltip:
+                text: Empty = from the beginning. From and To empty = the whole history.
+          - - type: Field
+              property: To
+              tooltip:
+                text: Empty = today.
+          - - type: Field
+              property: Product
+              options: (model, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: Owner
+              label:
+                text: Salesperson
+              options: (model, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: Territory
+              options: (model, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DealKind
+              enabled: (model, db, ctx) => !model.IncludeAllKinds
+          - - type: Field
+              property: IncludeAllKinds
+              tooltip:
+                text: By default only New business deals are counted (excluding Migration/Import, Upsell and Internal/Test).
+          - - null
+          - - null
+          - - null
+      - type: TabContainer
+        margin:
+          top: Md
+        tabs:
+          - label:
+              text: Overview
+            icon: Analytics
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          visible: (m, db, ctx) => !SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).WholeHistory
+                          label: (m, db, ctx) => SalesReport.MoneyLabel("Won", "Won", SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).Currency)
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).WonValue
+                          previousValue: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).PrevWonValue
+                          display: (m, db, ctx) => SalesReport.MoneyTotal(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).WonValue)
+                          caption: (m, db, ctx) => SalesReport.WonCaption(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds))
+                        - type: Statistic
+                          visible: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).WholeHistory
+                          label: (m, db, ctx) => SalesReport.MoneyLabel("Won", "Won", SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).Currency)
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).WonValue
+                          display: (m, db, ctx) => SalesReport.MoneyTotal(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).WonValue)
+                          caption: (m, db, ctx) => SalesReport.WonCaption(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds))
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Deals won
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).WonCount
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Deals lost
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).LostCount
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Win rate
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).WinRate
+                          display: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).WinRate + " %"
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: New customers
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).NewCustomers
+              - type: HtmlBox
+                htmlContent: (m, db, ctx) => SalesReport.ResultsCharts(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds))
+                stylesheet: (m, db, ctx) => ReportCharts.Css()
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                label:
+                  text: Deals lost
+                margin:
+                  top: Lg
+                entity: Deal
+                dataSource: (m, db, ctx) => SalesReport.Deals(db, SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).Lost).ToList().AsQueryable()
+                visible: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).Lost.Count > 0
+                pageSize: 15
+                displayMode: Compact
+                density: Comfortable
+                columns:
+                  - type: Entity
+                    name: Deal
+                    label:
+                      text: Deal
+                    value: (d, m, db, ctx) => d
+                    display: (d, m, db, ctx) => d.Name
+                    detailPage: Deal detail
+                  - type: Text
+                    name: LostOn
+                    label:
+                      text: Lost on
+                    value: (d, m, db, ctx) => SalesReport.LostAt(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), d.Id).ToString("d.M.yyyy")
+                    customSort: (d, m, db, ctx) => SalesReport.LostAt(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), d.Id)
+                  - type: Text
+                    name: Salesperson
+                    label:
+                      text: Salesperson
+                    value: '(d, m, db, ctx) => d.Owner != null ? d.Owner.Name : ""'
+                  - type: Text
+                    name: Product
+                    label:
+                      text: Product
+                    value: '(d, m, db, ctx) => d.Product != null ? d.Product.Name : ""'
+                  - type: Text
+                    name: Category
+                    label:
+                      text: Category
+                    value: (d, m, db, ctx) => SalesReport.LossCategory(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), d.Id)
+                  - type: Text
+                    name: Reason
+                    label:
+                      text: Reason for loss
+                    value: (d, m, db, ctx) => SalesReport.Reason(d)
+          - label:
+              text: Salespeople
+            icon: UserCircle
+            elements:
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                entity: AppUser
+                dataSource: (m, db, ctx) => SalesReport.People(db, SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).OwnerOrder).ToList().AsQueryable()
+                displayMode: Compact
+                density: Comfortable
+                columns:
+                  - type: Text
+                    name: Salesperson
+                    label:
+                      text: Salesperson
+                    value: (u, m, db, ctx) => u.Name
+                  - type: Long
+                    name: Won
+                    label:
+                      text: Won
+                    value: (u, m, db, ctx) => SalesReport.Owner(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), u.Id).Won
+                    summaryType: Sum
+                  - type: Long
+                    name: Lost
+                    label:
+                      text: Lost
+                    value: (u, m, db, ctx) => SalesReport.Owner(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), u.Id).Lost
+                    summaryType: Sum
+                  - type: Long
+                    name: Calls
+                    label:
+                      text: Calls and meetings
+                    value: (u, m, db, ctx) => SalesReport.Owner(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), u.Id).Calls
+                    summaryType: Sum
+                  - type: Decimal
+                    name: WithTranscript
+                    label:
+                      text: With transcript %
+                    value: (u, m, db, ctx) => SalesReport.Owner(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), u.Id).EvidenceShare
+                    display: (u, m, db, ctx) => SalesReport.Owner(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), u.Id).EvidenceShare.ToString("0") + " %"
+                  - type: Long
+                    name: MovesForward
+                    label:
+                      text: Moves forward
+                    value: (u, m, db, ctx) => SalesReport.Owner(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), u.Id).MovesForward
+                    summaryType: Sum
+                  - type: Decimal
+                    name: Pipeline
+                    label:
+                      text: Weighted pipeline
+                    value: (u, m, db, ctx) => SalesReport.Owner(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), u.Id).Weighted
+                    display: (u, m, db, ctx) => SalesReport.Owner(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds), u.Id).WeightedText
+                    summaryType: Sum
+                    summaryDisplay: (value) => SalesReport.MoneyTotal(value)
+          - label:
+              text: Sources
+            icon: Bullseye
+            elements:
+              - type: HtmlBox
+                htmlContent: (m, db, ctx) => SalesReport.SourcesTable(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds))
+                stylesheet: (m, db, ctx) => ReportCharts.Css()
+              - type: Text
+                margin:
+                  top: Md
+                visible: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, null, m.DealKind, m.IncludeAllKinds).Sources.Count > 0
+                content:
+                  text: Inquiries received in the chosen period and what became of them by today. Waiting are not decided yet, discarded were never qualified, won are a part of the qualified.
+          - label:
+              text: Salesperson's week
+            icon: Calendar
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Week
+                      tooltip:
+                        text: Any day of the week. Empty = next week's plan and last week's results.
+                  - - null
+                  - - null
+                  - - null
+                  - - null
+              - type: ColumnLayout
+                margin:
+                  top: Md
+                columns:
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Deals won
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).LastWeekWon
+                          caption: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).LastWeekLabel
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Deals lost
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).LastWeekLost
+                          caption: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).LastWeekLabel
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: New customers
+                          value: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).NewCustomer.Count
+                          caption: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).LastWeekLabel
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                label: (m, db, ctx) => SalesReport.PlanTitle(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds)) + " " + SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).NextWeekLabel
+                margin:
+                  top: Lg
+                entity: Activity
+                dataSource: (m, db, ctx) => SalesReport.Activities(db, SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).NextWeek).ToList().AsQueryable()
+                visible: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).NextWeek.Count > 0
+                displayMode: Compact
+                density: Comfortable
+                columns:
+                  - type: Text
+                    name: When
+                    label:
+                      text: When
+                    value: '(a, m, db, ctx) => a.PlannedTo.HasValue ? a.PlannedTo.Value.ToString("d.M. HH:mm") : ""'
+                    customSort: (a, m, db, ctx) => a.PlannedTo
+                  - type: Text
+                    name: Salesperson
+                    label:
+                      text: Salesperson
+                    value: '(a, m, db, ctx) => a.AssignedTo != null ? a.AssignedTo.Name : ""'
+                  - type: Entity
+                    name: Activity
+                    label:
+                      text: Activity
+                    value: (a, m, db, ctx) => a
+                    display: (a, m, db, ctx) => a.Name
+                    detailPage: Activity detail
+                  - type: Text
+                    name: About
+                    label:
+                      text: About
+                    value: (a, m, db, ctx) => SalesReport.Subject(a)
+              - type: Text
+                margin:
+                  top: Lg
+                content: (m, db, ctx) => SalesReport.NothingPlanned(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds))
+                visible: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).NextWeek.Count == 0
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                label: (m, db, ctx) => SalesReport.ResultsTitle(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds)) + " " + SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).LastWeekLabel
+                margin:
+                  top: Lg
+                entity: Deal
+                dataSource: (m, db, ctx) => SalesReport.Deals(db, SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).LastWeekDeals).ToList().AsQueryable()
+                visible: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).LastWeekDeals.Count > 0
+                displayMode: Compact
+                density: Comfortable
+                columns:
+                  - type: Entity
+                    name: Deal
+                    label:
+                      text: Deal
+                    value: (d, m, db, ctx) => d
+                    display: (d, m, db, ctx) => d.Name
+                    detailPage: Deal detail
+                  - type: Text
+                    name: Outcome
+                    label:
+                      text: Outcome
+                    value: (d, m, db, ctx) => SalesReport.OutcomeText(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds), d.Id)
+                  - type: Text
+                    name: Salesperson
+                    label:
+                      text: Salesperson
+                    value: '(d, m, db, ctx) => d.Owner != null ? d.Owner.Name : ""'
+                  - type: Decimal
+                    name: Value
+                    label:
+                      text: Value
+                    value: (d, m, db, ctx) => d.Value
+                    display: (d, m, db, ctx) => SalesReport.MoneyText(d.Value, SalesReport.CurrencyOf(d))
+                  - type: Text
+                    name: Reason
+                    label:
+                      text: Reason for loss or win
+                    value: (d, m, db, ctx) => SalesReport.Reason(d)
+              - type: Text
+                margin:
+                  top: Lg
+                content: (m, db, ctx) => SalesReport.NothingClosed(SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds))
+                visible: (m, db, ctx) => SalesReport.Of(db, ctx, m.Product, m.Owner, m.Territory, m.From, m.To, m.Week, m.DealKind, m.IncludeAllKinds).LastWeekDeals.Count == 0
+accessCondition: (model, db, ctx) => (TenantAdmin.HasTenant(db, ctx) && Access.Can(ctx, db, Permission.ReportsView)) && Scope.CanUse(db, ctx, model.Product, model.Owner, model.Territory)

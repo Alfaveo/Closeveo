@@ -1,0 +1,159 @@
+id: 845fd48c-4086-418c-99ff-49a1bbe4abe7
+displayName:
+  text: App user email history
+displayNamePlural:
+  text: App user email histories
+display: (item) => item.Subject
+icon: Envelope
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.User, item.ParsedActivity, item.ParsedDeal, item.SourceMailbox)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 5fc26605-14dc-4d30-947d-cecfbb8e26ef
+    name: Subject
+    stringKind: Plain
+    defaultLabel:
+      text: Subject
+  - type: String
+    id: 41b9804a-c5ea-4c36-afbb-0ad213f80f18
+    name: MessageId
+    stringKind: Plain
+    defaultLabel:
+      text: Message Id
+  - type: String
+    id: 46d4d0d8-d40d-4933-bdd4-4f213e429f8d
+    name: From
+    stringKind: Plain
+    defaultLabel:
+      text: From
+  - type: String
+    id: 81ff6f2d-c562-4c37-934f-9ac4838ba201
+    name: To
+    stringKind: Plain
+    defaultLabel:
+      text: To
+  - type: String
+    id: b91ec245-1d5c-407d-87fd-dcdc8eadeb28
+    name: Cc
+    stringKind: Plain
+    defaultLabel:
+      text: Cc
+  - type: DateTime
+    id: 615e14a0-ef84-4a9f-b226-953d5230adc4
+    name: Date
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Date
+  - type: String
+    id: f5a6e97f-cc1e-4da4-a851-2779969778cf
+    name: Mailbox
+    stringKind: Plain
+    defaultLabel:
+      text: Mailbox
+  - type: String
+    id: 8053b415-c0a4-4f2f-b176-3c71bb558312
+    name: Folder
+    stringKind: Plain
+    defaultLabel:
+      text: Folder
+  - type: String
+    id: 8c43f713-bde8-400e-b3b3-38b31e2f0bb2
+    name: ImapUid
+    stringKind: Plain
+    defaultLabel:
+      text: Imap uid
+  - type: Bool
+    id: 6d33742a-e719-4f74-8496-d6d2c914cd72
+    name: HasAttachments
+    defaultLabel:
+      text: Has attachments
+  - type: String
+    id: 770b2d3e-8b1e-4d74-9684-dadff7c586c2
+    name: References
+    stringKind: Plain
+    defaultLabel:
+      text: References
+  - type: String
+    id: 9f002c9d-0049-4394-a9c9-f6990c9b5ce4
+    name: DkimSignature
+    stringKind: Plain
+    defaultLabel:
+      text: DkimSignature
+  - type: String
+    id: 4da95950-21a3-4999-a44e-90e68b7d7b5d
+    name: ContentType
+    stringKind: Plain
+    defaultLabel:
+      text: ContentType
+  - type: String
+    id: aec5742a-d372-417b-9ba4-2b1ab57a4c3a
+    name: UserAgent
+    stringKind: Plain
+    defaultLabel:
+      text: UserAgent
+  - type: String
+    id: 792f13f1-0747-4409-be81-865c94404700
+    name: Bcc
+    stringKind: Plain
+    defaultLabel:
+      text: Bcc
+  - type: String
+    id: d203109f-166f-4cc3-9d04-85a8639015e1
+    name: InReplyTo
+    stringKind: Plain
+    defaultLabel:
+      text: InReplyTo
+  - type: Decimal
+    id: 1d388f31-b22d-42a7-b614-8ba460e9bd1a
+    name: TriageConfidence
+    defaultLabel:
+      text: Triage Confidence
+  - type: String
+    id: c8543466-d4ab-4a1d-9a01-f5215605bc9e
+    name: TriageReason
+    stringKind: Plain
+    defaultLabel:
+      text: Triage Reason
+references:
+  - type: Direct
+    id: f4ad1e73-340f-4f5d-a26a-9dfdc2a4b315
+    name: User
+    entity: AppUser
+    defaultLabel:
+      text: User
+  - type: Codebook
+    id: dd6bceb8-cc78-4c6e-a2e1-3e6aed20c95f
+    name: Provider
+    codebook: EmailProvider
+    defaultCodebookEntry: Smtp
+    defaultLabel:
+      text: Provider
+  - type: DirectNullable
+    id: 3dc910ea-e5c9-4687-a40c-2ceff21440d7
+    name: ParsedActivity
+    entity: Activity
+    defaultLabel:
+      text: Parsed activity
+  - type: DirectNullable
+    id: bbb7f9fe-35b5-4db3-a632-d4753898fca9
+    name: ParsedDeal
+    entity: Deal
+    defaultLabel:
+      text: Parsed deal
+  - type: Direct
+    id: fee77158-5f97-44f2-90ff-ee61ad6e0eab
+    name: SourceMailbox
+    entity: Mailbox
+    defaultLabel:
+      text: Source Mailbox
+  - type: Codebook
+    id: 5f214365-6575-435e-8fe4-b1e84af0255a
+    name: MailTriage
+    codebook: MailTriage
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: MailTriage
+audit: {}

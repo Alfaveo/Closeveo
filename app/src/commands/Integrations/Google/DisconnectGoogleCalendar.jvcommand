@@ -1,0 +1,20 @@
+title:
+  text: Disconnect Google
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var appUser = model.Entity;
+      if (appUser.Account?.Id != ctx.User.Id && !Access.CanManageConfig(ctx, db))
+          return new CommandResult(false, App.Translations.Integrations.GoogleDisconnectOnlySelf);
+
+      var email = appUser.GoogleEmail;
+      GoogleOAuthService.Disconnect(db, appUser);
+      return new CommandResult(true, Texts.Format(App.Translations.Integrations.GoogleDisconnected, email));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: AppUser
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

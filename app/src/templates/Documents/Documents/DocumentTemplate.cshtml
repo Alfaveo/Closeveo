@@ -1,0 +1,72 @@
+@namespace AppTemplates.Documents
+@model System.Object
+
+@{
+
+var model = (TemplateObject.DocumentTemplate)Model;
+
+   var documentTemplateBody = model.Body;
+   var dateSigned = "";
+    var productCSSFileUrl = "";
+
+    if (model.Document != null) {
+        var document = model.Document;
+
+        var product = document.Product;
+        if (product != null) {
+            productCSSFileUrl = model.Src(ProductSettings.CssFile(product));
+
+            var productLogoUrl = model.Src(ProductSettings.Logo(product));
+
+            var referencesLogoUrl = model.Src(ProductSettings.RefLogo(product));
+
+            documentTemplateBody = documentTemplateBody
+                .Replace("{{product_CSS_url}}", productCSSFileUrl);
+            documentTemplateBody = HtmlUtils.PutImage(documentTemplateBody, "{{product_logo_url}}", productLogoUrl);
+            documentTemplateBody = HtmlUtils.PutImage(documentTemplateBody, "{{references_logo_url}}", referencesLogoUrl);
+        }
+
+        if (document.SignatureDate.HasValue) {
+
+
+
+            dateSigned = document.SignatureDate.Value.ToString("d.M.yyyy HH:mm");
+        }
+
+        var deal = document.Deal;
+        var contact = deal?.Contact;
+        var company = deal?.Company;
+
+        var customerLogoUrl = model.Src(company?.Logo);
+
+
+        var customerSignatureUrl = model.Src(document.CustomerSignature);
+
+        var signatoryName = ((contact?.Name ?? "") + " " + (contact?.Surname ?? "")).Trim();
+
+        documentTemplateBody = documentTemplateBody
+            .Replace("{{customer_company}}", deal?.Company?.Name ?? "")
+            .Replace("{{customer_signatory_name}}", signatoryName)
+            .Replace("{{customer_signatory_role}}", contact?.Role ?? "");
+        documentTemplateBody = HtmlUtils.PutImage(documentTemplateBody, "{{customer_logo_url}}", customerLogoUrl);
+        documentTemplateBody = HtmlUtils.PutImage(documentTemplateBody, "{{customer_signature_url}}", customerSignatureUrl);
+    }
+
+   documentTemplateBody = documentTemplateBody.Replace("{{date_signed}}", dateSigned);
+
+
+    documentTemplateBody = HtmlUtils.PutImage(documentTemplateBody, "{{provider_signature_url}}", model.Src(model.Document?.DocumentTemplate?.OurSignature));
+
+		if (!string.IsNullOrEmpty(productCSSFileUrl)) {
+			<text>
+<link rel="stylesheet" href="@(productCSSFileUrl)">
+
+</text>
+		}
+		<text>@(Html.Raw(documentTemplateBody))</text>
+
+
+
+
+
+	}

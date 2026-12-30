@@ -1,0 +1,14 @@
+title:
+  text: Transcribe with the backup model
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      ActivityChain.RegenerateTranscript(db, model.Entity, useBackup: true);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

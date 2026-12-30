@@ -1,0 +1,115 @@
+translations:
+  - name: ImpactFailed
+    default: "The impact could not be computed: {0}"
+  - name: ImpactNoVersion
+    default: No configuration version of {0} yet. The impact is counted per version.
+  - name: ImpactIntro
+    default: What happened in the deals of {0} while each configuration version was live.
+  - name: ImpactYoung
+    default: A window younger than {0} days is shown but not compared.
+  - name: ColVersion
+    default: Version
+  - name: ColFrom
+    default: From
+  - name: ColDays
+    default: Days
+  - name: ColNewDeals
+    default: New deals
+  - name: ColWon
+    default: Won
+  - name: ColLost
+    default: Lost
+  - name: ColWinRate
+    default: Win rate
+  - name: ColCalls
+    default: Calls
+  - name: ColAssessed
+    default: Assessed
+  - name: ColVerdicts
+    default: Verdicts
+  - name: ColLossReasons
+    default: Loss reasons
+  - name: ColAiCost
+    default: AI cost
+  - name: Against
+    default: "v{0} against v{1}:"
+  - name: WinRateChange
+    default: win rate {0} % → {1} %,
+  - name: NewDealsChange
+    default: new deals per 30 days {0} → {1}.
+  - name: OpenWork
+    default: "Open work now: {0} activities to do, {1} being prepared by the AI."
+  - name: VersionOf
+    default: "{0} of {1}"
+  - name: FromAnalysis
+    default: ", from the analysis {0}"
+  - name: FirstVersion
+    default: "The first version: {0} record(s)."
+  - name: AgainstPrevious
+    default: "Against v{0}:"
+  - name: NoChange
+    default: no change
+  - name: ChangeCount
+    default: "{0} change(s)"
+  - name: NoSnapshot
+    default: This version has no snapshot. It cannot be restored.
+  - name: NoVersionYet
+    default: No version of {0} yet ({1} records). The first one is captured within the hour, or now with Capture version.
+  - name: CurrentVersion
+    default: The configuration of the family {0} is {1}
+  - name: PendingChanges
+    default: "Changed since v{0}, not captured yet:"
+  - name: AndMore
+    default: and {0} more
+  - name: PendingHint
+    default: . It becomes a version within the hour, or now with Capture version.
+  - name: WhatAdded
+    default: added
+  - name: WhatChanged
+    default: changed
+  - name: WhatRemoved
+    default: removed
+  - name: KindProduct
+    default: product
+  - name: KindActivity
+    default: activity
+  - name: KindPrompt
+    default: prompt
+  - name: KindTemplate
+    default: template
+  - name: KindInquirySource
+    default: inquiry source
+  - name: KindDeal
+    default: deal setting
+  - name: KindCriterion
+    default: stage criterion
+  - name: SourceBaseline
+    default: baseline
+  - name: SourceImport
+    default: import
+  - name: SourceApply
+    default: applied proposal
+  - name: SourceManual
+    default: manual
+  - name: SourceRestore
+    default: restore
+  - name: SourceGenerator
+    default: generator
+  - name: EffNotSet
+    default: not set anywhere
+  - name: EffOwn
+    default: own
+  - name: EffFrom
+    default: from {0}
+  - name: EffLogo
+    default: Logo
+  - name: EffRefLogo
+    default: References logo
+  - name: EffStylesheet
+    default: Stylesheet
+  - name: EffCurrency
+    default: Currency
+  - name: EffPrompt
+    default: Deal summary prompt
+  - name: EffHint
+    default: Empty fields are taken from the nearest parent product; a value set here wins.

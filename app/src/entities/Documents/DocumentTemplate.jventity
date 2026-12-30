@@ -1,0 +1,114 @@
+id: 764e8987-f948-4321-a29a-27706a2f6b0e
+displayName:
+  text: Document Template
+displayNamePlural:
+  text: Document Templates
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item.Product, item.GeneratedDocuments, item.Tenant, item.FillPrompt, item.BriefPrompt, item.DefaultOwner)
+updateCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item, item.Product, item.Tenant, item.FillPrompt, item.BriefPrompt, item.DefaultOwner)
+deleteCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 2d4b843b-33e9-45ec-b928-6c07a33a887d
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: a11ad7c4-7a1e-4576-bc08-4b2ae4d1403b
+    name: Body
+    stringKind: Multiline
+    defaultLabel:
+      text: Body
+  - type: Bool
+    id: de2a4357-f31c-473e-9e4a-dbc334343b51
+    name: Signable
+    defaultLabel:
+      text: Signable
+  - type: Long
+    id: 5fb3fe06-6178-4f0e-a960-0fcb10db8f4b
+    name: Order
+    defaultLabel:
+      text: Order
+  - type: Bool
+    id: 283d888c-c0f3-4ea0-b24e-d484fab6552e
+    name: Archived
+    defaultLabel:
+      text: Archived
+  - type: String
+    id: e4fbfe13-39af-4b3d-b2d8-880cd37f9638
+    name: NumberPrefix
+    stringKind: Plain
+    defaultLabel:
+      text: Number Prefix
+  - type: Document
+    id: 3ee91940-9fd8-4051-a008-89af07db172a
+    name: OurSignature
+    documentKind: General
+    defaultLabel:
+      text: Our Signature
+    publicDocumentAccess: true
+  - id: 463ff9ba-2cd1-4038-a4b1-5755dbb0cba4
+    type: Bool
+    name: ProductSection
+    default: false
+    defaultLabel:
+      text: Section of an offer
+references:
+  - type: DirectNullable
+    id: dc956d57-e195-408b-bfe2-66243f1fa617
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: EntityAggregation
+    id: 2a39af51-006a-40a0-868f-39dac9dd2a32
+    name: GeneratedDocuments
+    entity: GeneratedDocument
+    defaultLabel:
+      text: Generated Documents
+    complementary: DocumentTemplate
+  - type: DirectNullable
+    id: c40e0d82-faf2-414f-b78a-6f49880ef037
+    name: DocumentType
+    entity: DocumentType
+    defaultLabel:
+      text: Document Type
+  - type: Direct
+    id: 0a474a79-0cfd-45e5-8b69-fe8348ff4b1f
+    name: Tenant
+    entity: Tenant
+  - id: 551ee591-dbf3-42d6-b1f4-ac0a79c7a2f9
+    type: DirectNullable
+    name: FillPrompt
+    entity: PromptSetting
+    defaultLabel:
+      text: Fill prompt
+  - id: 35027949-6850-480c-9360-80f0a81383d6
+    type: DirectNullable
+    name: BriefPrompt
+    entity: PromptSetting
+    defaultLabel:
+      text: Brief prompt
+  - id: 4210972e-84b0-47f7-a61a-3e98e0eb5797
+    type: Codebook
+    name: FillInput
+    codebook: StepInputSource
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Input of the fill
+  - id: 9b829957-131f-445a-ad7c-ff2dda664730
+    type: DirectNullable
+    name: DefaultOwner
+    entity: AppUser
+    defaultLabel:
+      text: Default owner
+  - id: e1a14bd1-529c-49b0-accb-90678afd7555
+    type: EntityComposition
+    name: DocumentRules
+    entity: DocumentRule
+    defaultLabel:
+      text: Document rules
+    complementary: DocumentTemplate
+audit: {}

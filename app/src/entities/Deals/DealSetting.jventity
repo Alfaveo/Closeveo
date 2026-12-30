@@ -1,0 +1,48 @@
+id: 17067125-5d78-4692-9fc6-02d05b4501ad
+displayName:
+  text: Deal Setting
+displayNamePlural:
+  text: Deal Settings
+display: (item) => item.Name
+icon: BadgeDollar
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.DefaultActivity, item.Product, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 6389874e-2c75-4595-877d-f344176bc65c
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: Bool
+    id: ce3ced5c-0b70-400b-b0c9-a3058a6c012f
+    name: Archived
+    defaultLabel:
+      text: Archived
+references:
+  - type: Codebook
+    id: ab19146c-a811-4b1d-abf7-9b8b124d640a
+    name: DealStage
+    codebook: DealStage
+    defaultCodebookEntry: 1SCREENING
+    defaultLabel:
+      text: Deal Stage
+  - type: Direct
+    id: 48aa11c5-b3df-4f88-988f-7ef0b5fcc87d
+    name: DefaultActivity
+    entity: DefaultActivity
+    defaultLabel:
+      text: Default Activity
+  - type: DirectNullable
+    id: 1ef1fdca-2558-4ef3-b740-1703e47c6889
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: Direct
+    id: bea91f7c-6a54-4990-a6fe-05555a24610b
+    name: Tenant
+    entity: Tenant
+audit: {}

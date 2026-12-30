@@ -1,0 +1,5 @@
+entity: AppUser
+elements:
+  - type: Field
+    property: Name
+    width: 50%

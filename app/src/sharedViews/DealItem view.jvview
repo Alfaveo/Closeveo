@@ -1,0 +1,111 @@
+entity: DealItem
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Item
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: PriceTier
+              options: (dealItem, db, ctx) => Scope.PriceTiers(db.PriceTierSet, db, ctx).Where(x => x == dealItem.PriceTier || !x.Archived).OrderBy(x => x.Order)
+              optionLabel: '(t) => t.Product != null ? t.Product.Name + " · " + t.Name : t.Name'
+            - type: Field
+              property: PriceItem
+              options: |-
+                (dealItem, db, ctx) => dealItem.PriceTier != null
+                    ? Scope.PriceItems(db.PriceItemSet, db, ctx).Where(x => x == dealItem.PriceItem || x.PriceTier == dealItem.PriceTier).OrderBy(x => x.Name)
+                    : Scope.PriceItems(db.PriceItemSet, db, ctx).Where(x => x == dealItem.PriceItem || !x.PriceTier.Archived).OrderBy(x => x.Name)
+              optionLabel: '(i) => i.PriceTier != null ? i.Name + " · " + i.PriceTier.Name : i.Name'
+          - - type: Field
+              property: Name
+              value: '(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.Name : ""'
+              validators:
+                - message:
+                    text: Pick an item from the price list or write its name.
+                  severity: Error
+                  when: (dealItem, db, ctx) => !string.IsNullOrWhiteSpace(dealItem.Name)
+            - type: Field
+              property: PriceItemType
+              value: "(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.PriceItemType : PriceItemType.FIXED"
+      - type: SectionHeader
+        title:
+          text: Price
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Count
+              value: "(dealItem, db, ctx) => dealItem.PriceItem != null && dealItem.PriceItem.Count > 0 ? dealItem.PriceItem.Count : 1"
+              visible: (dealItem, db, ctx) => dealItem.DeliveryKind != DeliveryKind.RATE
+            - type: Field
+              property: Price
+              value: "(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.Price : 0m"
+              rightAddon: (dealItem, db, ctx) => ObchodUi.DealItemCurrencyAddon(dealItem)
+          - - type: Field
+              property: DeliveryKind
+              visible: (dealItem, db, ctx) => ModulesUi.HasErp(db, ctx) || (dealItem.DeliveryKind != null && dealItem.DeliveryKind != DeliveryKind.NONE)
+              value: "(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.DeliveryKind : DeliveryKind.NONE"
+              tooltip:
+                text: Project or support raise an application in Makej; Hourly rate = the agreed rate (the price is per unit, nothing is ordered).
+            - type: Field
+              property: Unit
+              value: '(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.Unit : ""'
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: From
+              value: "(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.From : 0m"
+              label:
+                text: Price from
+              rightAddon: (dealItem, db, ctx) => ObchodUi.DealItemCurrencyAddon(dealItem)
+              visible: (dealItem, db, ctx) => dealItem.PriceItemType == PriceItemType.BAND
+            - type: Field
+              property: Recurring
+              value: (dealItem, db, ctx) => dealItem.PriceItem != null && dealItem.PriceItem.Recurring
+            - type: Field
+              property: BillingMonths
+              value: "(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.BillingMonths : 0"
+              tooltip:
+                text: Every 1, 3, 6 or 12 months (0 = monthly).
+              visible: (dealItem, db, ctx) => dealItem.Recurring
+              validators:
+                - message:
+                    text: Billing every 1, 3, 6 or 12 months (0 = monthly)
+                  severity: Error
+                  when: (dealItem, db, ctx) => dealItem.BillingMonths == 0 || dealItem.BillingMonths == 1 || dealItem.BillingMonths == 3 || dealItem.BillingMonths == 6 || dealItem.BillingMonths == 12
+            - type: Field
+              property: NextBilling
+              visible: (dealItem, db, ctx) => dealItem.Recurring
+            - type: Field
+              property: Order
+              value: "(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.Order : 0"
+          - - type: Field
+              property: To
+              value: "(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.To : 0m"
+              label:
+                text: Price to
+              rightAddon: (dealItem, db, ctx) => ObchodUi.DealItemCurrencyAddon(dealItem)
+              visible: (dealItem, db, ctx) => dealItem.PriceItemType == PriceItemType.BAND
+            - type: Field
+              property: ValidFrom
+            - type: Field
+              property: Optional
+              value: (dealItem, db, ctx) => dealItem.PriceItem != null && dealItem.PriceItem.Optional
+            - type: Field
+              property: EndOfMonthBilling
+              visible: (dealItem, db, ctx) => dealItem.Recurring
+            - type: Field
+              property: InvoiceOnCompletion
+              value: (dealItem, db, ctx) => dealItem.PriceItem != null && dealItem.PriceItem.InvoiceOnCompletion
+              visible: (dealItem, db, ctx) => ModulesUi.HasErp(db, ctx)
+            - type: Field
+              property: ErpAsOffer
+              value: (dealItem, db, ctx) => dealItem.PriceItem != null && dealItem.PriceItem.ErpAsOffer
+              visible: (dealItem, db, ctx) => ModulesUi.HasErp(db, ctx)
+            - type: Field
+              property: OrderGroup
+              value: "(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.OrderGroup : 0"
+      - type: Field
+        property: Description
+        value: '(dealItem, db, ctx) => dealItem.PriceItem != null ? dealItem.PriceItem.Description ?? "" : ""'

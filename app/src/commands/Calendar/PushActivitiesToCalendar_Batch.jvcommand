@@ -1,0 +1,29 @@
+title:
+  text: Send selected to calendar
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var sent = 0;
+      var skipped = 0;
+      var failed = new System.Collections.Generic.List<string>();
+      foreach (var activity in model.Selection.Query().ToList())
+      {
+          if (!CalendarPushStatus.CanSend(activity)) { skipped++; continue; }
+          var result = EngineQueue.Track(db, EngineQueue.KindSync, EngineQueue.CmdCalendarPush,
+              () => CalendarSync.Push(db, activity, ctx.User), activity, succeeded: r => r.Success, describe: r => r.Message);
+          if (result.Success) sent++;
+          else failed.Add($"{activity.Name}: {result.Message}");
+      }
+      var summary = Texts.Format(App.Translations.Calendar.BatchSent, sent) + (skipped > 0 ? Texts.Format(App.Translations.Calendar.BatchNothingToSend, skipped) : "");
+      return failed.Count == 0
+          ? new CommandResult(true, summary + ".")
+          : new CommandResult(false, summary + Texts.Format(App.Translations.Calendar.BatchNotSent, string.Join("; ", failed)));
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Activity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Selection)

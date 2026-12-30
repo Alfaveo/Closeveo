@@ -1,0 +1,22 @@
+title:
+  text: Deal stage changed
+code: |-
+  (model, db, ctx) =>
+  {
+      var deal = model.Entity;
+      if (deal == null || !Access.MayWrite(ctx, db) || !Scope.CanUse(db, ctx, deal))
+          return;
+
+      FlowErpExporter.OnDealChanged(db, deal);
+
+      CompanyCountry.OnDealStageChanged(db, deal);
+
+      DealHygiene.CloseOpenSalesActivities(db, deal);
+
+      DealSteps.OnStageChanged(db, deal);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal

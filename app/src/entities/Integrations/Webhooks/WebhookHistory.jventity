@@ -1,0 +1,90 @@
+id: 7aca55b3-804b-42bc-b0a7-632fcb9a77e4
+displayName:
+  text: Webhook history
+displayNamePlural:
+  text: Webhook histories
+display: (item) => item.Name
+createCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db)) && Scope.CanUse(db, ctx, item.ParsedUser, item.ParsedActivity, item.Tenant)
+updateCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db)) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db)) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 5e815084-887f-48b0-9255-612af6a7a030
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: String
+    id: ff81a6d1-98b5-4198-b809-a23f3a7b2d31
+    name: MeetingId
+    stringKind: Plain
+    defaultLabel:
+      text: Meeting Id
+  - type: String
+    id: 460882a3-aed3-45a2-9381-5b53c58e852b
+    name: EventType
+    stringKind: Plain
+    defaultLabel:
+      text: Event type
+  - type: String
+    id: 9d365c08-cd8c-4a0e-9497-ccb2e67d12be
+    name: ClientReferenceId
+    stringKind: Plain
+    defaultLabel:
+      text: Client reference Id
+  - type: DateTime
+    id: 189052dc-bcaa-450d-8f0d-0c1bd2654e18
+    name: ReceivedAt
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Timestamp
+  - type: String
+    id: 9d9429c3-e7bd-485f-8efb-b97ae8d957a8
+    name: Participants
+    stringKind: Plain
+    defaultLabel:
+      text: Participants
+  - type: String
+    id: d7b0d1c3-5a70-41ab-9d03-e93c024fcb1d
+    name: State
+    stringKind: Plain
+    defaultLabel:
+      text: State
+  - type: String
+    id: c23fc417-8a93-43ea-bc53-94c9f35470d0
+    name: Source
+    stringKind: Plain
+    defaultLabel:
+      text: Source
+  - type: String
+    id: 088f90e0-a396-4d3e-816d-942f70e002da
+    name: ExternalId
+    stringKind: Plain
+    defaultLabel:
+      text: ExternalId
+  - type: String
+    id: bd9fb910-e6c8-4a11-ab08-ae792e538024
+    name: Payload
+    stringKind: Plain
+    defaultLabel:
+      text: Payload
+references:
+  - type: DirectNullable
+    id: 8d2ffd7f-27e3-44b1-af35-0847a21c448c
+    name: ParsedUser
+    entity: AppUser
+    defaultLabel:
+      text: Parsed user
+  - type: DirectNullable
+    id: 2c8f8607-3a58-466e-8a9c-5c39ab03c3ed
+    name: ParsedActivity
+    entity: Activity
+    defaultLabel:
+      text: Parsed activity
+  - type: Direct
+    id: 0871776c-257c-4573-99c7-db68f3851899
+    name: Tenant
+    entity: Tenant
+audit: {}

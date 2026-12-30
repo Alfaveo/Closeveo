@@ -1,0 +1,81 @@
+entity: Mailbox
+entityPage: Create
+address: mailbox-create
+elements:
+  - type: PageHeader
+    title:
+      text: New mailbox
+    subtitle: (mailbox, db, ctx) => MailUi.MailboxCreateSubtitle(mailbox)
+    visual:
+      type: Icon
+      icon: EnvelopeSquare
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Mailbox detail
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (mailbox, db, ctx) => !String.IsNullOrEmpty(mailbox.Name)
+            - type: Field
+              property: Email
+              tooltip:
+                text: The From address the customer sees.
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (mailbox, db, ctx) => !String.IsNullOrEmpty(mailbox.Email)
+            - type: Field
+              property: EmailProvider
+              tooltip:
+                text: Smtp = server settings below. Outlook = Microsoft 365 through the owner's Microsoft connection.
+          - - type: Field
+              property: Owner
+              options: (mailbox, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+              visible: (mailbox, db, ctx) => Access.CanManageConfig(ctx, db)
+            - type: Field
+              property: IsDefault
+              tooltip:
+                text: Sends what no other mailbox claims by product.
+      - type: PageView
+        name: Server
+        entity: Mailbox
+        visible: (mailbox, db, ctx) => mailbox.EmailProvider == EmailProvider.Smtp
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Server
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: SmtpServer
+                    - type: Field
+                      property: SmtpPort
+                    - type: Field
+                      property: SmtpLogin
+                    - type: Field
+                      property: SmtpPassword
+                  - - type: Field
+                      property: ImapServer
+                    - type: Field
+                      property: ImapPort
+                    - type: Field
+                      property: ImapLogin
+                    - type: Field
+                      property: ImapPassword
+      - type: NotificationBox
+        content:
+          text: Products, the inquiry source, the signature and reading the inbox are set on the mailbox's detail, which opens after it is created.
+        notificationBoxType: Info
+modalWindowSize: Medium

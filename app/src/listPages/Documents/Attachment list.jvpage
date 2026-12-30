@@ -1,0 +1,60 @@
+address: attachment-list
+elements:
+  - type: PageHeader
+    title:
+      text: Attachments
+    visual:
+      type: Icon
+      icon: BlankFile
+    endActions:
+      - type: Button
+        action: OpenPage
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+        style: Primary
+        page: Attachment create
+        label:
+          text: New attachment
+        icon: Create
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    pageSize: 15
+    dataSource: (_, db, ctx) => Scope.VisibleAttachments(db.AttachmentSet, db, ctx)
+    entity: Attachment
+    columns:
+      - type: Entity
+        name: Attachment
+        label:
+          text: Attachment
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Attachment detail
+    filters:
+      - name: Name
+        label:
+          text: Name
+        constraint: Contains
+        value: (x) => x.Name
+      - name: Deal
+        label:
+          text: Deal
+        constraint: AnyOf
+        value: (x) => x.Deal
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+            - - type: Field
+                property: Deal
+                options: (filter, db, ctx) => Scope.Deals(db.DealSet, db, ctx)
+            - - null
+            - - null
+    density: Comfortable
+    editMode: FocusToEdit
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

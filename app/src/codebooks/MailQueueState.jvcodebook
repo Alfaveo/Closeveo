@@ -1,0 +1,31 @@
+id: 77e3016d-8e89-48fa-b965-ee40cd5bfd15
+displayName: Mail Queue State
+displayNamePlural: Mail Queue States
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: dc66f5b6-ee20-4d2a-acb2-3cc06bfb93a0
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 4a554d5f-b30b-46cf-9d9c-5ecb19d51f8d
+    code: QUEUED
+    Name:
+      text: QUEUED
+  - id: f24ab054-f142-4500-bc43-916ce76288ea
+    code: SENDING
+    Name:
+      text: SENDING
+  - id: 10aa65aa-a108-4c26-8436-2ed07d6e43f1
+    code: SENT
+    Name:
+      text: SENT
+  - id: 4d2604be-4b86-4745-8131-7f03de1ea347
+    code: FAILED
+    Name:
+      text: FAILED
+  - id: 378760de-3c4c-40e8-898b-2413d48e94a0
+    code: CANCELLED
+    Name:
+      text: CANCELLED

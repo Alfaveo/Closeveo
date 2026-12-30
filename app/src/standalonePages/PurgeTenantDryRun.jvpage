@@ -1,0 +1,17 @@
+command: PurgeTenantDryRun
+elements:
+  - type: PageHeader
+    title:
+      text: Purge - dry run
+    subtitle: (model, db, ctx) => FormsUi.TenantSubtitle(db, ctx, model.Tenant)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Try
+  - type: NotificationBox
+    content:
+      text: Shows what purging would delete; nothing is deleted.
+    notificationBoxType: Info
+modalWindowSize: Small

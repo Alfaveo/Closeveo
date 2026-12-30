@@ -1,0 +1,18 @@
+title:
+  text: Confirm proposal
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var message = ActivityProposals.Confirm(db, model.Proposal, UserUtils.CurrentAppUser(db, ctx.User));
+      return new CommandResult(true, message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Proposal
+      entity: ActivityProposal
+      defaultLabel:
+        text: Proposal
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Proposal)

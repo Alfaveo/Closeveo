@@ -1,0 +1,4 @@
+entity: AppUser
+elements:
+  - type: Field
+    property: EmailSignature

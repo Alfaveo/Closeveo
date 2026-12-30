@@ -1,0 +1,63 @@
+title:
+  text: Fireflies get transcripts
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      if (FirefliesUtils.CandidateTokens(db).Length == 0)
+      {
+          App.Log.Warning("FirefliesGetTranscripts: no Fireflies token is configured on any user.");
+          return new CommandResult(false, App.Translations.Integrations.FirefliesNoToken);
+      }
+
+      var variables = new
+      {
+          from = DateTime.UtcNow.AddDays(-7).ToString("O"),
+          to = DateTime.UtcNow.ToString("O"),
+          limit = 50
+      };
+
+      try
+      {
+
+          var response = FirefliesUtils.ExecuteWithTokenFallback<FirefliesDto.Transcripts.DataResponse>(
+              db,
+              FirefliesQueries.GetTranscripts,
+              variables,
+              null,
+              out _
+          );
+
+          App.Log.Debug("Transcript response", response);
+
+          if (response?.Transcripts == null || response.Transcripts.Count == 0)
+          {
+              App.Log.Warning("Fireflies API returned null or empty transcripts");
+              return new CommandResult(false, App.Translations.Integrations.FirefliesEmptyTranscripts);
+          }
+
+          var transcripts = response.Transcripts;
+
+          var takenIds = new HashSet<string>(db.ActivitySet
+              .Where(a => a.MeetingId != null && a.MeetingId != "")
+              .Select(a => a.MeetingId));
+
+          var output = new StringBuilder();
+          foreach (var t in transcripts)
+          {
+              var participants = t.Participants != null ? string.Join(", ", t.Participants) : "[none]";
+
+              var taken = t.Id != null && takenIds.Contains(t.Id) ? " [ALREADY LINKED]" : "";
+              output.AppendLine($"Id: {t.Id}{taken}, Title: {t.Title}, Date: {t.DateString}, Participants: {participants}, Overview: {t.Summary?.Overview ?? "[no overview]"}");
+          }
+
+          return new CommandResult(true, output.ToString());
+      }
+      catch (Exception ex)
+      {
+          App.Log.Error($"Fireflies API error: {ex}");
+          return new CommandResult(false, Texts.Format(App.Translations.Integrations.FirefliesApiError, ex.Message));
+      }
+  }

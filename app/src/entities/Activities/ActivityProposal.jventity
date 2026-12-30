@@ -1,0 +1,78 @@
+id: a7197b0d-9592-4eb2-9324-eb27d931d946
+displayName:
+  text: Activity Proposal
+displayNamePlural:
+  text: Activity Proposals
+display: (item) => item.Title
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Step, item.Activity, item.Deal)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 9f395a79-0e3f-498e-8913-1d50fba2b9e5
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: Long
+    id: d7f167e8-f224-48a9-b898-703161e9d2a8
+    name: Index
+    defaultLabel:
+      text: Index
+  - type: String
+    id: 78bfbe5f-1b9b-40e0-8c8d-ef1a217e4bb6
+    name: Kind
+    stringKind: Plain
+    defaultLabel:
+      text: Kind
+  - type: String
+    id: 4a5fa1c4-642d-4f76-a097-632621c5aa7f
+    name: Title
+    stringKind: Plain
+    defaultLabel:
+      text: Title
+  - type: String
+    id: b2d32a52-0a7d-4741-bf07-83c10392a5a4
+    name: Message
+    stringKind: Plain
+    defaultLabel:
+      text: Message
+  - type: String
+    id: 8b686f79-8b3f-4ceb-834a-08d906795386
+    name: Reason
+    stringKind: Multiline
+    defaultLabel:
+      text: Reason
+  - type: String
+    id: 1f3c2eb5-c1f3-4760-88ce-2865f4fdf37c
+    name: RawJson
+    stringKind: Multiline
+    defaultLabel:
+      text: Raw Json
+references:
+  - type: Direct
+    id: 8c2439ac-5678-46b7-a397-9a49f3148d38
+    name: Step
+    entity: Activity
+    defaultLabel:
+      text: Step
+  - type: Codebook
+    id: 8510d9d7-f3e0-48d6-a6c4-281242482bc2
+    name: Status
+    codebook: ProposalStatus
+    defaultCodebookEntry: PROPOSED
+    defaultLabel:
+      text: Proposal Status
+  - type: DirectNullable
+    id: 2487bab7-7bf1-43d0-b845-eee2364044a0
+    name: Activity
+    entity: Activity
+    defaultLabel:
+      text: Activity
+  - type: DirectNullable
+    id: 426b01f8-443b-45df-8824-dcd3af321815
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal

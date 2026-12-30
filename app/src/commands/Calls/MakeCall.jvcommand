@@ -1,0 +1,82 @@
+title:
+  text: Click to call
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.User == null && model.Deal == null && string.IsNullOrEmpty(model.Phone))
+      {
+          App.Log.Warning("TwilioMakeCall: the model arrived empty — a parameter mapping of the button "
+              + "most likely threw (a navigation that is null on this record).");
+          return new CommandResult(false, App.Translations.Calls.ButtonCouldNotRead);
+      }
+
+      var phone = VoipApi.ResolvePhone(!string.IsNullOrWhiteSpace(model.Phone) ? model.Phone : (model.Contact != null ? model.Contact.Phone : ""), null, model.Deal);
+
+      var setupError = VoipApi.ValidateSetup(model.User, phone);
+      if (setupError != null)
+          return new CommandResult(false, setupError);
+
+      var targetActivity = SmartActivityEngine.FindReusableOpenCall(db, model.Deal, model.User);
+      if (targetActivity != null)
+      {
+          if (targetActivity.Contact == null)
+              targetActivity.Contact = model.Contact ?? model.Deal?.Contact;
+          if (!targetActivity.PlannedTo.HasValue || targetActivity.PlannedTo.Value < DateTime.Now.AddHours(-1))
+              targetActivity.PlannedTo = DateTime.Now;
+          db.SaveChangesWithoutEventPropagation();
+          App.Log.Info($"MakeCall: reusing open planned call '{targetActivity.Name}' instead of creating a duplicate Outgoing call.");
+      }
+      else
+      {
+
+          var activityName = "";
+          if (model.Deal != null)
+          {
+              activityName = model.Deal.Name;
+          }
+          else if (model.Contact != null)
+          {
+              activityName = ((model.Contact.Name ?? "") + " " + (model.Contact.Surname ?? "")).Trim();
+          }
+          targetActivity = db.ActivitySet.Add(new Activity
+          {
+              Name = "Outgoing call - " + activityName,
+              Deal = model.Deal,
+
+              Contact = model.Contact ?? model.Deal?.Contact,
+              PlannedTo = DateTime.Now,
+              Type = ActivityType.PhoneCall,
+
+              AssignedTo = db.AppUserSet.FirstOrDefault(t => t.Account == ctx.User),
+
+              Source = VoipApi.ClickToCallSource() ?? ActivitySource.Voip,
+          });
+
+          db.SaveChanges();
+      }
+
+      var call = VoipApi.PlaceOn(db, model.User, phone, targetActivity);
+      if (!call.Success)
+          return new CommandResult(false, call.ErrorMessage);
+
+      return new RedirectResult(App.Urls.Pages.Activity_detail.Generate(targetActivity), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Phone
+      stringKind: Plain
+  references:
+    - type: Direct
+      name: User
+      entity: AppUser
+    - type: DirectNullable
+      name: Deal
+      entity: Deal
+    - type: DirectNullable
+      name: Contact
+      entity: Contact
+      defaultLabel:
+        text: Contact
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && ModuleCatalog.IsOn(db, ctx, "TELEPHONY") && Scope.CanUse(db, ctx, model.User, model.Deal, model.Contact)

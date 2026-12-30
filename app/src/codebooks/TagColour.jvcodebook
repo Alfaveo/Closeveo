@@ -1,0 +1,56 @@
+id: b571b3a3-7cb8-4b56-80ab-aac4c75a9d63
+displayName: Tag colour
+displayNamePlural: Tag colours
+display: (item) => item.Name
+attributes:
+  - id: f6acffa1-a18d-49df-9c8e-2f3f3019b49c
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: cb004958-1255-454d-b977-db77a1e87bb7
+    type: Long
+    name: Position
+    defaultLabel:
+      text: Position
+entries:
+  - id: 9d354a20-07e6-40df-acde-c5db797cff3e
+    code: GREY
+    Name:
+      text: Grey
+    Position: 0
+  - id: 6dd961c8-33a1-473a-8648-cbac0fcce61b
+    code: BLUE
+    Name:
+      text: Blue
+    Position: 1
+  - id: bf6d4425-d1c2-41d6-9290-09c7920004b1
+    code: GREEN
+    Name:
+      text: Green
+    Position: 2
+  - id: ca7f05a2-6219-433a-ba6f-81cbf48fb9b1
+    code: YELLOW
+    Name:
+      text: Yellow
+    Position: 3
+  - id: 512d669a-57f2-47eb-9f2f-aa37fb7a2fcb
+    code: ORANGE
+    Name:
+      text: Orange
+    Position: 4
+  - id: bc489dc0-55e3-4576-b39c-c9dc5e0d6644
+    code: RED
+    Name:
+      text: Red
+    Position: 5
+  - id: 0cebe613-32c4-425b-bfd9-0ece4139f69d
+    code: PURPLE
+    Name:
+      text: Purple
+    Position: 6
+  - id: 8a9cad71-cabf-477e-ac46-17a096e1442d
+    code: TEAL
+    Name:
+      text: Teal
+    Position: 7

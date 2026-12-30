@@ -1,0 +1,26 @@
+title:
+  text: On Contact Created
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var contact = model.Entity;
+
+      if (contact.Company == null && !string.IsNullOrEmpty(contact.NewCompany))
+      {
+
+          var newCompany = db.CompanySet.Add(new Company
+          {
+              Name = contact.NewCompany,
+              ICO = contact.NewICO,
+              Tenant = contact.Tenant,
+          });
+
+          contact.Company = newCompany;
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Contact

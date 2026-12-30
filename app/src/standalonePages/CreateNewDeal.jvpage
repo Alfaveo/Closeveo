@@ -1,0 +1,121 @@
+command: CreateNewDeal
+elements:
+  - type: PageHeader
+    title:
+      text: New deal
+    subtitle: '(model, db, ctx) => model.FromContact ? FormsUi.ContactSubtitle(db, ctx, model.Contact) : ""'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Create deal
+  - type: PageContent
+    elements:
+      - type: PageView
+        name: New deal with its customer
+        visible: (model, db, ctx) => !(model.FromContact && model.Contact != null)
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: SectionHeader
+                  title:
+                    text: Deal
+                - type: Field
+                  property: Name
+                  validators:
+                    - message:
+                        text: Can't be empty
+                      severity: Error
+                      when: (createNewDeal, db, ctx) => !String.IsNullOrEmpty(createNewDeal.Name)
+                - type: Field
+                  property: Product
+                  options: (model, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+                - type: Field
+                  property: Value
+                  rightAddon: (model, db, ctx) => FormsUi.CurrencyAddon(db, ctx, model.Product)
+                - type: Field
+                  property: Owner
+                  options: (model, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                  value: (model, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)!
+                  validators:
+                    - message:
+                        text: Can't be empty
+                      severity: Error
+                      when: (createNewDeal, db, ctx) => createNewDeal.Owner != null
+              - - type: SectionHeader
+                  title:
+                    text: Customer
+                - type: Field
+                  property: Company
+                  tooltip:
+                    text: Leave empty to create a new company.
+                  options: (model, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+                - type: Field
+                  property: NewCompany
+                  label:
+                    text: New company
+                  visible: (model, db, ctx) => model.Company == null
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: ICO
+                        visible: (model, db, ctx) => model.Company == null
+                    - - type: Field
+                        property: VAT
+                        visible: (model, db, ctx) => model.Company == null
+                - type: Field
+                  property: Contact
+                  tooltip:
+                    text: Leave empty to create a new contact.
+                  options: |-
+                    (model, db, ctx) => model.Company != null
+                        ? Scope.Contacts(db.ContactSet, db, ctx).Where(x => x == model.Contact || x.Company == model.Company)
+                        : Scope.Contacts(db.ContactSet, db, ctx)
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: NewContact
+                        label:
+                          text: First name
+                        visible: (model, db, ctx) => model.Contact == null
+                    - - type: Field
+                        property: Surname
+                        visible: (model, db, ctx) => model.Contact == null
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Email
+                        visible: (model, db, ctx) => model.Contact == null
+                    - - type: Field
+                        property: Phone
+                        visible: (model, db, ctx) => model.Contact == null
+      - type: PageView
+        name: New deal of a contact
+        visible: (model, db, ctx) => model.FromContact && model.Contact != null
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Name
+                validators:
+                  - message:
+                      text: Can't be empty
+                    severity: Error
+                    when: (createNewDeal, db, ctx) => !String.IsNullOrEmpty(createNewDeal.Name)
+              - type: Field
+                property: Product
+                options: (model, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+              - type: Field
+                property: Value
+                rightAddon: (model, db, ctx) => FormsUi.CurrencyAddon(db, ctx, model.Product)
+              - type: Field
+                property: Owner
+                options: (model, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                value: (model, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)!
+                validators:
+                  - message:
+                      text: Can't be empty
+                    severity: Error
+                    when: (createNewDeal, db, ctx) => createNewDeal.Owner != null
+modalWindowSize: Large

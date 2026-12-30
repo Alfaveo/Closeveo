@@ -1,0 +1,17 @@
+title:
+  text: FaktApp invoice webhook
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = ErpWebhooks.HandleInvoice(db, model.Data, ctx.User.Payload);
+      return new CommandResult(result.Success, result.Message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      stringKind: Plain
+      defaultLabel:
+        text: Data

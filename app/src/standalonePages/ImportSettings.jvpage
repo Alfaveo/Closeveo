@@ -1,0 +1,25 @@
+command: ImportSettings
+elements:
+  - type: PageHeader
+    title:
+      text: Import settings
+    subtitle: (model, db, ctx) => FormsUi.CurrentTenant(db, ctx)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Import
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content:
+          text: The import overwrites the same items of this tenant's settings; the others stay.
+        notificationBoxType: Warning
+      - type: Field
+        property: Document
+        label:
+          text: File
+        tooltip:
+          text: A YAML file from the settings export.
+modalWindowSize: Small

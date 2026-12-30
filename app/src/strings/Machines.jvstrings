@@ -1,0 +1,15 @@
+translations:
+  - name: SerialShort
+    default: SN {0}
+  - name: WarrantyExpired
+    default: Warranty ended on {0}
+  - name: WarrantyEndsSoon
+    default: Warranty ends on {0}
+  - name: WarrantyValid
+    default: Under warranty until {0}
+  - name: WarrantyUnknown
+    default: Warranty not entered
+  - name: RelationSold
+    default: Sold
+  - name: RelationService
+    default: Service

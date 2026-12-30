@@ -1,0 +1,97 @@
+entity: MailQueue
+entityPage: Detail
+address: mailqueue-detail
+elements:
+  - type: PageHeader
+    title: (mailQueue, db, ctx) => MailUi.QueueTitle(mailQueue)
+    subtitle: (mailQueue, db, ctx) => MailUi.QueueSubtitle(mailQueue)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Activity detail
+        entity: (mailQueue, db, ctx) => mailQueue.Activity
+        icon: ArrowLeft
+        label:
+          text: Activity
+        visible: (mailQueue, db, ctx) => mailQueue.Activity != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: MailQueue list
+        icon: ArrowLeft
+        label:
+          text: All queued e-mails
+        visible: (mailQueue, db, ctx) => mailQueue.Activity == null
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        style: Danger
+        command: MailQueueCancel
+        label:
+          text: Cancel sending
+        enabled: (mailQueue, db, ctx) => mailQueue.MailQueueState == MailQueueState.QUEUED || mailQueue.MailQueueState == MailQueueState.FAILED
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: MailQueueRetry
+        label:
+          text: Retry
+        enabled: (mailQueue, db, ctx) => mailQueue.MailQueueState == MailQueueState.FAILED
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: MailQueueSendNow
+        icon: PaperPlane
+        label:
+          text: Send now
+        enabled: (mailQueue, db, ctx) => mailQueue.MailQueueState  == MailQueueState.QUEUED
+        parameters:
+          Entity: (model, db, ctx) => model
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        title:
+          text: Error
+        content: (mailQueue, db, ctx) => Md.E(mailQueue.LastError)
+        notificationBoxType: Error
+        visible: (mailQueue, db, ctx) => !string.IsNullOrWhiteSpace(mailQueue.LastError)
+      - type: PageView
+        name: Read only
+        entity: MailQueue
+        enabled: false
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: BodyHtml
+                height: 60vh
+              - type: SectionHeader
+                title:
+                  text: Technical details
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Name
+                    - type: Field
+                      property: Kind
+                    - type: Field
+                      property: ScheduledFor
+                    - type: Field
+                      property: SentAt
+                    - type: Field
+                      property: Attempts
+                    - type: Field
+                      property: IsHtml
+                  - - type: Field
+                      property: MessageId
+                    - type: Field
+                      property: InReplyTo
+                    - type: Field
+                      property: References
+accessCondition: (item, db, ctx) => Operator.Is(db, ctx) || (Scope.CanView(db, ctx, item) && Access.Can(ctx, db, Permission.UsageView))
+modalWindowSize: Medium

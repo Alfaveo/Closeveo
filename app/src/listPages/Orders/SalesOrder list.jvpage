@@ -1,0 +1,103 @@
+address: order-list
+elements:
+  - type: PageHeader
+    title:
+      text: Orders
+    visual:
+      type: Icon
+      icon: FileInvoice
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.SalesOrders(db.SalesOrderSet, db, ctx)
+    entity: SalesOrder
+    defaultSortColumn: OrderDate
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Number
+        label:
+          text: Order
+        value: (o, m, db, ctx) => o
+        display: (o, m, db, ctx) => o.Number
+        detailPage: SalesOrder detail
+      - type: Text
+        name: OrderDate
+        label:
+          text: Date
+        value: (o, m, db, ctx) => o.OrderDate.ToString("dd.MM.yyyy")
+        customSort: (o, m, db, ctx) => o.OrderDate
+      - type: Text
+        name: Kind
+        label:
+          text: Kind
+        value: (o, m, db, ctx) => o.Kind.Name
+      - type: Entity
+        name: Customer
+        label:
+          text: Customer
+        value: (o, m, db, ctx) => o.Deal.Company
+        display: (o, m, db, ctx) => o.Deal.Company.Name
+        detailPage: Company detail
+      - type: Text
+        name: EndCustomer
+        label:
+          text: End customer
+        value: '(o, m, db, ctx) => o.EndCustomer != null ? o.EndCustomer.Name : ""'
+      - type: Text
+        name: Territory
+        label:
+          text: Territory
+        value: '(o, m, db, ctx) => o.Territory != null ? o.Territory.Name : ""'
+      - type: Decimal
+        name: Total
+        label:
+          text: Total
+        value: (o, m, db, ctx) => o.Lines.Sum(l => l.Price * l.Count)
+        summaryType: Sum
+      - type: Text
+        name: Source
+        label:
+          text: Source
+        value: (o, m, db, ctx) => o.Source.Name
+    filters:
+      - name: Number
+        label:
+          text: Number
+        constraint: Contains
+        value: (o) => o.Number
+      - name: Kind
+        label:
+          text: Kind
+        constraint: AnyOf
+        value: (o) => o.Kind
+      - name: Territory
+        label:
+          text: Territory
+        constraint: AnyOf
+        value: (o) => o.Territory
+      - name: OrderDate
+        label:
+          text: Order date
+        dataType: DateRange
+        constraint: InsideRange
+        value: (o) => o.OrderDate
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Number
+            - - type: Field
+                property: Kind
+            - - type: Field
+                property: Territory
+                options: (filter, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+            - - type: Field
+                property: OrderDate
+    density: Comfortable
+    pageSize: 100
+    pageModel: true
+    fullPage: true

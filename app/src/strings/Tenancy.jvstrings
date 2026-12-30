@@ -1,0 +1,219 @@
+translations:
+  - name: ChooseIntegration
+    default: Choose the integration to configure.
+  - name: NewSecretsKey
+    default: "A new key for Feature Tenancy.SecretsKey (copy it into the Feature; it is shown once): {0}"
+  - name: SecretsReEncrypted
+    default: "{0} integration row(s) re-encrypted with the current key."
+  - name: TokenBelongsTenantChooseOne
+    default: A token belongs to a tenant - choose one.
+  - name: ThereRecordAct
+    default: There is no record to act on.
+  - name: YouCannotSeeRecordBelongs
+    default: You cannot see this record - it belongs to another tenant or another owner.
+  - name: OnlyOperatorInstanceMayDo
+    default: Only the operator of the instance may do this.
+  - name: ChooseTenantSwitch
+    default: Choose the tenant to switch to.
+  - name: TechnicalUserWorksTenantToken
+    default: A technical user works in the tenant of its token.
+  - name: YouMemberAskAdministratorMembership
+    default: You are not a member of {0} ({1}) - ask its administrator for a membership.
+  - name: YourUserHasAppuserRow
+    default: Your user has no AppUser row yet - wait for Get app users.
+  - name: ThereTokenRevoke
+    default: There is no token to revoke.
+  - name: MembershipNeedsUserTenant
+    default: A membership needs a user and a tenant.
+  - name: TenantNeedsCode
+    default: A tenant needs a code (for example DEMO).
+  - name: ChooseTenantPartner
+    default: Choose the tenant and the partner.
+  - name: ChooseTenantYouMemberAny
+    default: Choose a tenant - you are not a member of any active tenant. Ask the tenant administrator for a membership.
+  - name: UnknownIntegrationPartner
+    default: Unknown integration partner '{0}'.
+  - name: ChooseMetaKonverzkyCalcom
+    default: Choose META, KONVERZKY or CALCOM.
+  - name: PartnerCallsWebhookOurs
+    default: This partner calls no webhook of ours.
+  - name: ThereIntegrationSwitchOff
+    default: There is no integration to switch off.
+  - name: TenantCopyFeaturesInto
+    default: No tenant to copy the Features into.
+  - name: SetFeatureTenancySecretskeyFirst
+    default: Set Feature Tenancy.SecretsKey first (Generate secrets key on the Dev page) - the secrets would have nowhere to go.
+  - name: ChooseTenant
+    default: Choose the tenant.
+  - name: SayWhyCustomerSees
+    default: Say why (the customer sees it).
+  - name: YourUserHasAppuserRow2
+    default: Your user has no AppUser row yet.
+  - name: EnterPersonSEMail
+    default: Enter the person's e-mail.
+  - name: AllSeatsTakenMembersPending
+    default: All {0} seats of {1} are taken (members and pending invites) - ask the operator for more.
+  - name: InvitedAlready
+    default: "{0} is invited already."
+  - name: TenantCodeLettersDigitsGoes
+    default: The tenant code is 3+ letters or digits (it goes into webhook URLs and number series).
+  - name: ChooseTenant2
+    default: Choose the tenant.
+  - name: HoldsData
+    default: "{0} holds no data."
+  - name: DeactivateFirstTokensWebhooksMembers
+    default: Deactivate {0} first (tokens, webhooks and members are refused at once), export its data, then purge.
+  - name: TypeTenantSCodeConfirm
+    default: Type the tenant's code ({0}) to confirm.
+  - name: OperatorTenantNeverPurged
+    default: The operator tenant is never purged.
+  - name: ThereIntegrationStoreSecret
+    default: There is no integration to store the secret on.
+  - name: NameSecret
+    default: Name the secret.
+  - name: MemberOfProducts
+    default: "Member of products: {0} - sees all their deals and inquiries."
+  - name: NotMemberOfProducts
+    default: Not a member of any product - sees own deals, deals of their teams and unassigned ones (members are set on the product).
+  - name: LinkValidHasExpired
+    default: This link is not valid or has expired.
+  - name: NoTenantNotMember
+    default: No tenant - you are not a member of any tenant.
+  - name: RoleLineNone
+    default: Lists are empty and details are refused until a tenant administrator adds you to a tenant.
+  - name: RoleLine
+    default: "Role: {0}. Lists, lookups and partner exports show this tenant's records only."
+  - name: MissingName
+    default: name
+  - name: MissingAddress
+    default: address
+  - name: MissingRegistrationNumber
+    default: registration number
+  - name: PurgeWouldDelete
+    default: "A purge of {0} would delete: {1}."
+  - name: NowWorkIn
+    default: You now work in {0} ({1}).
+  - name: HeadingNotMember
+    default: You are not a member of any tenant
+  - name: Current
+    default: current
+  - name: TokenIssued
+    default: "Token for {0} (copy it now - it is shown only once): {1}"
+  - name: TokenRevoked
+    default: Token {0} of {1} revoked - calls with it get 401 from now on.
+  - name: MembershipAutomatic
+    default: automatic (single tenant)
+  - name: NothingToDo
+    default: Nothing to do - everything is in place.
+  - name: IntSaved
+    default: "{0} of {1} ({2}) saved."
+  - name: IntSavedOff
+    default: "{0} of {1} ({2}) saved - switched OFF."
+  - name: SecretsStored
+    default: "Secrets stored: {0} (they are never shown again)."
+  - name: WebhookUrl
+    default: "Webhook URL of {0} for {1} (copy it now - the key is shown only once; the old key stops working): {2}"
+  - name: IntSwitchedOff
+    default: "{0} of {1} switched off."
+  - name: Yes
+    default: yes
+  - name: No
+    default: no
+  - name: TenantSubtitle
+    default: Tenant
+  - name: Revoked
+    default: revoked
+  - name: ColProvider
+    default: Provider
+  - name: ColCheckedBy
+    default: Checked by
+  - name: ByKeyInUrl
+    default: the key in the URL
+  - name: ByNoKey
+    default: NO KEY - press New webhook key
+  - name: BySignature
+    default: the provider's signature (secret on the Integrations tab)
+  - name: WebsiteInquiryForm
+    default: Website inquiry form
+  - name: ByInboundToken
+    default: an INBOUND API token in the jv-api-key header (API tokens tab)
+  - name: ChkMailer
+    default: Application mailer
+  - name: ChkAiKey
+    default: AI gateway key
+  - name: ChkDealSeries
+    default: Deal number series
+  - name: ChkMembers
+    default: Members
+  - name: ChkOwnerAdmin
+    default: an OWNER or ADMIN
+  - name: ChkWebhookKey
+    default: "{0} webhook key"
+  - name: ChkOptional
+    default: optional unless the provider is used
+  - name: ChkSecretsKey
+    default: Secrets key
+  - name: ChkOperatorTenant
+    default: Operator tenant
+  - name: ColCheck
+    default: Check
+  - name: ColDetail
+    default: Detail
+  - name: CopyNothing
+    default: "{0} has its own settings of every partner already."
+  - name: CopyDone
+    default: "Copied into {0}: {1}. The OAuth apps and the registries stay the instance's (operator defaults)."
+  - name: SupportNote
+    default: "support until {0}: {1}"
+  - name: SupportAccess
+    default: You have ADMIN access to {0} ({1}) until {2}. Switch tenant to work in it.
+  - name: Invited
+    default: "{0} is invited to {1}. The operator creates the account; the person joins on the first sign-in."
+  - name: NothingToCheck
+    default: Nothing to check - no settings file.
+  - name: TenantCreated
+    default: Tenant {0} created.
+  - name: TenantUpdated
+    default: Tenant {0} exists - updated.
+  - name: OwnerInvited
+    default: Owner {0} invited (create the platform account with the role User).
+  - name: OnboardingNext
+    default: "Next: Configure the AI gateway key and the integrations of the tenant, then check its readiness."
+  - name: PartnerMailer
+    default: Application mailer (SMTP)
+  - name: PartnerAiKey
+    default: AI gateway key
+  - name: PartnerOdorik
+    default: Odorik telephony
+  - name: PartnerTwilio
+    default: Twilio telephony
+  - name: PartnerMicrosoft
+    default: Microsoft 365 app
+  - name: PartnerGoogle
+    default: Google app
+  - name: PartnerZoom
+    default: Zoom app
+  - name: PartnerMeta
+    default: Meta lead ads
+  - name: PartnerRegistries
+    default: Company registries
+  - name: NotVisible
+    default: (not visible)
+  - name: ErpInTargets
+    default: The ERP is set up as ERP targets of the company (Settings › Modules, the table ERP targets).
+  - name: UsersNote
+    default: Users are created by the instance administrator (wrench icon › Users); here they get an access level in this company (Owner, Admin, User, Read only, External).
+  - name: ValueActive
+    default: Active
+  - name: ValueInactive
+    default: Inactive
+  - name: UsersSynced
+    default: Loaded {0} new user(s) from platform administration.
+  - name: UsersUpToDate
+    default: All platform users are already loaded.
+  - name: CurrentTitle
+    default: "Current company: {0} ({1})"
+  - name: MemberOfOne
+    default: You are a member of one company.
+  - name: MemberOfMany
+    default: You are a member of {0} companies. Switch in the table below.

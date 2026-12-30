@@ -1,0 +1,29 @@
+translations:
+  - name: Paused
+    default: The deal is paused until {0}.
+  - name: Resumed
+    default: The deal is back in work.
+  - name: NotPaused
+    default: The deal is not paused.
+  - name: NoDeal
+    default: Pick a deal.
+  - name: NeedDate
+    default: Fill in the day to come back to the deal.
+  - name: DateInFuture
+    default: The day to come back must be in the future.
+  - name: NeedReason
+    default: Fill in why the deal waits.
+  - name: Note
+    default: "Paused until {0}: {1}"
+  - name: NoteNoReason
+    default: Paused until {0}
+  - name: QueuePauseEnds
+    default: "The pause ends: resume the deal or pause it again"
+  - name: SummaryPaused
+    default: "{0} paused"
+  - name: SummaryPausedDue
+    default: "{0} paused · {1} with the return day reached"
+  - name: CannotPauseInquiry
+    default: An inquiry cannot be paused. Qualify it first, or discard it.
+  - name: CannotPauseClosed
+    default: A closed deal cannot be paused.

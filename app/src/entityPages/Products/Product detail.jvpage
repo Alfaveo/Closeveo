@@ -1,0 +1,647 @@
+entity: Product
+entityPage: Detail
+address: product-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => ProductsUi.Subtitle(item)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (item, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: ExportProduct
+        label:
+          text: Export Product
+        icon: InboxOut
+        visible: (product, db, ctx) => Operator.IsDeveloper(db, ctx)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Settings
+        label:
+          text: Delete
+        icon: Delete
+        visible: (product, db, ctx) => Operator.IsDeveloper(db, ctx)
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Details
+            elements:
+              - type: PageView
+                entity: Product
+                sharedView: Product view
+              - type: SectionHeader
+                title:
+                  text: Effective settings
+              - type: Stack
+                elements:
+                  - type: HtmlBox
+                    htmlContent: (product, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-settings", product.Id, () => ProductSettings.DescribeHtml(product))
+                    stylesheet: (product, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-settings", product.Id, () => ProductSettings.DescribeHtml(product))
+          - label:
+              text: Price Tiers
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: PriceTier create
+                    label:
+                      text: New price tier
+                    icon: Create
+                    parameters:
+                      Product: (item, db, ctx) => item
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    pageSize: 15
+                    dataSource: (product, db, ctx) => Scope.PriceTiers(db.PriceTierSet, db, ctx).Where(x => x.Product == product)
+                    entity: PriceTier
+                    defaultSortColumn: Order
+                    columns:
+                      - type: Entity
+                        name: PriceTier
+                        label:
+                          text: Price Tier
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.Name
+                        detailPage: PriceTier detail
+                      - type: Long
+                        name: Order
+                        label:
+                          text: Order
+                        value: (priceTier, model, db, ctx) => priceTier.Order
+                      - type: Text
+                        name: Archived
+                        label:
+                          text: Archived
+                        value: "(priceTier, model, db, ctx) => priceTier.Archived ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                        customSort: (priceTier, model, db, ctx) => priceTier.Archived
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+                  - type: SectionHeader
+                    title:
+                      text: Price items
+                  - type: DataGrid
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    dataSource: (product, db, ctx) => Scope.PriceItems(db.PriceItemSet, db, ctx).Where(x => x.PriceTier.Product == product)
+                    entity: PriceItem
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+                        value: (priceItem, model, db, ctx) => priceItem
+                        display: (item, model, db, ctx) => item.Name
+                        detailPage: PriceItem detail
+                      - type: Entity
+                        name: PriceTier
+                        label:
+                          text: Price Tier
+                        value: (priceItem, model, db, ctx) => priceItem.PriceTier
+                        display: (priceItem, model, db, ctx) => priceItem.PriceTier.Name
+                        detailPage: PriceTier detail
+                      - type: Text
+                        name: PriceItemType
+                        label:
+                          text: Price Item Type
+                        value: (priceItem, model, db, ctx) => priceItem.PriceItemType.Name
+                      - type: Decimal
+                        name: Price
+                        label:
+                          text: Price
+                        value: (priceItem, model, db, ctx) => priceItem.Price
+                      - type: Text
+                        name: Recurring
+                        label:
+                          text: Recurring
+                        value: "(priceItem, model, db, ctx) => priceItem.Recurring ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                        customSort: (priceItem, model, db, ctx) => priceItem.Recurring
+                      - type: Text
+                        name: Description
+                        label:
+                          text: Description
+                        value: (priceItem, model, db, ctx) => priceItem.Description
+                      - type: Long
+                        name: Count
+                        label:
+                          text: Count
+                        value: (priceItem, model, db, ctx) => priceItem.Count
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+                    pageSize: 50
+          - label:
+              text: Stage names
+            icon: Tags
+            visible: (product, db, ctx) => Access.CanManageConfig(ctx, db)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: ProcessStageName create
+                    openTarget: Modal
+                    label:
+                      text: Rename a stage
+                    icon: Create
+                    parameters:
+                      Product: (item, db, ctx) => item
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                margin:
+                  top: Lg
+                dataSource: (product, db, ctx) => Scope.StageNames(db.ProcessStageNameSet, db, ctx).Where(x => x.Product == product)
+                entity: ProcessStageName
+                defaultSortColumn: DealStage
+                columns:
+                  - type: Entity
+                    name: Label
+                    label:
+                      text: Name in this process
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Label
+                    detailPage: ProcessStageName detail
+                  - type: Text
+                    name: DealStage
+                    label:
+                      text: Stage
+                    value: (name, model, db, ctx) => name.DealStage.Name
+                    customSort: (name, model, db, ctx) => name.DealStage.Code
+                  - type: Action
+                    name: Actions
+                    actions:
+                      - actionType: EntityDelete
+                        label:
+                          text: Delete
+                density: Comfortable
+                editMode: FocusToEdit
+          - label:
+              text: Stage criteria
+            icon: Tasks
+            visible: (product, db, ctx) => Access.CanManageConfig(ctx, db)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    page: StageCriterion create
+                    openTarget: Modal
+                    label:
+                      text: Add a criterion
+                    icon: Create
+                    parameters:
+                      Product: (item, db, ctx) => item
+              - type: NotificationBox
+                notificationBoxType: Info
+                visible: (product, db, ctx) => product.ParentProduct != null
+                content:
+                  text: The criteria of the parent product apply here too. A criterion with the same key replaces the inherited one.
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 50
+                margin:
+                  top: Lg
+                dataSource: (product, db, ctx) => Scope.StageCriteria(db.StageCriterionSet, db, ctx).Where(x => x.Product == product)
+                entity: StageCriterion
+                defaultSortColumn: DealStage
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: What we need to know
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: StageCriterion detail
+                    openTarget: Modal
+                  - type: Text
+                    name: DealStage
+                    label:
+                      text: Stage
+                    value: (item, model, db, ctx) => item.DealStage.Name
+                    customSort: (item, model, db, ctx) => item.DealStage.Code
+                  - type: Long
+                    name: Order
+                    label:
+                      text: Order
+                    value: (item, model, db, ctx) => item.Order
+                  - type: Text
+                    name: Question
+                    label:
+                      text: Script question
+                    value: (item, model, db, ctx) => item.Question
+                  - type: Text
+                    name: Key
+                    label:
+                      text: Key
+                    value: (item, model, db, ctx) => item.Key
+                highlights:
+                  - name:
+                      text: Required
+                    bold: true
+                    when: (item, model, db, ctx) => item.Required && !item.Archived
+                  - name:
+                      text: Archived
+                    italic: true
+                    shading: Secondary
+                    when: (item, model, db, ctx) => item.Archived
+                density: Comfortable
+                editMode: FocusToEdit
+          - label:
+              text: Activity Map
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: HtmlBox
+                        htmlContent: (product, db, ctx) => HtmlBoxStyles.Html(HtmlBoxStyles.Render(HtmlBoxStyles.Key(ctx, "cv-map", product.Id), () => AppTemplates.DATemplate.Render(new TemplateObject.ActivityMapTemplateModel { Product = product, db = db })), "cv-map")
+                        stylesheet: (product, db, ctx) => HtmlBoxStyles.Css(HtmlBoxStyles.Remembered(HtmlBoxStyles.Key(ctx, "cv-map", product.Id), () => AppTemplates.DATemplate.Render(new TemplateObject.ActivityMapTemplateModel { Product = product, db = db })), "cv-map")
+          - label:
+              text: Default Activities
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Default Activity create
+                    label:
+                      text: New default activity
+                    icon: Create
+                    parameters:
+                      Product: (item, db, ctx) => item
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (product, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx).Where(x => x.Product == product)
+                        entity: DefaultActivity
+                        columns:
+                          - type: Entity
+                            name: DefaultActivity
+                            label:
+                              text: Default Activity
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Default Activity detail
+                          - type: Text
+                            name: Type
+                            label:
+                              text: Type
+                            value: (defaultActivity, model, db, ctx) => defaultActivity.Type.Name
+                          - type: Entity
+                            name: DefaultAssignmentTo
+                            label:
+                              text: Default assignment to
+                            value: (defaultActivity, model, db, ctx) => defaultActivity.DefaultAssignmentTo
+                            display: (defaultActivity, model, db, ctx) => defaultActivity.DefaultAssignmentTo.Name
+                            detailPage: User detail
+                          - type: Text
+                            name: DefaultActivityState
+                            label:
+                              text: Default Activity State
+                            value: (defaultActivity, model, db, ctx) => defaultActivity.DefaultActivityState.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: Activity Rules
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        dataSource: (product, db, ctx) => Scope.StepRules(db.ActivityRulesSet, db, ctx).Where(x => x.DefaultActivity.Product == product)
+                        entity: ActivityRules
+                        defaultSortColumn: DefaultActivity
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (activityRules, model, db, ctx) => activityRules
+                            display: (item, model, db, ctx) => item.ActivityState.Name
+                            detailPage: ActivityResultConfig detail
+                          - type: Entity
+                            name: DefaultActivity
+                            label:
+                              text: Default Activity
+                            value: (activityRules, model, db, ctx) => activityRules.DefaultActivity
+                            display: (activityRules, model, db, ctx) => activityRules.DefaultActivity.Name
+                            detailPage: Default Activity detail
+                          - type: Text
+                            name: MoveToNextStage
+                            label:
+                              text: Move To Next Stage
+                            value: (activityRules, model, db, ctx) => activityRules.MoveToNextStage.Name
+                          - type: Text
+                            name: NextActivities
+                            label:
+                              text: Next Activities
+                            value: (activityRules, model, db, ctx) => string.Join(", ", activityRules.NextActivities.Select((item) => item.Name))
+                            customSort: (activityRules, model, db, ctx) => activityRules.NextActivities.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+                          - type: Text
+                            name: NextTemplates
+                            label:
+                              text: Next documents
+                            value: (activityRules, model, db, ctx) => string.Join(", ", activityRules.NextTemplates.Select((item) => item.Name))
+                            customSort: (activityRules, model, db, ctx) => activityRules.NextTemplates.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 100
+          - label:
+              text: Subproducts
+            visible: (product, db, ctx) => Scope.Products(db.ProductSet, db, ctx).Any(x => x.ParentProduct == product)
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (product, db, ctx) => Scope.Products(db.ProductSet, db, ctx).Where(x => x.ParentProduct == product)
+                        entity: Product
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (product, model, db, ctx) => product
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Product detail
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: AI process studio
+            icon: Comments
+            visible: (product, db, ctx) => Access.CanManageConfig(ctx, db)
+            elements:
+              - type: Text
+                content:
+                  text: Ask about this process, let the AI analyse the deals, compare versions and review the proposed changes before applying them. The AI panel can do the same.
+              - type: TabContainer
+                tabs:
+                  - label:
+                      text: AI chat
+                    icon: Comments
+                    visible: (product, db, ctx) => Access.CanManageConfig(ctx, db)
+                    elements:
+                      - type: Stack
+                        elements:
+                          - type: Stack
+                            elements:
+                              - type: Comments
+                                itemEntity: ProductChat
+                                title:
+                                  text: AI Chat
+                                textAttribute: Text
+                                creatorAttribute: UserCreated
+                                createdAtAttribute: DateCreated
+                                parentEntityReference: Product
+                  - label:
+                      text: Analyses
+                    icon: Glasses
+                    elements:
+                      - type: Stack
+                        align: End
+                        padding:
+                          bottom: Md
+                        elements:
+                          - type: Button
+                            action: OpenPage
+                            style: Primary
+                            page: Process analysis create
+                            label:
+                              text: New process analysis
+                            icon: Create
+                            parameters:
+                              Product: (item, db, ctx) => item
+                      - type: Stack
+                        elements:
+                          - type: Stack
+                            elements:
+                              - type: DataGrid
+                                responsive:
+                                  mode: OverflowToPanel
+                                  visibleFirstColumns: 1
+                                  visibleLastColumns: 1
+                                pageSize: 15
+                                dataSource: (product, db, ctx) => Scope.Analyses(db.ProcessAnalysisSet, db, ctx).Where(x => x.Product == product)
+                                entity: ProcessAnalysis
+                                defaultSortColumn: Created
+                                defaultSortDirection: Desc
+                                columns:
+                                  - type: Entity
+                                    name: Analysis
+                                    value: (item, model, db, ctx) => item
+                                    display: (item, model, db, ctx) => item.Name
+                                    detailPage: Process analysis detail
+                                  - type: Text
+                                    name: Status
+                                    value: (analysis, model, db, ctx) => analysis.Status.Name
+                                  - type: Text
+                                    name: Created
+                                    value: (analysis, model, db, ctx) => analysis.DateCreated.ToShortDateString() + " " + analysis.DateCreated.ToShortTimeString()
+                                    customSort: (analysis, model, db, ctx) => analysis.DateCreated
+                                filtersView:
+                                  elements:
+                                    - type: Stack
+                                density: Comfortable
+                                editMode: FocusToEdit
+                  - label:
+                      text: Versions
+                    icon: FolderTree
+                    elements:
+                      - type: Stack
+                        align: End
+                        padding:
+                          bottom: Md
+                        elements:
+                          - type: Button
+                            style: Secondary
+                            action: ExecuteCommand
+                            command: CaptureConfigurationVersion
+                            label:
+                              text: Capture version
+                            icon: History
+                            parameters:
+                              Entity: (model, db, ctx) => model
+                      - type: Stack
+                        elements:
+                          - type: Stack
+                            elements:
+                              - type: HtmlBox
+                                htmlContent: (product, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-versions", product.Id, () => ConfigurationVersions.Html(db, product))
+                                stylesheet: (product, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-versions", product.Id, () => ConfigurationVersions.Html(db, product))
+                              - type: DataGrid
+                                responsive:
+                                  mode: OverflowToPanel
+                                  visibleFirstColumns: 1
+                                  visibleLastColumns: 1
+                                pageSize: 15
+                                dataSource: (product, db, ctx) => Scope.ConfigurationVersions(db.ConfigurationVersionSet, db, ctx).Where(x => x.Product == product)
+                                entity: ConfigurationVersion
+                                defaultSortColumn: Version
+                                defaultSortDirection: Desc
+                                columns:
+                                  - type: Entity
+                                    name: Version
+                                    value: (item, model, db, ctx) => item
+                                    display: (item, model, db, ctx) => "v" + item.Number
+                                    detailPage: Configuration version detail
+                                    customSort: (item, model, db, ctx) => item.Number
+                                  - type: Text
+                                    name: Source
+                                    value: (version, model, db, ctx) => version.Source
+                                  - type: Text
+                                    name: Note
+                                    value: (version, model, db, ctx) => version.Note
+                                  - type: Text
+                                    name: Created
+                                    value: (version, model, db, ctx) => version.DateCreated.ToShortDateString() + " " + version.DateCreated.ToShortTimeString()
+                                    customSort: (version, model, db, ctx) => version.DateCreated
+                                filtersView:
+                                  elements:
+                                    - type: Stack
+                                density: Comfortable
+                                editMode: FocusToEdit
+                  - label:
+                      text: Proposals
+                    icon: Keynote
+                    elements:
+                      - type: Stack
+                        elements:
+                          - type: Stack
+                            elements:
+                              - type: DataGrid
+                                responsive:
+                                  mode: OverflowToPanel
+                                  visibleFirstColumns: 1
+                                  visibleLastColumns: 1
+                                pageSize: 15
+                                dataSource: (product, db, ctx) => Scope.ConfigProposals(db.ConfigProposalSet, db, ctx).Where(x => x.Product == product)
+                                entity: ConfigProposal
+                                defaultSortColumn: Created
+                                defaultSortDirection: Desc
+                                columns:
+                                  - type: Entity
+                                    name: Proposal
+                                    value: (item, model, db, ctx) => item
+                                    display: (item, model, db, ctx) => item.Name
+                                    detailPage: Config proposal detail
+                                  - type: Text
+                                    name: Status
+                                    value: (proposal, model, db, ctx) => proposal.Status
+                                  - type: Text
+                                    name: Product
+                                    value: (proposal, model, db, ctx) => proposal.Product.Name
+                                  - type: Text
+                                    name: Created
+                                    value: (proposal, model, db, ctx) => proposal.DateCreated.ToShortDateString() + " " + proposal.DateCreated.ToShortTimeString()
+                                    customSort: (proposal, model, db, ctx) => proposal.DateCreated
+                                filtersView:
+                                  elements:
+                                    - type: Stack
+                                density: Comfortable
+                                editMode: FocusToEdit
+                  - label:
+                      text: Impact
+                    icon: BadgeDollar
+                    elements:
+                      - type: Stack
+                        align: End
+                        padding:
+                          bottom: Md
+                        elements:
+                          - type: Button
+                            style: Secondary
+                            action: ExecuteCommand
+                            command: StartReviewAnalysis
+                            label:
+                              text: Start review
+                            icon: Glasses
+                            parameters:
+                              Entity: (model, db, ctx) => model
+                      - type: Stack
+                        elements:
+                          - type: Stack
+                            elements:
+                              - type: HtmlBox
+                                htmlContent: (product, db, ctx) => HtmlBoxStyles.Html(HtmlBoxStyles.Render(HtmlBoxStyles.Key(ctx, "cv-impact", product.Id), () => ImpactMetrics.Html(db, product)), "cv-impact")
+                                stylesheet: (product, db, ctx) => HtmlBoxStyles.Css(HtmlBoxStyles.Remembered(HtmlBoxStyles.Key(ctx, "cv-impact", product.Id), () => ImpactMetrics.Html(db, product)), "cv-impact")
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanView(db, ctx, item)
+modalWindowSize: Large

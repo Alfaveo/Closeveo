@@ -1,0 +1,22 @@
+entity: ProcessStageName
+entityPage: Create
+address: process-stage-name-create
+elements:
+  - type: PageHeader
+    title:
+      text: New stage name
+    subtitle: '(item, db, ctx) => item.Product != null ? item.Product.Name : ""'
+    visual:
+      type: Icon
+      icon: Tag
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: ProcessStageName
+        sharedView: ProcessStageName view
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)
+modalWindowSize: Small

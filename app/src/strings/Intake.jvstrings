@@ -1,0 +1,13 @@
+translations:
+  - name: NewInquirySubject
+    default: New inquiry - {0}
+  - name: NewInquiryTitle
+    default: New inquiry
+  - name: NewInquiryMessage
+    default: A new inquiry has come in from the source {0}.
+  - name: UnknownSource
+    default: unknown source
+  - name: ReasonUnreadable
+    default: The message could not be read.
+  - name: InquiryFallbackName
+    default: Inquiry

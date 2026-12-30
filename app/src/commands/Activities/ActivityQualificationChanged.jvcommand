@@ -1,0 +1,14 @@
+title:
+  text: Activity qualification changed
+code: |-
+  (model, db, ctx) =>
+  {
+      var activity = model.Entity;
+
+      ActivityIntake.OnQualificationChanged(db, activity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity

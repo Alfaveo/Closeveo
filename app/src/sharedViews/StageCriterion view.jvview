@@ -1,0 +1,35 @@
+entity: StageCriterion
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              tooltip:
+                text: What the rep must find out before the deal moves on, e.g. the decision maker or the budget.
+              validators:
+                - message:
+                    text: Write what we need to know.
+                  severity: Error
+                  when: (item, db, ctx) => item.Name != null && item.Name.Trim() != ""
+            - type: Field
+              property: DealStage
+              options: (item, db, ctx) => StageCriteria.OpenStages().AsQueryable()
+            - type: Field
+              property: Order
+          - - type: Field
+              property: Required
+              tooltip:
+                text: Moving the deal on without it shows a warning. It never blocks the move.
+            - type: Field
+              property: Key
+              tooltip:
+                text: Criteria with the same key are the same criterion; a sub-product's one replaces its parent's and a deal with more products asks for it once. Leave empty to make it from the name.
+            - type: Field
+              property: Archived
+      - type: Field
+        property: Question
+        defaultRows: 3
+        tooltip:
+          text: How to ask for it in the call script.

@@ -1,0 +1,14 @@
+title:
+  text: Regenerate transcript
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      var activity = model.Entity;
+      ActivityChain.RegenerateTranscript(db, activity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity

@@ -1,0 +1,10 @@
+commandApis:
+  - type: CommandPOST
+    name: Orders import
+    endpointName: v1/orders/import
+    description: An order from another system (an ERP) recorded on a won deal; authenticated by the tenant's PARTNER ApiToken, the tenant is the token's
+    command: OrdersImport
+    authentication: Custom
+    customAuthentication: Partner token (FlowERP)
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

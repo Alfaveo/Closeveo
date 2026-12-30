@@ -1,0 +1,115 @@
+id: a869d478-f41a-424c-8cee-c67e075dbab3
+displayName:
+  text: Delivered unit
+displayNamePlural:
+  text: Delivered units
+display: (item) => MachineUtils.Display(item.ModelName, item.SerialNumber)
+icon: Industry
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && MachineUtils.Enabled(db, ctx) && Scope.CanUse(db, ctx, item.Tenant, item.Model, item.Partner, item.EndCustomer, item.SaleDeal, item.ServiceDeals, item.SalesOrder)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.Model, item.Partner, item.EndCustomer, item.SaleDeal, item.ServiceDeals, item.SalesOrder)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - id: ed9bece7-3374-4ab5-9912-4e50c5966d13
+    type: String
+    name: SerialNumber
+    indexed: true
+    defaultLabel:
+      text: Serial number
+  - id: f9817045-bd80-485f-a102-d996bcbd9d44
+    type: String
+    name: ModelName
+    defaultLabel:
+      text: Model
+  - id: 9717820f-3606-46b4-9826-13e551cbf1bb
+    type: String
+    name: InstallationPlace
+    defaultLabel:
+      text: Installation place
+  - id: 57a4e583-4ec0-4ac1-9563-a591a639d7a3
+    type: DateTime
+    name: InstalledOn
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Installed on
+  - id: 6ec5d1ba-661d-4852-8ab1-8b557c9b54e0
+    type: DateTime
+    name: WarrantyUntil
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Warranty until
+  - id: 2ba48fb7-cffa-4eba-9c3a-4ba2e9cdabf2
+    type: String
+    name: Note
+    stringKind: Multiline
+    defaultLabel:
+      text: Note
+references:
+  - id: cc103b67-1094-43d5-a143-28fe1657bcf1
+    type: DirectNullable
+    name: SalesOrder
+    entity: SalesOrder
+    defaultLabel:
+      text: Order
+  - id: a882ec05-1110-4c79-a3ea-ca47701a5942
+    type: DirectNullable
+    name: Model
+    entity: PriceItem
+    defaultLabel:
+      text: Price list item
+  - id: 575246b6-9f07-414d-afb2-1001ce9cf1e6
+    type: DirectNullable
+    name: Partner
+    entity: Company
+    defaultLabel:
+      text: Partner
+  - id: c3855faa-f2c7-49a5-b751-f51591072d0e
+    type: DirectNullable
+    name: EndCustomer
+    entity: Company
+    defaultLabel:
+      text: End customer
+  - id: 1168b530-0029-4595-b98b-dee66b40a655
+    type: DirectNullable
+    name: SaleDeal
+    entity: Deal
+    defaultLabel:
+      text: Sold in deal
+  - id: 09b42631-15d4-4b59-9c24-0a1a8a81c60a
+    type: EntityManyToMany
+    name: ServiceDeals
+    entity: Deal
+    defaultLabel:
+      text: Service cases
+  - id: 1162e6a4-6b4d-4e4a-b6b1-1bd65889a6bd
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+businessEvents:
+  - command: CompleteNewMachine
+    triggers:
+      - type: EntityCreated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+searchIndexes:
+  - name: Machines
+    entity: Machine
+    detailPage: Machine detail
+    prefix: M
+    title: (item, db, ctx) => SearchDisplay.MachineTitle(db, ctx, item)
+    description: (item, db, ctx) => SearchDisplay.MachineDescription(db, ctx, item)
+    attributes:
+      - SerialNumber
+      - ModelName
+      - InstallationPlace
+audit: {}
+indexes:
+  - members:
+      - Tenant
+      - SerialNumber

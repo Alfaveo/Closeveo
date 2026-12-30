@@ -1,0 +1,24 @@
+title:
+  text: Cancel selected activities
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var count = 0;
+      foreach (var a in model.Selection.Query().ToList())
+      {
+          if (ActivityUtils.CancelQuietly(db, a, "bulk cancelled"))
+              count++;
+      }
+      if (count > 0)
+          db.SaveChangesWithoutEventPropagation();
+      return new CommandResult(true, $"Activities canceled: {count}");
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Activity
+      defaultLabel:
+        text: Selection
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Selection)

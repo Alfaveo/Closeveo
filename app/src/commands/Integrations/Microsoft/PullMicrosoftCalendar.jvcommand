@@ -1,0 +1,9 @@
+title:
+  text: Pull calendars
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      EngineQueue.Track(db, EngineQueue.KindScheduled, "PullCalendars", () => CalendarSync.PullAll(db));
+  }

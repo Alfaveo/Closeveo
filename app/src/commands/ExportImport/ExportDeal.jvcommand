@@ -1,0 +1,33 @@
+title:
+  text: Export Deal
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var deal = model.Entity;
+
+      var export = DealExportUtils.BuildExportForDeal(db, deal.Id, true);
+      if (export == null || export.Deals.Count == 0)
+          return new CommandResult(false, App.Translations.ExportImport.DealNotLoaded);
+
+      var exported = export.Deals[0];
+
+      var label = System.Text.RegularExpressions.Regex.Replace(
+          exported.DealNumber ?? exported.Name ?? "deal", @"[^\w\-.]+", "-").Trim('-');
+
+      var content = System.Text.Encoding.UTF8.GetBytes(DealExportUtils.SerializeToYaml(export));
+      var fileName = $"deal-{label}-{System.DateTime.Now:yyyy-MM-dd}.yaml";
+      var message = $"Exported: {export.ActivityCount} activities, {export.DocumentCount} documents"
+          + (export.SkippedCancelledActivities > 0
+              ? $" ({export.SkippedCancelledActivities} cancelled activities omitted - CANCEL is considered deleted)."
+              : ".");
+
+      return new DocumentResult(fileName, content, message, null);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

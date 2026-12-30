@@ -1,0 +1,29 @@
+address: aiusage-list
+elements:
+  - type: PageHeader
+    title:
+      text: Ai Usages
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    pageSize: 15
+    dataSource: (_, db, ctx) => Scope.AiUsages(db.AiUsageSet, db, ctx)
+    entity: AiUsage
+    columns:
+      - type: Entity
+        name: AiUsage
+        label:
+          text: Ai Usage
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: AiUsage detail
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageModel: true
+    fullPage: true
+modalWindowSize: Medium

@@ -1,0 +1,20 @@
+entity: Tenant
+entityPage: Create
+address: tenant-create
+elements:
+  - type: PageHeader
+    title:
+      text: New tenant
+    subtitle:
+      text: Address, contact and logo are filled in on the tenant's page.
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Tenant detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Tenant
+        sharedView: Tenant create view
+modalWindowSize: Medium

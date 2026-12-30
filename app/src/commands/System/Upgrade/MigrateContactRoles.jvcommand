@@ -1,0 +1,20 @@
+title:
+  text: Migrate contact roles
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var report = ContactRoles.Migrate(db);
+      App.Log.Info("MigrateContactRoles: " + report);
+      return new CommandResult(true, report);
+  }
+executeCondition: (model, db, ctx) => Operator.IsDeveloper(db, ctx) || TenantContext.IsTechnical(ctx)
+scheduledTasks:
+  - technicalUser: System
+    runOnStart: true
+    scheduleType: Daily
+    scheduledTimes:
+      - 00:00
+    scheduledMinutes:
+      - 0

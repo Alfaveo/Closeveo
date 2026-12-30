@@ -1,0 +1,197 @@
+id: b7a0a81d-75e9-4fc3-bee1-80b09035b878
+displayName:
+  text: Company
+displayNamePlural:
+  text: Companies
+display: (item) => item.Name
+icon: Building
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Contacts, item.Tenant, item.Territories, item.Tags)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.Territories, item.Tags)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+  - AddressAspect
+attributes:
+  - type: String
+    id: aa0dbd49-d630-402c-8bb4-d1ebefdfea06
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 0f33d484-4925-4fb9-8821-60d1c3620127
+    name: ICO
+    stringKind: Plain
+    defaultLabel:
+      text: ICO
+  - type: String
+    id: e0810b8f-72ff-478e-b092-d8f7cc1ec310
+    name: VAT
+    stringKind: Plain
+    defaultLabel:
+      text: VAT
+  - type: String
+    id: 7ee66922-79cf-4848-ad28-9ed8b379d19c
+    name: Web
+    stringKind: Plain
+    defaultLabel:
+      text: Web
+  - type: String
+    id: e7a8ceff-6c4e-413e-ba63-f299055354ed
+    name: Industry
+    stringKind: Plain
+    defaultLabel:
+      text: Industry
+  - type: String
+    id: 96408a7d-a476-4181-8d1c-0a6b69d0c261
+    name: Profile
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Profile
+  - type: String
+    id: 3766da88-36bb-411f-800a-517747b651d2
+    name: LinkedIn
+    stringKind: Plain
+    defaultLabel:
+      text: LinkedIn
+  - type: Decimal
+    id: 75a4960b-04ea-4833-a579-54b2e9a17820
+    name: Size
+    defaultLabel:
+      text: Size
+  - type: Decimal
+    id: ec5dc3ef-fc34-419b-afa7-990c0340f16b
+    name: Score
+    defaultLabel:
+      text: Score
+  - type: String
+    id: f7b3ac17-44e6-4fa0-99a6-2c812c48fff7
+    name: HomeNumber
+    stringKind: Plain
+    defaultLabel:
+      text: HomeNumber
+  - type: String
+    id: 74c6680d-f45e-48f9-afa6-7e2596928045
+    name: ReferenceNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Reference number
+  - type: String
+    id: 4560df35-a8ab-4b9e-aefc-afa36c2aa2d9
+    name: MunicipalDistrict
+    stringKind: Plain
+    defaultLabel:
+      text: MunicipalDistrict
+  - type: Bool
+    id: aa4bb5be-3713-4a87-9429-38b7ea4a8368
+    name: PayVAT
+    defaultLabel:
+      text: PayVAT
+  - type: String
+    id: 524183eb-515d-4fcd-968d-b5a2c73d266c
+    name: CourtMark
+    stringKind: Plain
+    defaultLabel:
+      text: CourtMark
+  - type: Bool
+    id: 8117aba6-225e-492d-a946-12c9fb3608a3
+    name: Customer
+    defaultLabel:
+      text: Customer
+  - type: Document
+    id: cf73617f-f7c3-41f5-83cb-be1c083f7fa5
+    name: Logo
+    documentKind: General
+    defaultLabel:
+      text: Logo
+    publicDocumentAccess: true
+  - type: String
+    id: 4ba5f7aa-4415-43e6-8381-7ea6a088dac4
+    name: ErpId
+    stringKind: Plain
+    defaultLabel:
+      text: Erp Id
+  - type: Long
+    id: 3f1c9a2e-7b44-4d0e-9a61-2c5d8e7f1a07
+    name: PaymentDueDays
+    defaultLabel:
+      text: Payment Terms (Days)
+  - type: String
+    id: c7bd8603-05b4-42ce-8a74-6889b8bcba1a
+    name: RegistryId
+    stringKind: Plain
+    defaultLabel:
+      text: Registry Id
+  - id: 4f4e4376-4b82-4000-9703-75680542203f
+    type: Bool
+    name: Placeholder
+    default: false
+    defaultLabel:
+      text: Temporary company
+references:
+  - type: EntityAggregation
+    id: e3160888-5b71-40e9-b874-26fb27702bbb
+    name: Contacts
+    entity: Contact
+    defaultLabel:
+      text: Contacts
+    complementary: Company
+  - id: 5de32ef3-999f-42bf-94e9-cb67b5e861d7
+    type: EntityManyToMany
+    name: Territories
+    entity: Territory
+    options: (company, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+    defaultLabel:
+      text: Territories
+  - id: 5335eb54-9e12-4de4-9735-945ddbe0200a
+    type: EntityManyToMany
+    name: Tags
+    entity: Tag
+    options: (company, db, ctx) => Scope.Tags(db.TagSet, db, ctx).Where(x => x.AppliesTo == TagAppliesTo.COMPANY).OrderBy(x => x.Name)
+    defaultLabel:
+      text: Tags
+  - type: Direct
+    id: 032e6948-0071-42de-a3c6-a9b41b7d195c
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+businessEvents:
+  - command: CompanyChanged
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: Name
+      - type: EntityPropertyUpdated
+        property: ICO
+      - type: EntityPropertyUpdated
+        property: VAT
+      - type: EntityPropertyUpdated
+        property: ZIP
+      - type: EntityPropertyUpdated
+        property: Country
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: CompanyNamed
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Name
+      - type: EntityPropertyUpdated
+        property: ICO
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+searchIndexes:
+  - name: Companies
+    entity: Company
+    detailPage: Company detail
+    prefix: F
+    title: (item, db, ctx) => SearchDisplay.CompanyTitle(db, ctx, item)
+    description: (item, db, ctx) => SearchDisplay.CompanyDescription(db, ctx, item)
+    attributes:
+      - Name
+      - ICO
+      - VAT
+      - Web
+audit:
+  access: (db, ctx) => db is AppDatabase appDb && Access.CanManageConfig(ctx, appDb)

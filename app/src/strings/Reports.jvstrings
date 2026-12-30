@@ -1,0 +1,57 @@
+translations:
+  - name: NoData
+    default: Nothing for the chosen filters.
+  - name: Won
+    default: Won
+  - name: Lost
+    default: Lost
+  - name: Gained
+    default: Gained
+  - name: LostCustomers
+    default: Lost
+  - name: GraphWonByMonth
+    default: Won by month
+  - name: GraphWonLostByOwner
+    default: Won and lost by salesperson
+  - name: GraphLossReasons
+    default: Loss reasons
+  - name: NoCategory
+    default: (no category)
+  - name: GraphPipelineByStage
+    default: Pipeline by stage
+  - name: DealsCount
+    default: Deals
+  - name: Value
+    default: Value
+  - name: GraphConversion
+    default: Conversion between stages (last {0} months)
+  - name: GraphPlanByMonth
+    default: Plan and won by month {0}
+  - name: Plan
+    default: Plan
+  - name: GraphOutlook
+    default: Weighted pipeline - commit, probable, early
+  - name: Commit
+    default: Commit
+  - name: Probable
+    default: Probable
+  - name: Early
+    default: Early
+  - name: NoPlan
+    default: no sales target
+  - name: GraphGainedLostByMonth
+    default: Customers gained and lost by month
+  - name: Source
+    default: Source
+  - name: Inquiries
+    default: Inquiries
+  - name: Waiting
+    default: Waiting
+  - name: Qualified
+    default: Qualified
+  - name: Discarded
+    default: Discarded
+  - name: ValueWon
+    default: Value won
+  - name: Total
+    default: Total

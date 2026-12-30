@@ -1,0 +1,60 @@
+id: 32f006c5-e7cd-4f9f-9240-8d01d262af73
+displayName:
+  text: Order line
+displayNamePlural:
+  text: Order lines
+display: (item) => item.Name
+icon: Cube
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.SalesOrder, item.DealItem, item.Product)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.DealItem, item.Product)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+attributes:
+  - id: f8c47359-29b8-4c4b-afd5-a5045162940f
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: 95e6dd63-2877-4b1d-88d6-c4c89607a04a
+    type: Decimal
+    name: Count
+    default: 1
+    defaultLabel:
+      text: Quantity
+  - id: 764436dd-5d75-4ac3-869f-2caa3e8663ab
+    type: Decimal
+    name: Price
+    defaultLabel:
+      text: Unit price
+  - id: 89acbc33-5159-41d9-a89f-9a451c9105ce
+    type: String
+    name: Unit
+    defaultLabel:
+      text: Unit
+references:
+  - id: 0c0e6122-4a37-441d-8cf4-7b44e0493210
+    type: Direct
+    name: SalesOrder
+    entity: SalesOrder
+    defaultLabel:
+      text: Order
+  - id: e7478d88-0a21-4783-bb5d-593f90c79888
+    type: DirectNullable
+    name: DealItem
+    entity: DealItem
+    defaultLabel:
+      text: Deal item
+  - id: c6291fc0-3a7d-479e-8ca7-4322459a0f9b
+    type: DirectNullable
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+businessEvents:
+  - command: SalesOrderLineChanged
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: Count
+    executionMode: Inline
+    parameters:
+      Line: (changes, db, ctx) => changes.Entity

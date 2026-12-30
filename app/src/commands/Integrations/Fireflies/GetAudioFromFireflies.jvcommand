@@ -1,0 +1,50 @@
+title:
+  text: Get audio from Fireflies
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = FirefliesImport.ImportAudio(db, model.FirefliesId, model.Activity, model.User);
+
+      if (result.Success)
+          return new CommandResult(true, result.Message);
+
+      if (result.RetryLater && model.Activity != null)
+      {
+          var delay = EngineQueue.FirefliesAudioRetrySeconds[0];
+          EngineQueue.ScheduleCommand(db, EngineQueue.CmdGetAudioFromFireflies,
+              EngineQueue.FirefliesPayload(model.FirefliesId, model.Activity, model.User),
+              DateTime.Now.AddSeconds(delay), model.Activity);
+          App.Log.Info($"GetAudioFromFireflies: '{model.FirefliesId}' is not ready ({result.Message}); the engine queue retries in {delay} s.");
+          return new CommandResult(true, Texts.Format(App.Translations.Integrations.FirefliesAudioNotReady, result.Message, delay));
+      }
+
+      FirefliesImport.MarkAudioImportFailed(db, model.Activity, model.FirefliesId, result.Message);
+      return new CommandResult(false, Texts.Format(App.Translations.Integrations.FirefliesAudioError, result.Message));
+
+  }
+model:
+  attributes:
+    - type: Bool
+      name: AutoRetry
+      defaultLabel:
+        text: Auto retry
+    - type: String
+      name: FirefliesId
+      stringKind: Plain
+      defaultLabel:
+        text: Fireflies ID
+    - type: String
+      name: FirefliesUrl
+      stringKind: Plain
+      defaultLabel:
+        text: Fireflies URL
+  references:
+    - type: Direct
+      name: Activity
+      entity: Activity
+    - type: Direct
+      name: User
+      entity: AppUser
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Activity, model.User)

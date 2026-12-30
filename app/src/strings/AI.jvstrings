@@ -1,0 +1,37 @@
+translations:
+  - name: PromptConfiguredAiCall
+    default: No prompt is configured for this AI call.
+  - name: PromptHasAiModelPick
+    default: Prompt '{0}' has no AI Model. Pick an AI Model on the prompt.
+  - name: AiserviceSystemPromptEmpty
+    default: "AiService: system prompt is empty."
+  - name: AiserviceAiModelCall
+    default: "AiService: no AI Model for this call."
+  - name: PromptsettingPromptEmpty
+    default: PromptSetting / Prompt is empty.
+  - name: ToolloopSystemPromptEmpty
+    default: "ToolLoop: the system prompt is empty."
+  - name: ToolloopAiModelCall
+    default: "ToolLoop: no AI Model for this call."
+  - name: ModelAskedToolsButGateway
+    default: The model asked for tools but the gateway returned no message to continue from (model={0}).
+  - name: ModelDeclined
+    default: The model declined the request (finish_reason={0}, model={1}). Nothing was generated.
+  - name: GatewayNoBaseUrl
+    default: AI gateway BaseUrl is empty (Settings › Modules › AI).
+  - name: GatewayDisabled
+    default: The AI module of the company is off - no AI call can be made. Switch it on and set its key in Settings › Modules › AI.
+  - name: GatewayNoKey
+    default: AI gateway API key is empty (Settings › Modules › AI; locally JV_AI_GATEWAY_KEY).
+  - name: ModelEmpty
+    default: AI Model '{0}' has no model. Set its Model to the gateway name, e.g. gemini/gemini-3.7-flash or anthropic/claude-opus-5-5.
+  - name: ModelNoPrefix
+    default: AI Model '{0}' has the model '{1}' without the provider prefix. Use the gateway name, e.g. gemini/{1} or anthropic/{1}.
+  - name: AnswerUnusable
+    default: The model returned an unusable answer (finish_reason={0}, chars={1}, model={2}).
+  - name: AnswerTruncated
+    default: The model stopped at the output ceiling (max_tokens={0}, output={1}, reasoning={2}, chars={3}, model={4}, reasoning_effort={5}). The answer is cut off, so it is not a result. Reasoning counts against the same ceiling - lower Thinking, raise MaxTokens, or shorten the template or the input.
+  - name: AnswerNone
+    default: The model returned no answer (finish_reason={0}, model={1}).
+  - name: ToolsKeptAsking
+    default: The model kept asking for tools after they were taken away ({0}) and gave no answer (model={1}).

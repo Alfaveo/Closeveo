@@ -1,0 +1,18 @@
+title:
+  text: Get voip call record
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = model.Entity;
+
+      var result = CallRecordDownload.Fetch(db, activity, ctx.User);
+      return new CommandResult(result.Ok, result.Message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

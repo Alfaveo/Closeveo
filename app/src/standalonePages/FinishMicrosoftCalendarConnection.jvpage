@@ -1,0 +1,20 @@
+command: FinishMicrosoftCalendarConnection
+elements:
+  - type: PageHeader
+    title:
+      text: Finish the Microsoft 365 connection
+    subtitle:
+      text: Step 2 of 2
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Connect
+  - type: Field
+    property: CallbackUrl
+    label:
+      text: Address bar after the Microsoft 365 sign-in
+    tooltip:
+      text: Copy the whole address of the page where the sign-in ended.
+modalWindowSize: Small

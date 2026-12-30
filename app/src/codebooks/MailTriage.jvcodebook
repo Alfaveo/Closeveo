@@ -1,0 +1,49 @@
+id: 427ddfe6-d6aa-486d-9630-527948b5aa4a
+displayName: Mail Triage
+displayNamePlural: Mail Triages
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: b09a7483-28eb-4993-a231-e2353249cdce
+    name: Name
+entries:
+  - id: 5f10aa78-6249-4bb2-ac18-56db085feffc
+    code: NONE
+    Name:
+      text: Not triaged
+  - id: 5efba08e-f3b7-4b89-93b0-df4db8b87b6b
+    code: KNOWN_CONTACT
+    Name:
+      text: Known contact
+  - id: abbe4358-eba4-49b5-b2c8-9fd5370d4a20
+    code: COMPANY_COLLEAGUE
+    Name:
+      text: Colleague of a customer
+  - id: bd536160-8fe8-406a-a647-271373a47a37
+    code: NEW_CUSTOMER
+    Name:
+      text: New customer
+  - id: 8b62cb50-a75c-4302-914c-e5e973a9a9cf
+    code: INTERNAL
+    Name:
+      text: Internal
+  - id: 3bc31cff-9230-48f2-b3a0-7d6318669359
+    code: SYSTEM
+    Name:
+      text: System or bounce
+  - id: a4577275-fef5-4ff3-8c99-ab3e1cf54840
+    code: NEWSLETTER
+    Name:
+      text: Newsletter or marketing
+  - id: 878ba6b3-f8fe-4a62-9bd6-dd49ad17a309
+    code: SPAM
+    Name:
+      text: Spam
+  - id: c7613bd9-8b08-4143-abc6-e692ef47f74b
+    code: PRIVATE
+    Name:
+      text: Private
+  - id: 1b06fcdf-98bb-40db-8ca8-e0e309ac993c
+    code: UNSURE
+    Name:
+      text: Unsure - for a person

@@ -1,0 +1,16 @@
+displayName: Time Stamp
+displayNamePlural: Time Stamps
+attributes:
+  - type: DateTime
+    id: b865ba0f-2533-4b5f-abed-c5c4258ab0e3
+    name: DateCreated
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Date Created
+    default: (timeStamp, db, ctx) => TenantStamp.CreatedAt(timeStamp, db, ctx)
+  - type: User
+    id: cc93846c-491e-4402-bc12-d185438e51a2
+    name: UserCreated
+    defaultLabel:
+      text: User Created
+    default: (timeStamp, db, ctx) => ctx.User

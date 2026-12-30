@@ -1,0 +1,40 @@
+id: 0f47588c-544c-40fc-8b8a-1529126d18c1
+displayName:
+  text: Tenant copy
+displayNamePlural:
+  text: Tenant copies
+display: (item) => item.Kind
+createCondition: (item, db, ctx) => false
+updateCondition: (item, db, ctx) => false
+deleteCondition: (item, db, ctx) => false
+attributes:
+  - id: bbceeb5e-37c6-49c3-beee-3e380a789e32
+    type: String
+    name: Kind
+    stringKind: Plain
+    defaultLabel:
+      text: Kind
+  - id: fe70bf46-d970-458c-87da-d53777b3534f
+    type: String
+    name: OriginalId
+    stringKind: Plain
+    defaultLabel:
+      text: Original
+  - id: 9314639a-ccaf-4437-a0b7-60f388601397
+    type: String
+    name: CopyId
+    stringKind: Plain
+    defaultLabel:
+      text: Copy
+  - id: 2a33668e-48f0-4381-8c5c-b7fb42e1199e
+    type: Bool
+    name: Fresh
+    defaultLabel:
+      text: Created by the migration
+references:
+  - id: c35d6194-b5f0-4434-9829-e56dccbbc5ef
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant

@@ -1,0 +1,19 @@
+id: a1f0d1a4-1172-4004-bb3e-ebfcac0b2acf
+displayName: Step Visibility
+displayNamePlural: Step Visibilities
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 93f3412d-a5c8-4431-9348-33c14568895b
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: f65dd2ac-fb24-4b63-9538-3e2ef0a7b273
+    code: BUSINESS
+    Name:
+      text: Business
+  - id: 61357d55-4210-4325-a14b-9a545218aef5
+    code: SYSTEM
+    Name:
+      text: System

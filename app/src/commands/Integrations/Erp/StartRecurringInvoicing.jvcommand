@@ -1,0 +1,19 @@
+title:
+  text: Start recurring invoicing
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var deal = model.Entity;
+
+      var result = GuardedActions.Invoice(db, ctx, deal, ErpOperations.InvoiceRecurring);
+      return new CommandResult(result.Success, result.Message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => (GuardedActions.CanOn(db, ctx, Permission.InvoiceIssue, model.Entity)) && Scope.CanUse(db, ctx, model.Entity)

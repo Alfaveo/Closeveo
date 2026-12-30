@@ -1,0 +1,164 @@
+entity: SalesOrder
+entityPage: Detail
+address: order-detail
+elements:
+  - type: PageHeader
+    title: (o, db, ctx) => o.Kind.Name + " " + o.Number
+    subtitle: (o, db, ctx) => SalesOrders.Subtitle(o)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Deal detail
+        entity: (o, db, ctx) => o.Deal
+        icon: ArrowLeft
+        label:
+          text: Deal
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Number
+            - type: Field
+              property: OrderDate
+            - type: Field
+              property: Kind
+          - - type: Field
+              property: EndCustomer
+              options: (o, db, ctx) => Scope.Companies(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: Territory
+              options: (o, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: ServicedUnit
+              visible: (o, db, ctx) => o.Kind == OrderKind.SERVICE
+              options: (o, db, ctx) => Scope.Machines(db.MachineSet, db, ctx).Where(m => o.Deal != null && m.Partner == o.Deal.Company).OrderBy(x => x.SerialNumber)
+              optionLabel: '(u) => u.ModelName + " · " + (u.SerialNumber != "" ? u.SerialNumber : "no serial number") + " · " + u.InstallationPlace'
+          - - type: Field
+              property: Source
+              enabled: false
+            - type: Field
+              property: ExternalId
+            - type: Field
+              property: Attachment
+      - type: Field
+        property: Note
+      - type: SectionHeader
+        margin:
+          top: Lg
+        title:
+          text: Lines
+        actions:
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: SalesOrderLine create
+            openTarget: Modal
+            visible: (o, db, ctx) => Access.MayWrite(ctx, db)
+            icon: Create
+            label:
+              text: Add line
+            parameters:
+              SalesOrder: (o, db, ctx) => o
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 15
+        dataSource: (o, db, ctx) => db.SalesOrderLineSet.Where(l => l.SalesOrder == o)
+        entity: SalesOrderLine
+        editMode: AlwaysVisible
+        columns:
+          - type: Editor
+            name: DealItem
+            label:
+              text: Deal item
+            property: DealItem
+            options: (line, db, ctx) => db.DealItemSet.Where(i => i.Deal == line.SalesOrder.Deal).OrderBy(i => i.Order)
+          - type: Editor
+            name: Name
+            label:
+              text: Name
+            property: Name
+          - type: Editor
+            name: Count
+            label:
+              text: Quantity
+            property: Count
+            summaryType: Sum
+          - type: Editor
+            name: Unit
+            label:
+              text: Unit
+            property: Unit
+          - type: Editor
+            name: Price
+            label:
+              text: Unit price
+            property: Price
+          - type: Decimal
+            name: Total
+            label:
+              text: Total
+            value: (line, o, db, ctx) => line.Price * line.Count
+            summaryType: Sum
+          - type: Text
+            name: Product
+            label:
+              text: Product
+            value: '(line, o, db, ctx) => line.Product != null ? line.Product.Name : ""'
+          - type: Action
+            name: Actions
+            actions:
+              - actionType: EntityDelete
+                icon: Delete
+                visible: (line, o, db, ctx) => Access.MayWrite(ctx, db)
+        density: Comfortable
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 15
+        label:
+          text: Delivered units
+        margin:
+          top: Lg
+        visible: (o, db, ctx) => o.Kind == OrderKind.ORDER && MachineUtils.Enabled(db, ctx)
+        dataSource: (o, db, ctx) => Scope.Machines(db.MachineSet, db, ctx).Where(m => m.SalesOrder == o)
+        entity: Machine
+        editMode: AlwaysVisible
+        columns:
+          - type: Entity
+            name: Unit
+            label:
+              text: Delivered unit
+            value: (m, o, db, ctx) => m
+            display: (m, o, db, ctx) => m.ModelName
+            customSort: (m, o, db, ctx) => m.ModelName
+            detailPage: Machine detail
+          - type: Editor
+            name: SerialNumber
+            label:
+              text: Serial number
+            property: SerialNumber
+          - type: Editor
+            name: InstallationPlace
+            label:
+              text: Installation place
+            property: InstallationPlace
+        density: Comfortable
+      - type: Field
+        property: Reading
+        margin:
+          top: Lg
+        enabled: false
+        visible: (o, db, ctx) => !string.IsNullOrWhiteSpace(o.Reading)
+accessCondition: (o, db, ctx) => Scope.CanView(db, ctx, o)
+modalWindowSize: Large

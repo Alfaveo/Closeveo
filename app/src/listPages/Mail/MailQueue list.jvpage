@@ -1,0 +1,69 @@
+address: mailqueue-list
+elements:
+  - type: PageHeader
+    title:
+      text: Mail Queues
+    visual:
+      type: Icon
+      icon: EnvelopeSquare
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    autoRefresh: true
+    pageSize: 15
+    dataSource: "(_, db, ctx) => Operator.Is(db, ctx) ? db.MailQueueSet : Scope.MailQueue(db.MailQueueSet, db, ctx)"
+    entity: MailQueue
+    defaultSortColumn: ScheduledFor
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: MailQueue
+        label:
+          text: Mail Queue
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: MailQueue detail
+      - type: Text
+        name: MailQueueState
+        label:
+          text: Mail Queue State
+        value: (mailQueue, model, db, ctx) => mailQueue.MailQueueState.Name
+      - type: Text
+        name: Recipient
+        label:
+          text: Recipient
+        value: (mailQueue, model, db, ctx) => mailQueue.Recipient
+      - type: Text
+        name: ScheduledFor
+        label:
+          text: Scheduled For
+        value: (mailQueue, model, db, ctx) => mailQueue.ScheduledFor.ToShortDateString()+ " " + mailQueue.ScheduledFor.ToShortTimeString()
+        customSort: (mailQueue, model, db, ctx) => mailQueue.ScheduledFor
+      - type: Text
+        name: SentAt
+        label:
+          text: Sent At
+        value: '(mailQueue, model, db, ctx) => mailQueue.SentAt.HasValue ? mailQueue.SentAt.Value.ToShortDateString()+ " " + mailQueue.SentAt.Value.ToShortTimeString() : ""'
+        customSort: (mailQueue, model, db, ctx) => mailQueue.SentAt
+      - type: Text
+        name: Subject
+        label:
+          text: Subject
+        value: (mailQueue, model, db, ctx) => mailQueue.Subject
+      - type: Entity
+        name: Activity
+        label:
+          text: Activity
+        value: (mailQueue, model, db, ctx) => mailQueue.Activity
+        display: (mailQueue, model, db, ctx) => mailQueue.Activity.Name
+        detailPage: Activity detail
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

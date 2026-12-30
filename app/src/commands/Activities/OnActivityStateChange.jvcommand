@@ -1,0 +1,17 @@
+title:
+  text: On Activity State Change
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var activity = model.Entity;
+
+      ActivityChain.HandleStateChange(db, activity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity

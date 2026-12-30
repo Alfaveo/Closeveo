@@ -1,0 +1,18 @@
+entity: Tag
+entityPage: Detail
+address: tag-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => App.Translations.DokumentyUi.Tag + " · " + item.AppliesTo.Name
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Tag
+        sharedView: Tag view
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

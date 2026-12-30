@@ -1,0 +1,41 @@
+@namespace AppTemplates
+@model System.Object
+
+@{
+ var model = (TemplateObject.ProductTemplate)Model;
+
+   var templateBody = model.Body;
+   var product = model.Product;
+    var productCSSFileUrl = "";
+
+        if (product != null) {
+             productCSSFileUrl =  ProductSettings.CssUrl(product);
+
+            var productLogoUrl = ProductSettings.LogoUrl(product);
+
+                var referencesLogoUrl = ProductSettings.RefLogoUrl(product);
+
+            templateBody = templateBody
+
+                .Replace("{{product_logo_url}}", productLogoUrl)
+                .Replace("{{references_logo_url}}", referencesLogoUrl);
+        }
+
+
+
+    if (templateBody != null && templateBody.Contains("{{provider_signature_url}}")) {
+        templateBody = System.Text.RegularExpressions.Regex.Replace(templateBody,
+            "<img\\b[^>]*\\{\\{provider_signature_url\\}\\}[^>]*>", "",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        templateBody = templateBody.Replace("{{provider_signature_url}}", "");
+    }
+
+		<text>
+
+
+<link rel="stylesheet" href="@(productCSSFileUrl)">
+
+@(Html.Raw(templateBody))</text>
+
+	}
+}

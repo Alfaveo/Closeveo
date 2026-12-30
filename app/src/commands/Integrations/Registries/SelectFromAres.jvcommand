@@ -1,0 +1,14 @@
+title:
+  text: Select From Ares
+code: |-
+  (model, db, ctx) =>
+  {
+
+      CompanyRegistryActions.Select(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: AresCompany
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

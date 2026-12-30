@@ -1,0 +1,22 @@
+title:
+  text: Read the order (AI)
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var reading = OrderReadingUtils.Read(db, ctx, model.Deal, model.Attachment);
+      return new RedirectResult(App.Urls.Pages.OrderReading_detail.Generate(reading), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Deal
+    - type: DirectNullable
+      name: Attachment
+      entity: Attachment
+      defaultLabel:
+        text: Order file
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Deal, model.Attachment) && (model.Deal == null || Scope.CanViewDeal(db, ctx, model.Deal)) && (model.Attachment == null || Scope.CanViewAttachment(db, ctx, model.Attachment))

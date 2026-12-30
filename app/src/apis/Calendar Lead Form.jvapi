@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Calendar Lead Form
+    endpointName: calendar-lead-form
+    command: CalendarLeadForm
+    authentication: Custom
+    allowedUsers:
+      - System
+    customAuthentication: cal.com webhook (signed)
+    modelMapping: MapBodyText
+    modelMappingAttribute: Payload

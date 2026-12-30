@@ -1,0 +1,38 @@
+title:
+  text: Create Linked Deal
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var linked = DealUtils.EnsureLinkedDeal(db, model?.SourceDeal, model?.Product,
+          UserUtils.CurrentAppUser(db, ctx.User), tier: model?.PriceTier, notice: out var notice);
+
+      DealUtils.EnsureItemOf(db, linked, model?.PriceItem);
+
+      App.Log.Info($"CreateLinkedDeal: {notice}");
+      return new RedirectResult(App.Urls.Pages.Deal_detail.Generate(linked.Id), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: SourceDeal
+      entity: Deal
+      defaultLabel:
+        text: Source Deal
+    - type: DirectNullable
+      name: Product
+      entity: Product
+      defaultLabel:
+        text: Product
+    - type: DirectNullable
+      name: PriceTier
+      entity: PriceTier
+      defaultLabel:
+        text: Price Tier
+    - type: DirectNullable
+      name: PriceItem
+      entity: PriceItem
+      defaultLabel:
+        text: Price list item
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.SourceDeal, model.Product, model.PriceTier, model.PriceItem) && (model.SourceDeal == null || Scope.CanViewDeal(db, ctx, model.SourceDeal))

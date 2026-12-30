@@ -1,0 +1,65 @@
+displayName: Activity meeting
+displayNamePlural: Activity meetings
+attributes:
+  - type: String
+    id: 294038de-989f-4478-a2be-80b070ea7ae8
+    name: MeetingCalendarId
+    stringKind: Plain
+    defaultLabel:
+      text: Meeting Calendar Id
+  - type: String
+    id: fa847777-3b34-4d7e-aafd-681a7ba97cf7
+    name: MeetingExternalEventId
+    stringKind: Plain
+    defaultLabel:
+      text: Meeting External Event Id
+  - type: String
+    id: 2eba3909-732b-48b4-bb2f-e9b23ed3778b
+    name: MeetingLocationText
+    stringKind: Plain
+    defaultLabel:
+      text: Meeting Location Text
+  - type: String
+    id: ba19ee66-9b6b-4a8e-956c-ac7cba9ba1a2
+    name: MeetingOnlineUrl
+    stringKind: Plain
+    defaultLabel:
+      text: Meeting Online Url
+  - type: String
+    id: 7ac81eb9-11b2-4b80-a288-cb624e16c89e
+    name: MeetingConferenceId
+    stringKind: Plain
+    defaultLabel:
+      text: Meeting Conference Id
+  - type: Bool
+    id: c7bf9fbd-34cf-4460-9d35-188bb43019d3
+    name: MeetingTranscriptComplete
+    defaultLabel:
+      text: Meeting Transcript Complete
+  - type: String
+    id: e4193ad0-7be8-43fe-95fa-bc7827c2c0bc
+    name: MeetingId
+    stringKind: Plain
+    defaultLabel:
+      text: Meeting ID
+  - type: String
+    id: e6df3df1-3c54-49d3-ba5f-eb0f9d4308c9
+    name: MeetingOwner
+    stringKind: Plain
+    defaultLabel:
+      text: Meeting Owner
+references:
+  - type: Codebook
+    id: 994d6070-db2e-4887-947b-c87c48d5ce6e
+    name: MeetingProvider
+    codebook: ActivityMeetingProvider
+    defaultCodebookEntry: Microsoft
+    defaultLabel:
+      text: Meeting Provider
+  - type: Codebook
+    id: 880d1b71-ab19-4495-bc67-ddbf6bf77d85
+    name: MeetingConference
+    codebook: VideoConference
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Meeting Conference

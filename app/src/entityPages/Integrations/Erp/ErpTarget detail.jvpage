@@ -1,0 +1,27 @@
+entity: ErpTarget
+entityPage: Detail
+address: erptarget-detail
+elements:
+  - type: PageHeader
+    title: (erpTarget, db, ctx) => erpTarget.Name
+    subtitle: (erpTarget, db, ctx) => SettingsUi.ErpTargetSubtitle(erpTarget)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (erpTarget, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: ErpTarget
+        sharedView: ErpTarget view
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item) && Access.CanOn(ctx, db, Permission.IntegrationsManage, item.Tenant)
+modalWindowSize: Medium

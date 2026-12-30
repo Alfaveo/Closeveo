@@ -1,0 +1,28 @@
+command: CreateTenantInvite
+elements:
+  - type: PageHeader
+    title:
+      text: Invite a person
+    subtitle: (model, db, ctx) => FormsUi.CurrentTenant(db, ctx)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Invite
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Email
+          - - type: Field
+              property: Name
+      - type: Field
+        property: Role
+      - type: Field
+        property: ClaimProfile
+        label:
+          text: Claim profile
+        visible: (model, db, ctx) => Operator.Is(db, ctx)
+modalWindowSize: Medium

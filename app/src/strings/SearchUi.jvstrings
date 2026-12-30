@@ -1,0 +1,11 @@
+translations:
+  - name: Deal
+    default: Deal
+  - name: Contact
+    default: Contact
+  - name: Company
+    default: Company
+  - name: Order
+    default: Order
+  - name: Machine
+    default: Delivered unit

@@ -1,0 +1,243 @@
+address: standalone/inquiries
+wide: true
+elements:
+  - type: PageHeader
+    title:
+      text: Inquiries
+    visual:
+      type: Icon
+      icon: Bullseye
+    endActions:
+      - type: Button
+        action: OpenPage
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db) && !TenantAdmin.ImportsInSettings(db, ctx)
+        style: Secondary
+        page: InquiryImportJob list
+        icon: History
+        label:
+          text: Import history
+      - type: Button
+        action: OpenPage
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+        style: Primary
+        page: CreateNewInquiry
+        openTarget: Modal
+        label:
+          text: New inquiry
+        icon: Create
+  - type: TabContainer
+    tabs:
+      - label:
+          text: My inquiries
+        elements:
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            dataSource: (m, db, ctx) => Scope.MyDeals(db.DealSet, db, ctx).Where(d => d.DealStage == DealStage._0NONE)
+            entity: Deal
+            defaultSortColumn: DateCreated
+            defaultSortDirection: Desc
+            columns:
+              - type: Entity
+                name: Deal
+                label:
+                  text: Inquiry
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: Deal detail
+              - type: Entity
+                name: Contact
+                label:
+                  text: Contact
+                value: (deal, model, db, ctx) => deal.Contact
+                display: (deal, model, db, ctx) => $"{deal.Contact.Name} {deal.Contact.Surname}"
+                detailPage: Contact detail
+              - type: Entity
+                name: Company
+                label:
+                  text: Company
+                value: (deal, model, db, ctx) => deal.Company
+                display: (deal, model, db, ctx) => deal.Company.Name
+                detailPage: Company detail
+              - type: Entity
+                name: Source
+                label:
+                  text: Source
+                value: (deal, model, db, ctx) => deal.InquirySource
+                display: (deal, model, db, ctx) => deal.InquirySource.Name
+                detailPage: InquirySource detail
+              - type: Text
+                name: SourceDetail
+                label:
+                  text: Source detail
+                value: (deal, model, db, ctx) => deal.SourceDetail
+              - type: Text
+                name: Product
+                label:
+                  text: Product
+                value: '(deal, model, db, ctx) => deal.Product != null ? deal.Product.Name : ""'
+                customSort: (deal, model, db, ctx) => deal.Product.Name
+              - type: Text
+                name: DateCreated
+                label:
+                  text: Received
+                value: (deal, model, db, ctx) => deal.DateCreated.ToString("d. M. yyyy")
+                customSort: (deal, model, db, ctx) => deal.DateCreated
+            highlights:
+              - name:
+                  text: No step planned
+                shading: Warning
+                when: (deal, model, db, ctx) => !deal.Activities.Any(a => (a.ActivityState == ActivityState.NEW || a.ActivityState == ActivityState.AI) && (a.StepVisibility == null || a.StepVisibility != StepVisibility.SYSTEM)) && !db.GeneratedDocumentSet.Where(g => g.Deal != null && g.DocumentStatus == DocumentStatus.NEW).Select(g => g.Deal.Id).Contains(deal.Id)
+            filters:
+              - name: Name
+                label:
+                  text: Name
+                constraint: Contains
+                value: (deal) => deal.Name
+              - name: InquirySource
+                label:
+                  text: Source
+                constraint: AnyOf
+                value: (deal) => deal.InquirySource
+              - name: Product
+                label:
+                  text: Product
+                constraint: AnyOf
+                value: (deal) => deal.Product
+              - name: Company
+                label:
+                  text: Company
+                constraint: AnyOf
+                value: (deal) => deal.Company
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Name
+                      - type: Field
+                        property: Company
+                        options: (filter, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+                    - - type: Field
+                        property: InquirySource
+                        options: (filter, db, ctx) => Scope.InquirySources(db.InquirySourceSet, db, ctx).OrderBy(x => x.Name)
+                      - type: Field
+                        property: Product
+                        options: (filter, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+      - label:
+          text: All inquiries
+        elements:
+          - type: DataGrid
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            dataSource: (m, db, ctx) => Scope.Deals(db.DealSet, db, ctx).Where(d => d.DealStage == DealStage._0NONE)
+            entity: Deal
+            defaultSortColumn: DateCreated
+            defaultSortDirection: Desc
+            columns:
+              - type: Entity
+                name: Deal
+                label:
+                  text: Inquiry
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => item.Name
+                detailPage: Deal detail
+              - type: Entity
+                name: Contact
+                label:
+                  text: Contact
+                value: (deal, model, db, ctx) => deal.Contact
+                display: (deal, model, db, ctx) => $"{deal.Contact.Name} {deal.Contact.Surname}"
+                detailPage: Contact detail
+              - type: Entity
+                name: Company
+                label:
+                  text: Company
+                value: (deal, model, db, ctx) => deal.Company
+                display: (deal, model, db, ctx) => deal.Company.Name
+                detailPage: Company detail
+              - type: Entity
+                name: Source
+                label:
+                  text: Source
+                value: (deal, model, db, ctx) => deal.InquirySource
+                display: (deal, model, db, ctx) => deal.InquirySource.Name
+                detailPage: InquirySource detail
+              - type: Text
+                name: SourceDetail
+                label:
+                  text: Source detail
+                value: (deal, model, db, ctx) => deal.SourceDetail
+              - type: Text
+                name: Product
+                label:
+                  text: Product
+                value: '(deal, model, db, ctx) => deal.Product != null ? deal.Product.Name : ""'
+                customSort: (deal, model, db, ctx) => deal.Product.Name
+              - type: Entity
+                name: Owner
+                label:
+                  text: Owner
+                value: (deal, model, db, ctx) => deal.Owner
+                display: (deal, model, db, ctx) => deal.Owner.Name
+                detailPage: User detail
+              - type: Text
+                name: DateCreated
+                label:
+                  text: Received
+                value: (deal, model, db, ctx) => deal.DateCreated.ToString("d. M. yyyy")
+                customSort: (deal, model, db, ctx) => deal.DateCreated
+            highlights:
+              - name:
+                  text: No step planned
+                shading: Warning
+                when: (deal, model, db, ctx) => !deal.Activities.Any(a => (a.ActivityState == ActivityState.NEW || a.ActivityState == ActivityState.AI) && (a.StepVisibility == null || a.StepVisibility != StepVisibility.SYSTEM)) && !db.GeneratedDocumentSet.Where(g => g.Deal != null && g.DocumentStatus == DocumentStatus.NEW).Select(g => g.Deal.Id).Contains(deal.Id)
+            filters:
+              - name: Name
+                label:
+                  text: Name
+                constraint: Contains
+                value: (deal) => deal.Name
+              - name: Owner
+                label:
+                  text: Owner
+                constraint: AnyOf
+                value: (deal) => deal.Owner
+              - name: InquirySource
+                label:
+                  text: Source
+                constraint: AnyOf
+                value: (deal) => deal.InquirySource
+              - name: Product
+                label:
+                  text: Product
+                constraint: AnyOf
+                value: (deal) => deal.Product
+              - name: Company
+                label:
+                  text: Company
+                constraint: AnyOf
+                value: (deal) => deal.Company
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Name
+                      - type: Field
+                        property: Owner
+                        options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                    - - type: Field
+                        property: Company
+                        options: (filter, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+                      - type: Field
+                        property: InquirySource
+                        options: (filter, db, ctx) => Scope.InquirySources(db.InquirySourceSet, db, ctx).OrderBy(x => x.Name)
+                    - - type: Field
+                        property: Product
+                        options: (filter, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+accessCondition: (model, db, ctx) => TenantAdmin.HasTenant(db, ctx)

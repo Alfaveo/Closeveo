@@ -1,0 +1,21 @@
+entity: DocumentType
+entityPage: Create
+address: documenttype-create
+elements:
+  - type: PageHeader
+    title:
+      text: New document type
+    visual:
+      type: Icon
+      icon: BlankFile
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: DocumentType detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: DocumentType
+        sharedView: DocumentType view
+modalWindowSize: Small

@@ -1,0 +1,31 @@
+entity: Establishment
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Establishment
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: Type
+          - - type: Field
+              property: Company
+              options: (establishment, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: Closed
+      - type: SectionHeader
+        title:
+          text: Address
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Street
+            - type: Field
+              property: ZIP
+          - - type: Field
+              property: City
+            - type: Field
+              property: Country

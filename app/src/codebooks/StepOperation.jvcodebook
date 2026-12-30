@@ -1,0 +1,65 @@
+id: 274da453-ace9-4295-81e3-a59a2debe207
+displayName: Step Operation
+displayNamePlural: Step Operations
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 7e7a966d-b685-48f6-bb37-ad5cd52e6b90
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 53e8c5c5-2261-4553-b363-5b745d6a321e
+    name: Description
+    stringKind: Plain
+    defaultLabel:
+      text: Description
+entries:
+  - id: ef1a21ea-f42b-473f-a458-474a97c665b4
+    code: API_CALL
+    Name:
+      text: API call
+    Description:
+      text: Calls an ERP operation (erp://<TARGET|auto>/) from DefaultActivity.ApiUrl; options in ApiPayload.
+  - id: 45a75646-65fa-4040-b928-c3468537a253
+    code: AI_WRITE
+    Name:
+      text: AI write
+    Description:
+      text: AI writes text from the step input using the Output prompt; the text is the step's output (Activity summary).
+  - id: 49fe4e62-9c8b-431c-99b7-06359d527e24
+    code: DOCUMENT_FILL
+    Name:
+      text: Document fill
+    Description:
+      text: No longer used for new steps. A document is created by a rule (Next documents) or with New document on the deal, and it is set up on its document template. The old document steps are archived and kept for the history.
+  - id: 2fe882fc-87ad-4d66-b9f8-9d2293efc98e
+    code: PROPAGATE_DEAL_DESCRIPTION
+    Name:
+      text: Propagate to deal description
+    Description:
+      text: Regenerates the deal description from all evidence (no Output prompt) or writes the AI text from the Output prompt into it.
+  - id: 2cf3dd05-d3a5-4c4c-9d89-7395329b5e5f
+    code: DELETE1
+    Name:
+      text: DELETE
+    Description:
+      text: ""
+  - id: 5026c49a-6db5-49ca-bf31-1dc4026c0986
+    code: AI_ASSESSMENT
+    Name:
+      text: AI assessment
+    Description:
+      text: AI assesses the call from the script, the rep's captured values and the transcript. The rep reads and closes it - closing is the read-confirmation, so it never auto-completes.
+  - id: a313d690-6df8-4f10-af33-2d2f85a14273
+    code: AI_COMMITMENTS
+    Name:
+      text: AI commitments
+    Description:
+      text: AI reads the call and turns what the rep promised (an NDA, an offer, a call on Tuesday) into follow-up activities.
+  - id: c70df3c3-b096-4170-8c5b-dde50bd211b4
+    code: NONE
+    Name:
+      text: None
+    Description:
+      text: "Plain activity (call, task, e-mail). Nothing runs automatically; the Input prompt may still write the description. "

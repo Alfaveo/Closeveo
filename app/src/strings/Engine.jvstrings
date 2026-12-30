@@ -1,0 +1,239 @@
+translations:
+  - name: TransientAiFailure
+    default: Temporary AI service failure, the step is retried automatically.
+  - name: StepFailed
+    default: "Step execution failed: {0}"
+  - name: AbandonedNotice
+    default: The AI did not finish preparing this activity, so it is yours now with the text it had. Use Regenerate with AI to try again.
+  - name: HourlyAgentFinished
+    default: Hourly agent finished.
+  - name: QueueDrained
+    default: Engine queue drained.
+  - name: ResearchQueueDrained
+    default: Research queue drained.
+  - name: ApiStepHasDealRun
+    default: The API step has no deal to run on.
+  - name: StepAsksMakejProjectBut
+    default: The step asks Makej for a project, but the deal's tenant has no Makej target (an ERP target with adapter MAKEJ, or a tenant integration MAKEJ).
+  - name: DealNeedsApplicationMakejBut
+    default: The deal needs an application in Makej, but its tenant has no Makej target (an ERP target with adapter MAKEJ, or a tenant integration MAKEJ).
+  - name: ApiCallNamesErpTarget2
+    default: API call names the ERP target '{0}', which does not exist (ERP Targets page).
+  - name: WaitingPersonSConfirmationConfirm
+    default: waiting for a person's confirmation (Confirm API step)
+  - name: ThereActivity
+    default: There is no activity.
+  - name: StepNewHasAlreadyRun
+    default: The step is {0}, not NEW - it has already run.
+  - name: DispatcherDoesKnowKind
+    default: The dispatcher does not know the kind '{0}'.
+  - name: GaveUpAfterAttempts
+    default: "Gave up after {0} attempts: {1}"
+  - name: ActivityLongerExists
+    default: The activity no longer exists.
+  - name: DispatcherDoesKnowCommand
+    default: The dispatcher does not know the command '{0}'.
+  - name: SkippedActivityCancelled
+    default: "skipped: the activity is cancelled"
+  - name: GaveUpAfterAttempts5
+    default: "Gave up after {0} attempts: {1}"
+  - name: DispatcherDoesKnowCallEvidence
+    default: The dispatcher does not know the call-evidence operation '{0}'.
+  - name: SkippedActivityAlreadyFinished
+    default: "skipped: the activity is already finished"
+  - name: DescriptionWritten
+    default: description written
+  - name: NothingWrite
+    default: nothing to write
+  - name: LossWinReasonWritten
+    default: loss/win reason written
+  - name: NothingWriteDealDecided
+    default: nothing to write (the deal is not decided)
+  - name: DispatcherDoesKnowDescribeOperation
+    default: The dispatcher does not know the describe operation '{0}'.
+  - name: ActivityCancelled
+    default: Activity is cancelled.
+  - name: ActivityNew
+    default: The activity is not NEW.
+  - name: InputUnchanged
+    default: Input unchanged.
+  - name: OperationSupportedCode
+    default: Operation '{0}' is not supported by the code.
+  - name: StepHasOperationButOutput
+    default: Step has operation {0} but no Output prompt selected.
+  - name: ModelReturnedEmptyResponse
+    default: The model returned an empty response.
+  - name: StepPropagatesDealDescriptionBut
+    default: The step propagates to the deal description, but the activity has no deal.
+  - name: CommitmentsStepHasCallBefore
+    default: The commitments step has no call before it.
+  - name: CommitmentsStepHasDealWork
+    default: The commitments step has no deal to work on.
+  - name: DocumentCannotGeneratedAfterOne
+    default: "The document cannot be generated (after one retry): {0}"
+  - name: DocumentCannotGenerated
+    default: "The document cannot be generated: {0}"
+  - name: BriefCouldWrittenModelReturned
+    default: "The brief could not be written: the model returned an empty response."
+  - name: RendererReturnedEmptyPdf
+    default: the renderer returned an empty PDF
+  - name: FailedAssignDocumentNumberPrefix
+    default: Failed to assign a document number for prefix '{0}'.
+  - name: ApiStepsCouldCheckedAgainst
+    default: API steps could not be checked against the ERP targets ({0}).
+  - name: ArchivedUsedPickLivePrompt
+    default: "'{0}': {1} '{2}' is ARCHIVED — it is not used; pick a live prompt or clear the slot."
+  - name: OperationFailed
+    default: The operation failed.
+  - name: ModelCallFailed
+    default: The model call failed.
+  - name: RetryAfter
+    default: "retry {0} after: {1}"
+  - name: NotAStepPrefix
+    default: "not a step: {0}"
+  - name: ResumedAfterRestart
+    default: resumed after a restart
+  - name: InputArrivedRequeued
+    default: input arrived without an event - re-queued by the tick
+  - name: RetryOfAfter
+    default: "retry {0} of {1} after: {2}"
+  - name: EngineRetries
+    default: The engine retries.
+  - name: ApiNeedsUrl
+    default: API call needs an Api URL of the form {0}<TARGET|auto>/<operation> - '{1}' is not one.
+  - name: ApiUnknownOperation
+    default: "API call: unknown operation '{0}' - one of {1}."
+  - name: ApiOptionsInvalid
+    default: "API call: the options in Api Payload are not valid - {0}."
+  - name: ApiNeedsProduct
+    default: "API call {0} runs on the product: the step needs a Product."
+  - name: ErpTargetCouldRead
+    default: "'{0}': the ERP target could not be read ({1})."
+  - name: ApiCallNamesErpTarget
+    default: "'{0}': API call names the ERP target '{1}', which does not exist (ERP Targets page)."
+  - name: ApiCallNeedsButTarget
+    default: "'{0}': API call {1} needs {2}, but the target {3} cannot do that."
+  - name: ApiWaitingConfirmation
+    default: "Waiting for confirmation: {0} Use Confirm API step on the activity."
+  - name: ApiNotApiStep
+    default: The activity is not an API step.
+  - name: ApiStepFailed
+    default: The API step failed.
+  - name: FormOutputSummary
+    default: Output → Activity summary of this activity (always; there is no other output slot).
+  - name: FormNothingWritten
+    default: Nothing is written to the Activity summary automatically.
+  - name: FormAi
+    default: "AI: {0}"
+  - name: FormInputPrompt
+    default: the Input prompt runs when the activity is created (writes the description)
+  - name: FormInputPromptEdits
+    default: the Input prompt runs when the activity is created (writes the description) as edit blocks
+  - name: FormOutputPrompt
+    default: the Output prompt runs in the step
+  - name: FormNoPrompt
+    default: no prompt is set, no model runs.
+  - name: ConfigurationCouldChecked
+    default: "The configuration could not be checked: {0}"
+  - name: FormStepInputIgnored
+    default: Step input '{0}' is set, but a plain activity has no step input.
+  - name: FormAutoCompleteIgnored
+    default: Auto complete has no effect on a plain activity.
+  - name: FormDocumentTemplateIgnored
+    default: Document template '{0}' is pinned, but only Document fill uses it.
+  - name: FormOutputPromptIgnored
+    default: Output prompt '{0}' never runs on a plain activity.
+  - name: FormInputPromptIgnored
+    default: Input prompt '{0}' never runs on a {1} template - description personalization only happens for calls, meetings, tasks, outgoing e-mails and Document fill steps.
+  - name: FormEditsWithoutPrompt
+    default: Personalize by edits is on, but there is no Input prompt to run in edit mode.
+  - name: FormSubjectPlaceholder
+    default: The e-mail subject contains the placeholder '{0}' that no renderer fills - use a token such as {{{{company.Name}}}}, {{{{contact.FirstName}}}} or {{{{deal.Name}}}} instead.
+  - name: LintPurposeTranscript
+    default: the call transcript
+  - name: LintPurposeSummary
+    default: the call summary
+  - name: LintPurposeActivityChat
+    default: the AI chat over an activity's script
+  - name: LintPurposeDocumentChat
+    default: the AI chat over a document
+  - name: LintPurposeDeal
+    default: the deal description of a product without its own Deal Summary Prompt
+  - name: LintPurposeDescription
+    default: a call, meeting or task template without an Input Prompt
+  - name: LintPurposeEmailOut
+    default: an e-mail template without an Input Prompt
+  - name: LintPurposeInquiryIdentity
+    default: the identity of an inquiry (contact and company from a call)
+  - name: LintPurposeWidgetBackfill
+    default: the call-script values from the call
+  - name: LintPurposeNextMeetingDate
+    default: the date of the next meeting
+  - name: LintPurposeNameSpelling
+    default: the CRM spelling rule added to every activity generation
+  - name: LintPurposeTranscriptSpeakers
+    default: the speaker roles added to the transcription
+  - name: LintPurposeTranscriptSpelling
+    default: the name spelling added to the transcription
+  - name: LintPurposeTranscriptVoices
+    default: naming the speakers of a transcript made by a speech-to-text model
+  - name: LintPurposeNotesEvidence
+    default: the notice that the evidence is the seller's notes, not a transcript
+  - name: LintPurposeOutcomeMeanings
+    default: what each outcome means for the follow-up script or e-mail
+  - name: LintTemplateUnchecked
+    default: "'{0}': the template could not be checked - it carries a value the code does not know ({1}). Import the migrated settings."
+  - name: LintUnknownTokens
+    default: "'{0}': the e-mail subject uses unknown token(s) {1} - they reach the customer as [token]."
+  - name: LintImplicitNoType
+    default: "'{0}': Implicit Step without Implicit After Type - the step will never be created."
+  - name: LintImplicitOwnType
+    default: "'{0}': Implicit After Type contains the step's own type - the step would chain after itself (the engine blocks it, but the configuration is still wrong)."
+  - name: LintNoRule
+    default: "'{0}': no rule names this step template and it is not implicit - it can only be created manually (intended for NDA, otherwise a dead branch)."
+  - name: LintRootCurrency
+    default: Product '{0}' has no parent but its currency is 'From parent product' - set a currency.
+  - name: LintTooDeep
+    default: Product '{0}' sits {1} or more levels deep, or its parents form a cycle.
+  - name: LintDefaultPromptUnchecked
+    default: Default prompt for {0} could not be checked ({1}).
+  - name: LintModelsUnchecked
+    default: AI Models could not be checked ({0}).
+  - name: LintPromptNoModel
+    default: Prompt '{0}' has no AI Model - every call on it fails. Pick an AI Model on the prompt.
+  - name: LintPromptsUnchecked
+    default: Prompts could not be checked for a missing AI Model ({0}).
+  - name: LintModelEmpty
+    default: AI Model '{0}' has no model
+  - name: LintModelNoPrefix
+    default: AI Model '{0}' has the model '{1}' without the provider prefix
+  - name: LintModelFix
+    default: set the gateway name, e.g. gemini/gemini-3.7-flash or anthropic/claude-opus-5-5.
+  - name: LintModelUnused
+    default: "{0} (no prompt uses it); {1}"
+  - name: LintModelFails
+    default: "{0} - every prompt on it fails; {1}"
+  - name: LintDocAmount
+    default: "Document template '{0}': hardcoded amount outside the price block (\"{1}\") - prices belong to the price tier; the document gets them via data-price-block."
+  - name: LintScriptAmount
+    default: "'{0}': the script carries a hardcoded amount (\"{1}\") - prices belong to the price tier, not to the activity template."
+  - name: LintStrayRule
+    default: "Rule [{0}] has no owning template (stray row) - targets: {1}. Delete it."
+  - name: LintRuleArchived
+    default: Rule '{0}' [{1}] points to an ARCHIVED template '{2}' - the follow-up will never be created.
+  - name: LintSiblingNext
+    default: Rule '{0}' [NEXT] points to '{1}' of the sibling edition '{2}' - it is created only when the activity is qualified to that edition before NEXT. Intended for a screening; otherwise point the rule to a product-less or '{3}' variant.
+  - name: LintSiblingDropped
+    default: Rule '{0}' [{1}] points to '{2}' of the sibling edition '{3}' - it is dropped whenever the deal stays on '{4}', i.e. on every normal close. Point the rule to a product-less or '{4}' variant of it, or clear the product of '{2}'.
+  - name: LintRuleSelf
+    default: Step rule '{0}' [{1}] points to itself - the step closes itself and the chain would loop without a human.
+  - name: LintSummary
+    default: "Lint: {0} errors, {1} warnings."
+  - name: LintMore
+    default: … and {0} more (see the log).
+  - name: SkippedPrefix
+    default: "skipped: {0}"
+  - name: StepActivityMissing
+    default: Activity is missing.
+  - name: StepNoOperation
+    default: Template has no step operation.

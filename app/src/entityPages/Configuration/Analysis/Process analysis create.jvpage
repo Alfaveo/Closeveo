@@ -1,0 +1,18 @@
+entity: ProcessAnalysis
+entityPage: Create
+address: process-analysis-create
+elements:
+  - type: PageHeader
+    title:
+      text: New process analysis
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Process analysis detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: ProcessAnalysis
+        sharedView: Process analysis create view
+modalWindowSize: Medium

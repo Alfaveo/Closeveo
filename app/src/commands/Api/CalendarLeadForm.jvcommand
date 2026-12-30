@@ -1,0 +1,202 @@
+title:
+  text: Calendar Lead Form
+resultType: Any
+code: |-
+
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      ApiCalCom.CalWebhookDto webhook;
+      try
+      {
+          webhook = ApiCalCom.WebhookSerializer.Deserialize(model.Payload);
+      }
+      catch (Exception ex)
+      {
+          var unread = CalComIntake.PlaceUnparsed(db, model.Payload, ex.Message);
+          return new CommandResult(unread.Ok, unread.Message);
+      }
+
+      App.Log.Debug($"Cal.com webhook: event={webhook?.TriggerEvent}, uid={webhook?.Payload?.Uid}");
+
+      if (webhook?.Payload == null)
+      {
+          App.Log.Warning("Cal.com webhook: empty payload");
+          return new CommandResult(false, "Empty payload");
+      }
+
+      const string EventCreated = "BOOKING_CREATED";
+      const string EventCancelled = "BOOKING_CANCELLED";
+      const string EventRescheduled = "BOOKING_RESCHEDULED";
+
+      var trigger = (webhook.TriggerEvent ?? "").Trim();
+      if (trigger != EventCreated && trigger != EventCancelled && trigger != EventRescheduled)
+      {
+          App.Log.Warning($"Cal.com webhook: invalid trigger event: [{trigger}]");
+          return new CommandResult(false, "Invalid trigger event");
+      }
+
+      var p = webhook.Payload;
+
+      var externalId = (p.Uid ?? "").Trim();
+      WebhookHistory history = null!;
+
+      if (externalId != "")
+      {
+          var delivery = WebhookLog.Classify(db, WebhookLog.SourceCalCom, externalId, trigger);
+
+          if (delivery == WebhookLog.Delivery.Handled)
+          {
+              App.Log.Warning($"Cal.com webhook: booking {externalId} / {trigger} has already been processed, skipping the duplicate");
+              return new CommandResult(true, "Duplicate webhook");
+          }
+
+          if (delivery == WebhookLog.Delivery.InFlight)
+          {
+
+              App.Log.Warning($"Cal.com webhook: booking {externalId} / {trigger} is still being processed by another attempt, asking for a redelivery");
+              return new CommandResult(false, "Booking is still in flight");
+          }
+
+          if (WebhookLog.ExceededAttempts(db, WebhookLog.SourceCalCom, externalId, trigger))
+          {
+              App.Log.Warning($"Cal.com webhook: booking {externalId} / {trigger} exceeded the attempt limit");
+              return new CommandResult(false, "Booking exceeded limit");
+          }
+      }
+
+      string GetResponse(string key)
+          => (p.Responses != null && p.Responses.TryGetValue(key, out var r) && r != null) ? r.Value : null!;
+
+      var attendee = p.Attendees?.FirstOrDefault(a =>
+                          !string.Equals(a.Email, p.Organizer?.Email, StringComparison.OrdinalIgnoreCase))
+                      ?? p.Attendees?.FirstOrDefault();
+
+      var name = GetResponse("name") ?? attendee?.Name ?? "";
+      var email = GetResponse("email") ?? attendee?.Email ?? "";
+      var phone = GetResponse("smsReminderNumber") ?? p.SmsReminderNumber ?? attendee?.PhoneNumber ?? "";
+      var companyUrl = GetResponse("companyURL") ?? "";
+      var role = GetResponse("role") ?? "";
+      var companySize = GetResponse("companysize") ?? "";
+      var notes = GetResponse("notes") ?? p.AdditionalNotes ?? "";
+      var lang = attendee?.Language?.Locale ?? p.Organizer?.Language?.Locale ?? "";
+
+      if (string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(email) && string.IsNullOrWhiteSpace(phone))
+      {
+
+          var incomplete = CalComIntake.PlaceUnparsed(db, model.Payload, "attendee carries no name, e-mail or phone");
+          return new CommandResult(incomplete.Ok, incomplete.Message);
+      }
+
+      history = WebhookLog.Start(db, WebhookLog.SourceCalCom, externalId, trigger,
+          name: p.EventTitle ?? p.Title, payload: model.Payload, participants: email);
+
+      try
+      {
+
+          var offset = TimeSpan.FromMinutes(p.Organizer?.UtcOffset ?? 0);
+          var start = p.StartTime.ToOffset(offset);
+          var end = p.EndTime.ToOffset(offset);
+
+          var note = "";
+          note += $"Name: {name}" + Environment.NewLine;
+          note += $"E-mail: {email}" + Environment.NewLine;
+          note += $"Meeting: {p.EventTitle ?? p.Title}" + Environment.NewLine;
+          note += $"Date: {start:dd.MM.yyyy HH:mm} - {end:HH:mm}" + Environment.NewLine;
+          if (!string.IsNullOrWhiteSpace(role)) note += $"Role: {role}" + Environment.NewLine;
+          if (!string.IsNullOrWhiteSpace(companySize)) note += $"Company size: {companySize}" + Environment.NewLine;
+          if (!string.IsNullOrWhiteSpace(companyUrl)) note += $"Web: {companyUrl}" + Environment.NewLine;
+          if (!string.IsNullOrWhiteSpace(notes)) note += $"Notes: {notes}" + Environment.NewLine;
+          if (!string.IsNullOrWhiteSpace(p.Metadata?.VideoCallUrl)) note += $"Link: {p.Metadata.VideoCallUrl}" + Environment.NewLine;
+
+          var booking = new MeetingBookingUtils.BookingInfo
+          {
+              Start = start.DateTime,
+              End = end.DateTime,
+              Uid = externalId,
+              OnlineUrl = p.Metadata?.VideoCallUrl,
+              EventTitle = p.EventTitle ?? p.Title,
+              Note = note,
+          };
+
+          if (trigger == EventCancelled)
+          {
+              var cancelled = MeetingBookingUtils.ApplyCancellation(db, externalId, notes);
+              if (cancelled == null)
+              {
+                  App.Log.Warning($"Cal.com webhook: BOOKING_CANCELLED for {externalId}, but no activity carries that uid");
+                  WebhookLog.Finish(db, history, "Cancelled booking is not in the CRM");
+                  return new CommandResult(true, "Unknown booking cancelled");
+              }
+
+              MeetingBookingUtils.NotifyInboundOnDormantDeal(db, cancelled, cancelled.Deal);
+              WebhookLog.Finish(db, history, $"Cancelled: {cancelled!.Name}", cancelled);
+              return new CommandResult(true, "Cancelled");
+          }
+
+          if (trigger == EventRescheduled)
+          {
+
+              App.Log.Info($"Cal.com webhook: BOOKING_RESCHEDULED uid='{externalId}', {p.RescheduleRef()}");
+
+              var moved = MeetingBookingUtils.ApplyReschedule(db, p.PreviousUid(), booking);
+              if (moved != null)
+              {
+                  MeetingBookingUtils.NotifyInboundOnDormantDeal(db, moved, moved.Deal);
+                  WebhookLog.Finish(db, history, $"Rescheduled: {moved!.Name}", moved);
+                  return new CommandResult(true, "Rescheduled");
+              }
+
+              App.Log.Warning($"Cal.com webhook: BOOKING_RESCHEDULED for {externalId} matched no activity "
+                  + $"({p.RescheduleRef()}) — treating it as a new booking");
+          }
+
+          var eventSlug = (p.Type ?? "").Trim();
+
+          var setting = CalComIntake.SourceOf(db, eventSlug);
+
+          var placed = BookingIntake.Place(db, new BookingIntake.Request
+          {
+              Name = name,
+              Email = email,
+              Phone = phone,
+              CompanyWeb = companyUrl,
+              Source = $"Cal.com / {p.EventTitle ?? p.Type ?? ""}",
+              SourceDetail = p.EventTitle ?? p.Type ?? "",
+              Note = note,
+              Setting = setting,
+
+              Owner = CalComIntake.HostOf(db, p.Organizer?.Email),
+              Booking = booking,
+              Origin = "Cal.com webhook",
+          });
+
+          if (placed.Failed)
+          {
+              WebhookLog.Finish(db, history, WebhookLog.Error("No activity could be created for the booking"));
+              return new CommandResult(false, "Booking could not be recorded");
+          }
+
+          if (!placed.NewInquiry && placed.Activity != null)
+              SmartActivityEngine.OnCustomerBooked(db, placed.Activity);
+
+          WebhookLog.Finish(db, history, placed.Summary, placed.Activity);
+          return new CommandResult(true, placed.Summary);
+      }
+      catch (Exception ex)
+      {
+          App.Log.Error("Cal.com webhook", ex);
+          WebhookLog.Finish(db, history, WebhookLog.Error(ex.Message));
+          return new CommandResult(false, "Internal error processing webhook");
+      }
+
+  }
+model:
+  attributes:
+    - type: String
+      name: Payload
+      stringKind: Plain
+      defaultLabel:
+        text: Payload
+executeCondition: (model, db, ctx) => Operator.Is(db, ctx) || (TenantContext.IsTechnical(ctx) && ctx.User?.Payload is ITenantPayload)

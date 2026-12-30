@@ -1,0 +1,13 @@
+entity: Territory
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+        - type: Field
+          property: Salespeople
+          tooltip:
+            text: The salespeople who cover the territory.
+          options: (territory, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+      - - type: Field
+          property: Note

@@ -1,0 +1,22 @@
+title:
+  text: Purge the tenant's data
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, TenantPurge.Run(db, ctx, model.Tenant, model.TypedCode));
+  }
+model:
+  attributes:
+    - type: String
+      name: TypedCode
+      stringKind: Plain
+      defaultLabel:
+        text: Type the tenant code to confirm
+  references:
+    - type: DirectNullable
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant (deactivated)
+executeCondition: (model, db, ctx) => (Operator.Is(db, ctx)) && Scope.CanUse(db, ctx, model.Tenant)

@@ -1,0 +1,8 @@
+entity: AppUser
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+      - - type: Field
+          property: Email

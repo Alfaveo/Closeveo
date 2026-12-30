@@ -1,0 +1,56 @@
+entity: OrderReading
+entityPage: Detail
+address: order-reading-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => ObchodUi.DealSubtitle(item.Deal)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Deal detail
+        entity: (item, db, ctx) => item.Deal
+        icon: ArrowLeft
+        label:
+          text: Deal
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Attachment detail
+        entity: (item, db, ctx) => item.Attachment
+        icon: Paperclip
+        label:
+          text: Order file
+        visible: (item, db, ctx) => item.Attachment != null
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: ApplyOrderReading
+        style: Primary
+        label:
+          text: Apply to the deal items
+        icon: CheckCircle
+        confirmationQuestion:
+          text: Change the deal's items by the order (quantities of the matched items, lines the offer lacks)?
+        visible: (item, db, ctx) => Access.MayWrite(ctx, db) && !item.Applied
+        parameters:
+          Reading: (item, db, ctx) => item
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content: (item, db, ctx) => App.Translations.OrderRead.Explanation
+        visible: (item, db, ctx) => !item.Applied
+        notificationBoxType: Warning
+      - type: NotificationBox
+        content: (item, db, ctx) => App.Translations.OrderRead.AlreadyApplied
+        visible: (item, db, ctx) => item.Applied
+        notificationBoxType: Info
+      - type: SectionHeader
+        title:
+          text: Ordered and offered
+      - type: HtmlBox
+        htmlContent: (item, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-order", item.Id, () => OrderReadingUtils.HtmlOf(item))
+        stylesheet: (item, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-order", item.Id, () => OrderReadingUtils.HtmlOf(item))
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Large

@@ -1,0 +1,27 @@
+command: MakeCall
+elements:
+  - type: PageHeader
+    title:
+      text: Call
+    subtitle: (model, db, ctx) => FormsUi.DealSubtitle(db, ctx, model.Deal)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Call
+        icon: Phone
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Contact
+        tooltip:
+          text: Contacts of the deal and of its company.
+        options: "(model, db, ctx) => model.Deal == null ? db.ContactSet.Where(x => x.Id == Guid.Empty) : Scope.Contacts(db.ContactSet, db, ctx).Where(x => x == model.Deal.Contact || model.Deal.Contacts.Select(c => c.Id).Contains(x.Id) || (model.Deal.Company != null && x.Company == model.Deal.Company))"
+      - type: Field
+        property: Phone
+        label:
+          text: Phone
+        leftAddon: (model, db, ctx) => FieldAddon.OfIcon(AppIcon.Phone)
+        value: '(model, db, ctx) => model.Contact != null ? (model.Contact.Phone ?? "") : ""'
+modalWindowSize: Small

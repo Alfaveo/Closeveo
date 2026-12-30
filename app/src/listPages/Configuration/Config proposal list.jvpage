@@ -1,0 +1,39 @@
+address: config-proposal-list
+elements:
+  - type: PageHeader
+    title:
+      text: Configuration proposals
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.ConfigProposals(db.ConfigProposalSet, db, ctx)
+    entity: ConfigProposal
+    defaultSortColumn: Created
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Proposal
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Config proposal detail
+      - type: Text
+        name: Status
+        value: (proposal, model, db, ctx) => proposal.Status
+      - type: Text
+        name: Product
+        value: (proposal, model, db, ctx) => proposal.Product.Name
+      - type: Text
+        name: Created
+        value: (proposal, model, db, ctx) => proposal.DateCreated.ToShortDateString() + " " + proposal.DateCreated.ToShortTimeString()
+        customSort: (proposal, model, db, ctx) => proposal.DateCreated
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

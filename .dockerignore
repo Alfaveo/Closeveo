@@ -1,0 +1,17 @@
+**
+!app/
+!app/Closeveo.jvproj
+!app/Closeveo.jvlock
+!app/demo.jvinstance
+!app/resources/
+!app/resources/public/
+!app/resources/public/*.png
+!app/src/
+!app/src/**
+**/*.local
+**/.env*
+**/.jetveo/
+**/*.sqlite*
+**/*.db*
+**/*.dll
+**/*.pdb

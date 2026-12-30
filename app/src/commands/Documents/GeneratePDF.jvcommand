@@ -1,0 +1,23 @@
+title:
+  text: Generate PDF
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var generatedDocument = model.Entity;
+
+      var refusal = DocumentFlow.PreparePdf(db, generatedDocument);
+      if (refusal != null)
+          return new CommandResult(false, refusal);
+
+      var again = generatedDocument.PDF.HasAnyRevision();
+      if (!StepRunner.TryIssueDocumentPdf(generatedDocument, db: db))
+          return new CommandResult(false, App.Translations.Documents.PdfFailed);
+      return new CommandResult(true, Texts.Format(again ? App.Translations.Documents.PdfNewVersion : App.Translations.Documents.PdfIssued, generatedDocument.DocumentNumber + ".pdf"));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: GeneratedDocument
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

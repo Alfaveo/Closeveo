@@ -1,0 +1,64 @@
+id: 0bd61c9d-67ae-4042-b49c-6e617adb0a81
+displayName:
+  text: Tenant Usage
+displayNamePlural:
+  text: Tenant Usages
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Tenant)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: db1684b4-c8db-43b3-8328-25f16d45e991
+    name: Name
+  - type: String
+    id: 07f6b942-51d1-4dd7-ba7d-4e95b923574d
+    name: Month
+    stringKind: Plain
+  - type: Long
+    id: e7e7d87d-f89e-459c-b412-1eb49c188b5a
+    name: Seats
+  - type: Long
+    id: f94c3795-a815-46e0-bc2d-5372f6354f21
+    name: AiCalls
+    defaultLabel:
+      text: AI calls
+  - type: Decimal
+    id: cc531bf0-5628-42de-a098-dec4bc88d3c4
+    name: AiCostUsd
+    defaultLabel:
+      text: AI cost (USD)
+  - type: Long
+    id: 9ef1061a-da23-4dd8-b3cf-4224b85c0c2f
+    name: ResearchRuns
+    defaultLabel:
+      text: Research Runs
+  - type: Long
+    id: 4df7632e-a883-4cea-970d-8570666fef2c
+    name: MailsSent
+    defaultLabel:
+      text: Mails Sent
+  - type: Long
+    id: 812917bd-cd0e-40f7-a365-be58a63512e9
+    name: LeadsCreated
+    defaultLabel:
+      text: Inquiries created
+  - type: Long
+    id: 593ecd72-a501-4a04-8133-69f2de3252d5
+    name: DealsCreated
+    defaultLabel:
+      text: Deals Created
+  - type: DateTime
+    id: bc5ff598-6b3f-472d-b709-6cef716a74df
+    name: UpdatedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Updated At
+references:
+  - type: Direct
+    id: 4f0bb771-5b81-4c4f-9c9a-79b8bbd1b84f
+    name: Tenant
+    entity: Tenant

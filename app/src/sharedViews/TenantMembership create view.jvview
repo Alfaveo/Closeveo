@@ -1,0 +1,31 @@
+entity: TenantMembership
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: User
+              options: (membership, db, ctx) => TenantAdmin.UsersForMembership(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+              validators:
+                - message:
+                    text: The person already has a membership in this company.
+                  severity: Error
+                  when: (membership, db, ctx) => TenantAdmin.IsUnique(db, membership)
+          - - type: Field
+              property: Role
+              options: (membership, db, ctx) => TenantAdmin.GrantableRoles(db, ctx, membership.Tenant)
+              validators:
+                - message:
+                    text: The roles Owner and Admin are given and changed only by who administers the company (Owner only by an owner) or the operator.
+                  severity: Error
+                  when: (membership, db, ctx) => TenantAdmin.CanSaveMembership(db, ctx, membership)
+      - type: Field
+        property: Active
+      - type: PageView
+        visible: (membership, db, ctx) => Operator.Is(db, ctx)
+        elements:
+          - type: Field
+            property: Tenant
+            width: 50%
+            options: (membership, db, ctx) => Scope.Tenants(db.TenantSet, db, ctx).OrderBy(x => x.Code)

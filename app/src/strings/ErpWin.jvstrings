@@ -1,0 +1,3 @@
+translations:
+  - name: ConfirmedByErpExporter
+    default: A colleague with the permission to export to the ERP confirms the win of this deal.

@@ -1,0 +1,20 @@
+title:
+  text: Prepare invitation
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = model.Entity;
+      var result = CalendarInvite.Draft(db, activity, overwrite: true);
+      db.SaveChanges();
+      return new CommandResult(result.Success, result.Success ? "" : result.Message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

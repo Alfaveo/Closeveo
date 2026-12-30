@@ -1,0 +1,12 @@
+title:
+  text: Start review
+resultType: Any
+code: (model, db, ctx) => ImpactMetrics.StartReview(db, model.Entity)
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Product
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Access.CanManageConfig(ctx, db) && Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

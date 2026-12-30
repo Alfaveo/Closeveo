@@ -1,0 +1,38 @@
+id: 82eb1cff-03ae-49f7-a4ac-e71b68042592
+displayName:
+  text: Territory
+displayNamePlural:
+  text: Territories
+display: (item) => item.Name
+icon: Location
+createCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item.Tenant, item.Salespeople)
+updateCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - id: 29fa52bb-3646-4a4a-ab2d-7555c4bee522
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: da6776e8-658f-4f73-9502-2f4c65b2f712
+    type: String
+    name: Note
+    stringKind: Multiline
+    defaultLabel:
+      text: Note
+references:
+  - id: c3512189-dd77-4656-8703-89c7841b3c3a
+    type: EntityManyToMany
+    name: Salespeople
+    entity: AppUser
+    defaultLabel:
+      text: Salespeople
+  - id: b55e5c5a-efb2-4777-8d47-6b12e0820670
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+audit: {}

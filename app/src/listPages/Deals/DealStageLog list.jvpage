@@ -1,0 +1,57 @@
+address: dealstagelog-list
+elements:
+  - type: PageHeader
+    title:
+      text: Deal Stage Logs
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    pageSize: 15
+    dataSource: (_, db, ctx) => Scope.DealStageLogs(db.DealStageLogSet, db, ctx)
+    entity: DealStageLog
+    columns:
+      - type: Entity
+        name: DealStageLog
+        label:
+          text: Deal Stage Log
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: DealStageLog detail
+      - type: Entity
+        name: Deal
+        label:
+          text: Deal
+        value: (dealStageLog, model, db, ctx) => dealStageLog.Deal
+        display: (dealStageLog, model, db, ctx) => dealStageLog.Deal.Name
+        detailPage: Deal detail
+      - type: Text
+        name: FromStage
+        label:
+          text: From Stage
+        value: (dealStageLog, model, db, ctx) => dealStageLog.FromStage.Name
+      - type: Text
+        name: ToStage
+        label:
+          text: To Stage
+        value: (dealStageLog, model, db, ctx) => dealStageLog.ToStage.Name
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+        value: (dealStageLog, model, db, ctx) => dealStageLog.DateCreated.ToShortDateString()+ " " + dealStageLog.DateCreated.ToShortTimeString()
+        customSort: (dealStageLog, model, db, ctx) => dealStageLog.DateCreated
+      - type: Text
+        name: UserCreated
+        label:
+          text: User Created
+        value: (dealStageLog, model, db, ctx) => dealStageLog.UserCreated.Name
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

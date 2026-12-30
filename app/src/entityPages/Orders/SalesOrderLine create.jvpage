@@ -1,0 +1,43 @@
+entity: SalesOrderLine
+entityPage: Create
+address: order-line-create
+elements:
+  - type: PageHeader
+    title:
+      text: New order line
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DealItem
+              options: "(line, db, ctx) => line.SalesOrder != null ? db.DealItemSet.Where(i => i.Deal == line.SalesOrder.Deal).OrderBy(i => i.Order) : db.DealItemSet.Where(i => false).OrderBy(i => i.Order)"
+          - - type: Field
+              property: Product
+              value: (line, db, ctx) => SalesOrders.ProductOf(line.DealItem)!
+              options: (line, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              value: '(line, db, ctx) => line.DealItem != null ? line.DealItem.Name : ""'
+          - - type: Field
+              property: Count
+          - - type: Field
+              property: Unit
+              value: '(line, db, ctx) => line.DealItem != null ? line.DealItem.Unit : ""'
+          - - type: Field
+              property: Price
+              value: "(line, db, ctx) => line.DealItem != null ? line.DealItem.Price : 0m"
+              tooltip: (line, db, ctx) => SalesOrders.AgreedPriceNote(line)
+              validators:
+                - message:
+                    text: The price differs from the price agreed on the deal.
+                  severity: Warning
+                  when: (line, db, ctx) => !SalesOrders.PriceDiffers(line)
+accessCondition: (line, db, ctx) => Access.MayWrite(ctx, db) && SalesOrders.Enabled(db, ctx) && Scope.CanUse(db, ctx, line.SalesOrder)
+modalWindowSize: Medium

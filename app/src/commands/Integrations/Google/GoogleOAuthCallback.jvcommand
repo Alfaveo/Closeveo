@@ -1,0 +1,35 @@
+title:
+  text: GoogleOAuthCallback
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var payload = ctx.User.Payload as Webhook.GoogleOAuthCallbackPayload;
+      if (payload == null)
+          return new CommandResult(false, Texts.Format(App.Translations.Integrations.CallbackInvalid, "Google"));
+      var user = db.AppUserSet.FirstOrDefault(u => u.Id == payload.UserId);
+      if (user == null)
+          return new CommandResult(false, Texts.Format(App.Translations.Integrations.CallbackUnknownUser, "Google"));
+      if (!string.IsNullOrWhiteSpace(payload.Error))
+      {
+          var refused = $"Google refused the connection: {payload.Error} - {payload.ErrorDescription}";
+          App.Log.Warning($"GoogleOAuthCallback({user.Email}): {refused}");
+          return new CommandResult(false, refused);
+      }
+      var result = GoogleOAuthService.CompleteAuthorization(db, user, payload.Code);
+      if (!result.Success)
+      {
+          App.Log.Warning($"GoogleOAuthCallback({user.Email}): {result.Message}");
+          return new CommandResult(false, result.Message);
+      }
+      App.Log.Info($"GoogleOAuthCallback({user.Email}): {result.Message}");
+      return new RedirectResult(App.Urls.Pages.Calendar.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Payload
+      stringKind: Plain
+      defaultLabel: payload

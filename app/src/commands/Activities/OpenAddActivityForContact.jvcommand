@@ -1,0 +1,31 @@
+title:
+  text: Create activity
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (model.Contact == null)
+          return new CommandResult(false, "Select a contact.");
+
+      var deal = model.Deal;
+      var page = new Add_new_activityModel
+      {
+          Contact = model.Contact,
+          Deal = deal,
+          AssignedTo = db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User),
+          Product = deal != null ? deal.Product : null,
+          PriceTier = deal != null ? deal.PriceTier : null,
+      };
+
+      return new RedirectResult(App.Urls.Pages.Add_new_activity.GenerateModal(page), RedirectResult.Target.Modal);
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: Contact
+      entity: Contact
+    - type: DirectNullable
+      name: Deal
+      entity: Deal
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Contact, model.Deal)

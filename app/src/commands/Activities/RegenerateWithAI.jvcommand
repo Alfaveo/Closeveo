@@ -1,0 +1,40 @@
+title:
+  text: Regenerate with AI
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, ScriptPersonalization.RegenerateDescription(db, model.Activity, model.FromTemplate, model.Note, model.SourceActivity, model.WholeDeal, model.Template));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: FromTemplate
+      defaultLabel:
+        text: From Template
+    - type: String
+      name: Note
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Note
+    - type: Bool
+      name: WholeDeal
+      defaultLabel:
+        text: Whole Deal
+  references:
+    - type: Direct
+      name: Activity
+      entity: Activity
+      defaultLabel:
+        text: Activity
+    - type: DirectNullable
+      name: SourceActivity
+      entity: Activity
+      defaultLabel:
+        text: Source Activity
+    - type: DirectNullable
+      name: Template
+      entity: DefaultActivity
+      defaultLabel:
+        text: Template
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Activity, model.SourceActivity, model.Template)

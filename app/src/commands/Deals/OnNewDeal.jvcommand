@@ -1,0 +1,17 @@
+title:
+  text: On new deal
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var deal = model.Entity;
+
+        DealUtils.NotifyNewDeal(db, deal);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

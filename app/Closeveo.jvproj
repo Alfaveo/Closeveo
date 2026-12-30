@@ -1,0 +1,491 @@
+id: prj_4sfwszsfvz8169mqmjsw9zvvez
+appName: Closeveo
+sdk: 0.43.0
+aiAgents: true
+appVersion: 1.17.1
+homepage: Dashboard
+defaultLanguage: en
+ai:
+  enabled: true
+  attachments: true
+  agentAccessClaim: SuperAdmin
+appearance:
+  logoPath: resources/public/logo-dark.png
+  logoDarkPath: resources/public/logo-dark.png
+  faviconPath: resources/public/favicon-32x32.png
+  pageWidth: Wide
+  dataGridPageSize: 100
+  defaultTheme: Closeveo
+menu:
+  - label:
+      text: Workspace
+  - label:
+      text: Dashboard
+    icon: Home
+    page: Dashboard
+  - label:
+      text: Sales
+  - label:
+      text: Deals
+    icon: Fax
+    page: Deals
+    badge: (db, ctx) => MenuBadges.Deals(db, ctx)
+  - label:
+      text: Inquiries
+    icon: Bullseye
+    page: Inquiries
+    badge: (db, ctx) => MenuBadges.Inquiries(db, ctx)
+  - label:
+      text: Activities
+    icon: Tasks
+    page: Activities
+    badge: (db, ctx) => MenuBadges.Activities(db, ctx)
+  - label:
+      text: Orders
+    icon: FileInvoice
+    page: SalesOrder list
+    available: (db, ctx) => SalesOrders.Enabled(db, ctx)
+  - label:
+      text: Delivered units
+    icon: Industry
+    page: Machine list
+    available: (db, ctx) => MachineUtils.Enabled(db, ctx)
+  - label:
+      text: Customers and documents
+  - label:
+      text: Companies
+    icon: Building
+    page: Company list
+  - label:
+      text: Contacts
+    icon: AddressCard
+    page: Contact list
+  - label:
+      text: Documents
+    icon: FileInvoice
+    page: Document list
+  - label:
+      text: Reports
+    icon: Analytics
+    available: (db, ctx) => Access.Can(ctx, db, Permission.ReportsView) || Access.CanManageConfig(ctx, db)
+    subItems:
+      - label:
+          text: Sales results
+        icon: BalanceScale
+        page: Sales results
+        available: (db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && ModuleCatalog.ShowsReport(db, ctx, "salesResults")
+      - label:
+          text: Pipeline and plan
+        icon: Bullseye
+        page: Pipeline and plan
+        available: (db, ctx) => Access.Can(ctx, db, Permission.ReportsView) && ModuleCatalog.ShowsReport(db, ctx, "pipelinePlan")
+      - label:
+          text: Sales from orders
+        icon: ChartBar
+        page: Sales from orders
+        available: (db, ctx) => (Access.Can(ctx, db, Permission.ReportsView) && SalesOrders.Enabled(db, ctx)) && ModuleCatalog.ShowsReport(db, ctx, "partnerSales")
+      - label:
+          text: AI costs
+        icon: Calculator
+        page: AI costs
+        available: (db, ctx) => Access.CanManageConfig(ctx, db) && ModuleCatalog.ShowsReport(db, ctx, "aiCosts")
+  - label:
+      text: Search
+    icon: Search
+    page: Search
+    available: (db, ctx) => TenantAdmin.HasTenant(db, ctx)
+menuFooter:
+  - label:
+      text: Setup wizard
+    icon: Magic
+    page: SetupWizard
+    badge: (db, ctx) => SetupWizard.MenuBadge(db, ctx)
+    available: (db, ctx) => SetupWizard.CanOpen(db, ctx)
+  - label:
+      text: Settings
+    icon: Cogs
+    page: Settings
+    available: (db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+  - label:
+      text: Developer
+    icon: FileCode
+    page: Dev page
+    available: (db, ctx) => Operator.Is(db, ctx)
+  - label:
+      text: Company
+    icon: Building
+    page: Tenant
+    badge: (db, ctx) => TenantAdmin.MenuBadge(db, ctx)
+    available: (db, ctx) => TenantAdmin.MenuShowsSwitcher(db, ctx)
+features:
+  - id: 3c5f1cec-c530-4e23-854a-60426ce67e6e
+    name: SelfRegistration
+    label: Self-service subscriptions
+    enabledByDefault: false
+  - id: 23778a3e-8eaf-4d7d-8b72-e5d03c919f75
+    name: InitializeOperator
+    label: Create missing OPERATOR company
+    description: Enable for one scheduler run on a self-service instance with existing companies. Creates OPERATOR without members. Never reactivates an existing company.
+    enabledByDefault: false
+  - id: cb33f92f-a41f-4ae0-9aba-c99e3c48f642
+    name: Emails
+    label: Application emails
+    description: This features is used to send application notifications. For example new inquiry created, new activity assigned, ...
+    configurationItems:
+      - type: Text
+        id: 5bd5da46-4c69-4efe-a6d2-58a1e018895d
+        name: DisplayName
+        label: Display name
+        description: ""
+        defaultValueString: Jetveo CRM
+      - type: Text
+        id: 133f5861-1b48-4cc6-8ed1-e5dfa247d7b4
+        name: SMTPServer
+        label: SMTP Server
+        description: ""
+      - type: Number
+        id: 3af23f5c-32f9-4f1d-b799-790bd2134c28
+        name: SMTPPort
+        label: SMTP Port
+        description: ""
+        defaultValueNumber: 587
+      - type: Text
+        id: 7effe16b-804c-45e3-a982-c5e4fb96ea6c
+        name: SMTPLogin
+        label: SMTP Login
+        description: ""
+      - type: Secret
+        id: 4c22b269-459b-4e78-8b45-e622e00c9844
+        name: SMTPPassword
+        label: SMTP Password
+        description: ""
+      - type: Text
+        id: 8bfb3d33-8fe0-4529-8b8e-3782f761fad4
+        name: SMTPEmail
+        label: SMTP Email
+        description: ""
+  - id: 3d76601c-570d-4bb9-9d20-221c5d57b55b
+    name: OutgoingEmailOverride
+    label: Outgoing Email Override
+    description: ""
+    configurationItems:
+      - type: Text
+        id: 1689f037-bc94-4173-8cbd-0d4bb5dbbd8e
+        name: Email
+        label: Email
+        description: ""
+  - id: caac315a-20a5-577e-a778-50fea81ec3a1
+    name: Tenancy
+    label: Tenancy
+    description: Multi-tenant configuration of the instance (operator tenant and encryption keys for tenant secrets).
+    enabledByDefault: true
+    configurationItems:
+      - type: Text
+        id: 4a7751fd-d939-5441-86e5-cc038e4bd1da
+        name: OperatorTenant
+        label: Operator tenant
+        description: Code of the tenant whose OWNER/ADMIN members with the SuperAdmin claim operate the instance
+        defaultValueString: OPERATOR
+      - type: Secret
+        id: 5a86d170-cc6c-5d6a-8253-fc9b47a10c51
+        name: SecretsKey
+        label: Secrets key
+        description: Base64 AES-256 key that encrypts TenantIntegration.Secrets
+      - type: Secret
+        id: a7c8901d-2c74-5ed4-877f-4a98b0b1aaa4
+        name: SecretsKeyPrevious
+        label: Previous secrets key
+        description: The key before the last rotation (decrypt only)
+technicalUsers:
+  - id: 503bbdfa-8cc7-4c40-b94c-4e3b8733bcde
+    name: Subscriptions
+  - id: b142c15c-ca55-4453-8c3d-4085c29d0e1e
+    name: System
+  - id: 0f697657-69a8-46d4-b541-cf7c8e5b1fb5
+    name: Fireflies
+  - id: 10ffcd7d-081c-4db8-b41d-2f6ed83b45d8
+    name: Microsoft
+  - id: 9508bb40-efd4-45a1-b7b9-70c602e33e84
+    name: Twilio
+  - id: 6e780ebe-62fb-4f63-9513-9c0b72a41e2f
+    name: Public
+  - id: 237a8e92-9c57-4f06-8f6e-ff0116d20c80
+    name: AI
+  - id: 992a5795-e70a-4575-8d74-ff02c7c9a533
+    name: Odorik
+  - id: 4c2d7e91-5a3b-4f6c-8d2e-9b1a0c3f5e71
+    name: FlowERP
+  - id: 6b2e3f40-5c6d-4e7f-8a9b-000000000040
+    name: FaktApp
+  - id: c0de0102-7a1b-4c2d-9e3f-000000000001
+    name: Makej
+claims:
+  - id: f15afe5d-903c-43cd-a834-1c54625d70e4
+    name: SuperAdmin
+    displayName: Super Admin
+    description: The instance's administrator and operator (users, sign-in, tenants, developer tools)
+    group: Default
+roles:
+  - id: 5c3b1b67-2d80-42c0-aaab-99e1eac2ccda
+    name: SuperAdmin
+    description: The instance's administrator and operator (users, sign-in, tenants, developer tools)
+    allClaims: true
+  - id: 4373fe94-b6db-4453-b848-dd6eef778bcd
+    name: User
+    description: A regular user (rights in companies come from tenant memberships)
+    claims: []
+apiAuthenticationMethods:
+  - name: Fireflies webhook
+    description: ""
+    auth: |-
+      (request, db) =>
+      {
+
+          return InboundAuth.Fireflies(request, db);
+      }
+  - name: Microsoft webhook
+    description: ""
+    auth: |-
+      (request, db) =>
+      {
+          var tokenKey = request.QueryParams.Names.FirstOrDefault(n =>
+              n.Equals("validationtoken", StringComparison.InvariantCultureIgnoreCase));
+
+          if (string.IsNullOrEmpty(tokenKey))
+          {
+              var notifications = new List<Webhook.GraphNotification>();
+
+              try
+              {
+                  var body = request.Body.AsString();
+
+                  var json = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(body);
+                  if (json.TryGetProperty("value", out var value))
+                  {
+                      foreach (var item in value.EnumerateArray())
+                      {
+                          var changeType = item.TryGetProperty("changeType", out var ct)
+                              ? ct.GetString() : null;
+                          var resourceId = item.TryGetProperty("resourceData", out var rd) &&
+                                           rd.TryGetProperty("id", out var id)
+                              ? id.GetString() : null;
+
+                          if (!string.IsNullOrEmpty(changeType))
+                              notifications.Add(new Webhook.GraphNotification(changeType, resourceId));
+                      }
+                  }
+              }
+              catch (Exception ex)
+              {
+                  App.Log.Warning($"Failed to parse Microsoft notification body: {ex.Message}");
+              }
+
+              var payload = new Webhook.MicrosoftApiPayload("", false, notifications);
+              return App.Security.TechnicalUsers.Microsoft.WithPayload(payload);
+          }
+
+          var token = request.QueryParams[tokenKey];
+
+          var authPayload = new Webhook.MicrosoftApiPayload(token, true);
+          return App.Security.TechnicalUsers.Microsoft.WithPayload(authPayload);
+      }
+  - name: Twilio
+    description: ""
+    auth: |-
+      (request, db) =>
+      {
+
+          return TwilioWebhook.Authenticate(request, db);
+      }
+  - name: Odorik
+    description: ""
+    auth: |-
+      (request, db) =>
+      {
+
+          var headerTokenName = request.Headers.Names
+              .FirstOrDefault(n => n.Equals("Authorization", StringComparison.InvariantCultureIgnoreCase));
+
+          var headerContentTypeName = request.Headers.Names
+              .FirstOrDefault(n => n.Equals("Content-Type", StringComparison.InvariantCultureIgnoreCase));
+
+          string headerToken = headerTokenName != null ? request.Headers[headerTokenName]! : null!;
+          string headerContentType = headerContentTypeName != null ? request.Headers[headerContentTypeName]! : null!;
+
+          var payload = new OdorikDto.FileWebhook(headerContentType, headerToken);
+
+              try
+              {
+                  var stream = request.Body.AsStream();
+
+                  var parser = HttpMultipartParser.MultipartFormDataParser.Parse(stream);
+
+                  payload.CallId = parser.Parameters.FirstOrDefault(p => p.Name == "callid")?.Data;
+                  payload.Duration = parser.Parameters.FirstOrDefault(p => p.Name == "duration")?.Data;
+                  payload.From = parser.Parameters.FirstOrDefault(p => p.Name == "from")?.Data;
+                  payload.To = parser.Parameters.FirstOrDefault(p => p.Name == "to")?.Data;
+                  payload.LineName = parser.Parameters.FirstOrDefault(p => p.Name == "line_name")?.Data;
+
+                  var file = parser.Files.FirstOrDefault();
+                  if (file != null)
+                  {
+                      payload.FileName = file.FileName;
+
+                      using var ms = new System.IO.MemoryStream();
+                      file.Data.CopyTo(ms);
+                      payload.FileBytes = ms.ToArray();
+
+
+                      var headerHex = payload.FileBytes.Take(10).Select(b => b.ToString("X2"));
+                  }
+              }
+              catch (Exception ex)
+              {
+                  App.Log.Warning($"MultipartFormDataParser failed: {ex.Message}");
+              }
+
+          return InboundAuth.Odorik(request, db, payload);
+      }
+  - name: MS OAuth
+    description: ""
+    auth: |-
+      (request, db) =>
+      {
+
+          var state = MicrosoftOAuthService.ReadQueryParam(request, "state");
+          var code = MicrosoftOAuthService.ReadQueryParam(request, "code");
+          var error = MicrosoftOAuthService.ReadQueryParam(request, "error");
+          var errorDescription = MicrosoftOAuthService.ReadQueryParam(request, "error_description");
+
+          if (string.IsNullOrWhiteSpace(state))
+          {
+
+              string body = null!;
+              try { body = request.Body.AsString(); } catch { }
+              var form = MicrosoftOAuthService.ParseFormBody(body);
+              form.TryGetValue("state", out state);
+              form.TryGetValue("code", out code);
+              form.TryGetValue("error", out error);
+              form.TryGetValue("error_description", out errorDescription);
+          }
+
+          if (!MicrosoftOAuthService.TryVerifyState(state, out var userId))
+          {
+              App.Log.Warning("Microsoft oauth-callback rejected: missing, expired or tampered state.");
+              return null;
+          }
+
+          return App.Security.TechnicalUsers.Microsoft.WithPayload(new Webhook.MicrosoftOAuthCallbackPayload(userId, code, error, errorDescription));
+
+      }
+  - name: Google OAuth
+    description: ""
+    auth: |-
+      (request, db) =>
+      {
+
+          var parameters = OAuthState.ReadCallbackParameters(request);
+          parameters.TryGetValue("state", out var state);
+          parameters.TryGetValue("code", out var code);
+          parameters.TryGetValue("error", out var error);
+          parameters.TryGetValue("error_description", out var errorDescription);
+          if (!GoogleOAuthService.TryVerifyState(state, out var userId))
+          {
+              App.Log.Warning("Google oauth-callback rejected: missing, expired or tampered state.");
+              return null;
+          }
+
+          return App.Security.TechnicalUsers.Microsoft.WithPayload(new Webhook.GoogleOAuthCallbackPayload(userId, code, error, errorDescription));
+      }
+  - name: FaktApp webhook
+    description: The key in jv-api-key is the WebhookKey of exactly one enabled ERP target, or an ApiToken of a tenant with one enabled FAKTAPP target; the target and its tenant are the caller.
+    auth: |-
+      (request, db) =>
+      {
+
+          return ErpWebhooks.Authenticate(db, ApiAuth.HeaderValue(request));
+      }
+  - name: Meta lead webhook (signed)
+    description: ""
+    auth: |-
+      (request, db) =>
+      {
+
+          return WebhookSignatures.Authenticate(request, db, WebhookSignatures.ProviderMeta, App.Security.TechnicalUsers.Public);
+      }
+  - name: Konverzky webhook (signed)
+    description: ""
+    auth: |-
+      (request, db) =>
+      {
+
+          return WebhookSignatures.Authenticate(request, db, WebhookSignatures.ProviderKonverzky, App.Security.TechnicalUsers.Public);
+      }
+  - name: cal.com webhook (signed)
+    description: ""
+    auth: |-
+      (request, db) =>
+      {
+
+          return WebhookSignatures.Authenticate(request, db, WebhookSignatures.ProviderCalCom, App.Security.TechnicalUsers.Public);
+      }
+  - name: Partner token (FlowERP)
+    description: jv-api-key = an ApiToken (PARTNER) of an active tenant; anything else 401.
+    auth: |-
+      (request, db) =>
+      {
+
+          return ApiAuth.PartnerUser(request, db, App.Security.TechnicalUsers.FlowERP);
+      }
+  - name: Zoom OAuth
+    description: ""
+    auth: |-
+      (request, db) =>
+      {
+
+          var parameters = OAuthState.ReadCallbackParameters(request);
+          parameters.TryGetValue("state", out var state);
+          parameters.TryGetValue("code", out var code);
+          parameters.TryGetValue("error", out var error);
+          parameters.TryGetValue("error_description", out var errorDescription);
+          if (!ZoomOAuthService.TryVerifyState(state, out var userId))
+          {
+              App.Log.Warning("Zoom oauth-callback rejected: missing, expired or tampered state.");
+              return null;
+          }
+
+          return App.Security.TechnicalUsers.Microsoft.WithPayload(new Webhook.ZoomOAuthCallbackPayload(userId, code, error, errorDescription));
+      }
+  - name: Partner token (Makej)
+    description: jv-api-key = an ApiToken (PARTNER) of a tenant - Makej's TenantIntegration CLOSEVEO carries it; the tenant is the caller. Anything else 401.
+    auth: |-
+      (request, db) =>
+      {
+
+          return ApiAuth.PartnerUser(request, db, App.Security.TechnicalUsers.Makej);
+      }
+  - name: Inbound token (lead form)
+    description: jv-api-key = an INBOUND (or PARTNER) ApiToken of an active tenant - the inquiry lands in that tenant. Anything else 401.
+    auth: |-
+      (request, db) =>
+      {
+
+          return InboundAuth.LeadForm(request, db);
+      }
+resourcePaths:
+  assemblies/**: Assembly
+  resources/private/**: EmbeddedResource
+  resources/public/**: PublicEmbeddedResource
+nuGetPackages:
+  BouncyCastle.Cryptography: 2.7.0
+  HttpMultipartParser: 10.0.0
+  MailKit: 4.18.2
+  Microsoft.Bcl.Cryptography: 10.0.16
+  Microsoft.IO.RecyclableMemoryStream: 4.0.1-preview
+  MimeKit: 4.18.2
+  System.Formats.Asn1: 10.0.14
+  System.Security.Cryptography.Pkcs: 10.0.14
+  YamlDotNet: 18.1.2
+administration:
+  users: SuperAdmin
+  signIn: SuperAdmin

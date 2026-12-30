@@ -1,0 +1,104 @@
+id: 9c484a40-a1bf-4441-850a-16dfc995eb46
+displayName:
+  text: Research report
+displayNamePlural:
+  text: Research reports
+display: (item) => item.Subject
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Company, item.Analysis, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: b8e2c705-d348-49a6-94ea-6fc2b3e9a804
+    name: Subject
+    stringKind: Plain
+    defaultLabel:
+      text: Subject
+  - type: String
+    id: cb336a9e-c546-4e39-a5ae-422a3236d06e
+    name: Url
+    stringKind: Plain
+    defaultLabel:
+      text: Web
+  - type: String
+    id: cedbc839-1839-44e5-9579-48dad7056254
+    name: Status
+    stringKind: Plain
+    defaultLabel:
+      text: Status
+  - type: String
+    id: 5a5b6f2d-4aec-4759-ac26-63061cf54884
+    name: Filled
+    stringKind: Plain
+    defaultLabel:
+      text: Filled fields
+  - type: String
+    id: a4455a08-9c67-441e-95a3-584d2c9d192c
+    name: Model
+    stringKind: Plain
+    defaultLabel:
+      text: Model
+  - type: String
+    id: 94080048-1f0e-464a-ad7c-58863716142f
+    name: FactsJson
+    stringKind: Multiline
+    defaultLabel:
+      text: Facts (JSON)
+  - type: String
+    id: 5fdb04c1-2595-4945-8e83-a31d37763762
+    name: FactSheetHtml
+    stringKind: Multiline
+    defaultLabel:
+      text: Fact sheet
+  - type: String
+    id: 7e9e53b6-d027-410a-a605-51db0f9e883a
+    name: SourcesJson
+    stringKind: Multiline
+    defaultLabel:
+      text: Sources (JSON)
+  - type: String
+    id: 0894f968-83ed-46bb-a509-29ca2f2c5f8a
+    name: TraceJson
+    stringKind: Multiline
+    defaultLabel:
+      text: Trace (JSON)
+  - type: String
+    id: ea3abfb4-44ee-4b7c-a168-4eb38d9867e1
+    name: Error
+    stringKind: Multiline
+    defaultLabel:
+      text: Error
+  - type: Decimal
+    id: 0b1d5576-9ddc-4073-bcab-9293dfeb3a63
+    name: Cost
+    defaultLabel:
+      text: Cost (USD)
+  - type: Long
+    id: 94ccdbcb-995b-467f-a9ad-1385e1d772d2
+    name: Turns
+    defaultLabel:
+      text: Turns
+  - type: Long
+    id: 13b8c5ea-7546-4a89-afe2-abed03bb2563
+    name: ToolCalls
+    defaultLabel:
+      text: Tool calls
+references:
+  - type: DirectNullable
+    id: 7fd5df52-402b-4d0d-9798-3c4c5675dd38
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+  - type: DirectNullable
+    id: 570a778f-e5c1-4ae4-80a1-915e315a90c8
+    name: Analysis
+    entity: ProcessAnalysis
+    defaultLabel:
+      text: Analysis
+  - type: Direct
+    id: c69da836-d7a5-49f1-996c-174297041387
+    name: Tenant
+    entity: Tenant

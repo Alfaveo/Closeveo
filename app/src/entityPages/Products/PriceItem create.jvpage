@@ -1,0 +1,23 @@
+entity: PriceItem
+entityPage: Create
+address: priceitem-create
+elements:
+  - type: PageHeader
+    title:
+      text: New price item
+    subtitle: (item, db, ctx) => ProductsUi.PriceItemSubtitle(item)
+    visual:
+      type: Icon
+      icon: MoneyCircle
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: PriceItem detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: PriceItem
+        sharedView: PriceItem create view
+modalWindowSize: Medium
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

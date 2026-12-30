@@ -1,0 +1,35 @@
+entity: PriceItem
+entityPage: Detail
+address: priceitem-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => ProductsUi.PriceItemSubtitle(item)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: PriceTier detail
+        entity: (priceItem, db, ctx) => priceItem.PriceTier
+        icon: ArrowLeft
+        label:
+          text: Price tier
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Product detail
+        entity: (priceItem, db, ctx) => priceItem.PriceTier.Product
+        label:
+          text: Delete
+        icon: Delete
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: PriceItem
+        sharedView: PriceItem view
+accessCondition: (item, db, ctx) => Scope.PriceItems(db.PriceItemSet, db, ctx).Any(x => x == item)
+modalWindowSize: Large

@@ -1,0 +1,23 @@
+title:
+  text: Switch tenant
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var message = TenantAdmin.Switch(db, ctx, model.Tenant);
+      return new CommandResult(true, message);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: FromTenant
+      defaultLabel:
+        text: Opened from a tenant
+  references:
+    - type: DirectNullable
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant
+executeCondition: (model, db, ctx) => (TenantAdmin.CanSwitch(db, ctx)) && Scope.CanUse(db, ctx, model.Tenant)

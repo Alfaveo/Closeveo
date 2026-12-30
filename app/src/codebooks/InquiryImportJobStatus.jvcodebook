@@ -1,0 +1,27 @@
+id: 92f9cfc2-0f66-4a54-9a53-e6dac35c2114
+displayName: Inquiry import job status
+displayNamePlural: Inquiry import job statuses
+display: (item) => item.Name
+attributes:
+  - id: 1766c495-9471-4eca-b3e0-54df24924982
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 369d1538-3162-4c02-adee-5421dcb461fe
+    code: PENDING
+    Name:
+      text: Pending
+  - id: 93f069f2-83ff-4e2d-9ad4-9ebcfa471001
+    code: RUNNING
+    Name:
+      text: Running
+  - id: 38e09574-59c3-4fd0-b976-9d8df8100d68
+    code: DONE
+    Name:
+      text: Done
+  - id: 159cb235-191b-4a01-a787-67ea6562588e
+    code: FAILED
+    Name:
+      text: Failed

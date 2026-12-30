@@ -1,0 +1,20 @@
+id: 4f878f45-6c0a-41b1-8305-f08260ca0fa4
+displayName: Email Provider
+displayNamePlural: Email Providers
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: ef56926b-ecce-4acb-b95b-7499fb1f2802
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: 2ce05edd-c66c-4075-9a8c-719f5ab7c9c6
+    code: Smtp
+    Name:
+      text: Smtp
+  - id: 7dda6dde-adc1-4e0d-8418-62c2e3f6e335
+    code: Outlook
+    Name:
+      text: Outlook

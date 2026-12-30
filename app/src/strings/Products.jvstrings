@@ -1,0 +1,31 @@
+translations:
+  - name: PriceTierRemoved
+    default: Price tier removed.
+  - name: PriceItemsAdded
+    default: "{0} item(s) added from {1}."
+  - name: TierArchivedRemoved
+    default: Price tier '{0}' is archived and was removed from this activity. Choose a live price tier before closing it as NEXT.
+  - name: TierApplyFailed
+    default: "Failed to apply price tier '{0}': {1}"
+  - name: SwitchChooseNext
+    default: Before that, choose in Next Activity how the deal continues with {0}.
+  - name: SwitchActivity
+    default: Product {0} is from another family than deal {1} ({2}). Closing this activity as NEXT changes the deal's product to {0}.{3} If you do not want that, set the product back to {2}, or create a separate deal with Create Linked Deal.
+  - name: SwitchKeep
+    default: If you do not want that, set the product on the activity back to {0}, or create a separate deal with Create Linked Deal.
+  - name: SwitchDealOne
+    default: Closing “{0}” as NEXT changes this deal's product from {1} to {2}. {3}
+  - name: SwitchAndMore
+    default: and {0} more
+  - name: SwitchDealMany
+    default: "{0} open activities carry a product from another family than this deal ({1}): {2}. Closing any of them as NEXT changes this deal's product to that activity's product. {3}"
+  - name: SwitchOutsideFamily
+    default: You switched the product to {0} outside the {1} family - closing it as NEXT changes the deal's product. Choose which activity to continue with, or keep the product and create a separate deal with Create Linked Deal.
+  - name: NextNotOfProduct
+    default: Activity {0} does not belong to product {1}.
+  - name: SelectProductUnder
+    default: Select which product under {0} is delivered before continuing.
+  - name: ProductNotUnder
+    default: The selected product {0} is not under {1}.
+  - name: NoFollowUpForEdition
+    default: No follow-up activity is configured in the NEXT rule for edition {0}.

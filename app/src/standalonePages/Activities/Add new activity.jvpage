@@ -1,0 +1,308 @@
+model:
+  attributes:
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Name
+    - type: DateTime
+      name: PlannedEnd
+      dateTimeKind: DateAndTime
+      defaultLabel:
+        text: Planned end
+    - type: DateTime
+      name: PlannedStart
+      dateTimeKind: DateAndTime
+      defaultLabel:
+        text: Planned start
+    - type: String
+      name: EmailSubject
+      stringKind: Plain
+      defaultLabel:
+        text: E-mail subject
+    - type: String
+      name: EmailFrom
+      stringKind: Plain
+      defaultLabel:
+        text: E-mail from
+    - type: String
+      name: Sentence
+      stringKind: Plain
+      defaultLabel:
+        text: What do you want to plan?
+    - type: String
+      name: SentenceNote
+      stringKind: Plain
+    - type: Bool
+      name: Advanced
+    - type: Bool
+      name: FromContext
+  references:
+    - type: DirectNullable
+      name: DefaultActivity
+      entity: DefaultActivity
+      defaultLabel:
+        text: Template (optional)
+    - type: Direct
+      name: AssignedTo
+      entity: AppUser
+      defaultLabel:
+        text: Assigned to
+    - type: DirectNullable
+      name: Contact
+      entity: Contact
+      defaultLabel:
+        text: Contact
+    - type: EntityManyToMany
+      name: Attendees
+      entity: Contact
+      defaultLabel:
+        text: Attendees
+    - type: DirectNullable
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Deal
+    - type: DirectNullable
+      name: PreviousActivity
+      entity: Activity
+      defaultLabel:
+        text: Previous Activity
+    - type: DirectNullable
+      name: Product
+      defaultLabel:
+        text: Product
+      entity: Product
+    - type: DirectNullable
+      name: PriceTier
+      entity: PriceTier
+      defaultLabel:
+        text: Price Tier
+    - type: Codebook
+      name: ActivityType
+      codebook: ActivityType
+      defaultCodebookEntry: Meeting
+      defaultLabel:
+        text: Activity Type
+    - type: DirectNullable
+      name: NamedAttendee
+      entity: Contact
+      defaultLabel:
+        text: Attendee from the text
+    - type: DirectNullable
+      name: QuickPick
+      entity: DefaultActivity
+      defaultLabel:
+        text: Quick Pick
+address: standalone/add-new-activity
+elements:
+  - type: PageHeader
+    title:
+      text: New activity
+    subtitle: (model, db, ctx) => ActivityUi.NewActivityContext(model.Deal, model.Contact, model.PreviousActivity)
+    visual:
+      type: Icon
+      icon: Create
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: AddNewActivity
+        label:
+          text: Create
+        icon: Create
+        enabled: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Name) && model.AssignedTo != null && (model.DefaultActivity != null || model.ActivityType != null)
+        parameters:
+          DefaulActivity: (model, db, ctx) => model.DefaultActivity
+          AssignedTo: (model, db, ctx) => model.AssignedTo
+          Attendees: (model, db, ctx) => model.Attendees
+          NamedAttendee: (model, db, ctx) => model.NamedAttendee
+          Contact: (model, db, ctx) => model.Contact
+          Deal: (model, db, ctx) => model.Deal
+          EmailSubject: (model, db, ctx) => model.EmailSubject
+          Name: (model, db, ctx) => model.Name
+          PlannedEnd: (model, db, ctx) => model.PlannedEnd
+          PlannedStart: (model, db, ctx) => model.PlannedStart
+          EmailFrom: (model, db, ctx) => model.EmailFrom
+          PreviousActivity: (model, db, ctx) => model.PreviousActivity
+          PriceTier: (model, db, ctx) => model.PriceTier
+          Product: (model, db, ctx) => model.Product
+          ActivityType: "(model, db, ctx) => model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType"
+        invokeMode: ExecuteWithoutValidation
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Sentence
+            visible: (model, db, ctx) => NewActivityText.Available(db)
+            tooltip:
+              text: "Write it in one sentence, for example: tomorrow at 10 a meeting with Jan Novak about the offer."
+          - type: Stack
+            align: Start
+            elements:
+              - type: Button
+                action: ExecuteCommand
+                command: FillNewActivity
+                style: Secondary
+                icon: Magic
+                label:
+                  text: Fill in
+                visible: (model, db, ctx) => NewActivityText.Available(db)
+                enabled: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Sentence)
+                parameters:
+                  Sentence: (model, db, ctx) => model.Sentence
+                  FromContext: (model, db, ctx) => model.FromContext
+                  AssignedTo: (model, db, ctx) => model.AssignedTo
+                  Deal: (model, db, ctx) => model.Deal
+                  Contact: (model, db, ctx) => model.Contact
+                  PreviousActivity: (model, db, ctx) => model.PreviousActivity
+                  Product: (model, db, ctx) => model.Product
+                  PriceTier: (model, db, ctx) => model.PriceTier
+                invokeMode: ExecuteWithoutValidation
+          - type: NotificationBox
+            notificationBoxType: Info
+            visible: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.SentenceNote)
+            content: (model, db, ctx) => model.SentenceNote
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: ActivityType
+                  enabled: (model, db, ctx) => model.DefaultActivity == null
+                  options: (model, db, ctx) => ActivityType.AllEntries.Where(x => x.Name != "DELETE" && ActivityUtils.MayCreateByHand(x)).OrderBy(x => x.Order)
+                  value: "(model, db, ctx) => model.QuickPick != null ? model.QuickPick.Type : ActivityType.Meeting"
+              - - type: Field
+                  label:
+                    text: Template (optional)
+                  property: QuickPick
+                  visible: (model, db, ctx) => !model.Advanced
+                  options: (model, db, ctx) => ActivityUtils.FavoriteTemplateOptions(db, ctx, model.Deal, model.Product)
+                  optionLabel: (item) => $"{item.Name}/{item.Type.Name}"
+                - type: Field
+                  property: DefaultActivity
+                  visible: (model, db, ctx) => model.Advanced
+                  options: (model, db, ctx) => ProductFamilyUtils.TemplateOptions(Scope.Steps(db.DefaultActivitySet, db, ctx), model.Product, model.DefaultActivity, model.ActivityType, true)
+                  value: (model, db, ctx) => model.QuickPick
+                  optionLabel: (item) => $"{item.Name}"
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: PlannedStart
+                  value: (model, db, ctx) => FreeTime.StartFor(db, model.QuickPick, model.AssignedTo ?? db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User))
+                  dateTimeMinutesStep: 30
+              - - type: Field
+                  property: PlannedEnd
+                  value: (model, db, ctx) => model.PlannedStart.AddMinutes(FreeTime.MinutesOf(model.DefaultActivity))
+                  dateTimeMinutesStep: 30
+          - type: NotificationBox
+            notificationBoxType: Warning
+            visible: '(model, db, ctx) => (model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType) == ActivityType.Meeting && FreeTime.Conflict(db, ctx, model.AssignedTo, model.PlannedStart, model.PlannedEnd) != ""'
+            content: (model, db, ctx) => FreeTime.Conflict(db, ctx, model.AssignedTo, model.PlannedStart, model.PlannedEnd)
+          - type: Text
+            style: Quoted
+            visible: '(model, db, ctx) => (model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType) == ActivityType.Meeting && FreeTime.Suggestions(db, model.AssignedTo, model.PlannedStart, model.PlannedEnd) != ""'
+            content: (model, db, ctx) => FreeTime.Suggestions(db, model.AssignedTo, model.PlannedStart, model.PlannedEnd)
+          - type: Field
+            property: Name
+            value: |-
+              (model, db, ctx) => model.DefaultActivity == null
+                  ? ""
+
+                  : ActivityUtils.ComposeActivityName(model.DefaultActivity.Name, model.Deal, model.Contact)
+            validators:
+              - message:
+                  text: Missing name
+                severity: Error
+                when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Name)
+          - type: Field
+            property: Contact
+            visible: (model, db, ctx) => !model.Advanced && model.Deal == null && !(model.FromContext && model.Contact != null)
+            options: "(model, db, ctx) => model.Deal != null && model.Deal.Company != null ? db.ContactSet.Where(x => x == model.Deal.Contact || model.Deal.Contacts.Select(c => c.Id).Contains(x.Id) || x.Company == model.Deal.Company) : Scope.Contacts(db.ContactSet, db, ctx)"
+          - type: Field
+            property: NamedAttendee
+            visible: "(model, db, ctx) => model.NamedAttendee != null && (model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType) == ActivityType.Meeting"
+            options: "(model, db, ctx) => model.Deal != null && model.Deal.Company != null ? db.ContactSet.Where(x => model.Deal.Contacts.Select(c => c.Id).Contains(x.Id) || x.Company == model.Deal.Company) : Scope.Contacts(db.ContactSet, db, ctx)"
+          - type: Field
+            property: Attendees
+            tooltip:
+              text: Other people of the customer invited to the meeting, besides the contact.
+            visible: "(model, db, ctx) => (model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType) == ActivityType.Meeting"
+            options: "(model, db, ctx) => model.Deal != null && model.Deal.Company != null ? db.ContactSet.Where(x => model.Deal.Contacts.Select(c => c.Id).Contains(x.Id) || x.Company == model.Deal.Company) : Scope.Contacts(db.ContactSet, db, ctx)"
+      - type: Field
+        label:
+          text: Detailed settings
+        property: Advanced
+        value: "(model, db, ctx) => !ActivityUtils.HasFavorites(db, ctx, model.Deal, model.Deal != null ? model.Deal.Product : null)"
+      - type: PageView
+        name: Detailed settings
+        visible: (model, db, ctx) => model.Advanced
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Detailed settings
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Product
+                      options: (model, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+                      value: "(model, db, ctx) => (model.Deal != null && model.Deal.Product != null) ?  model.Deal.Product : null!"
+                    - type: Field
+                      property: PriceTier
+                      visible: "(model, db, ctx) => (model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType) == ActivityType.Document"
+                      options: |-
+                        (model, db, ctx) => model.Product != null
+                            ? Scope.PriceTiers(db.PriceTierSet, db, ctx).Where(x => !x.Archived && x.Product == model.Product).OrderBy(x => x.Order)
+                            : model.Deal != null
+                                ? Scope.PriceTiers(db.PriceTierSet, db, ctx).Where(x => !x.Archived && x.Product == model.Deal.Product).OrderBy(x => x.Order)
+                                : Scope.PriceTiers(db.PriceTierSet, db, ctx).Where(x => !x.Archived && x.Product == null).OrderBy(x => x.Order)
+                  - - type: Field
+                      property: AssignedTo
+                      options: (model, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                      value: (model, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)!
+                    - type: Field
+                      property: Deal
+                      visible: (model, db, ctx) => !(model.FromContext && model.Deal != null)
+                      options: "(model, db, ctx) => Scope.DealOptions(db.DealSet, db, ctx, model.Deal, model.Contact != null ? model.Contact.Company : null)"
+                    - type: Field
+                      property: Contact
+                      visible: (model, db, ctx) => !(model.FromContext && model.Contact != null)
+                      options: "(model, db, ctx) => model.Deal != null && model.Deal.Company != null ? db.ContactSet.Where(x => x == model.Deal.Contact || model.Deal.Contacts.Select(c => c.Id).Contains(x.Id) || x.Company == model.Deal.Company) : Scope.Contacts(db.ContactSet, db, ctx)"
+                    - type: Field
+                      property: PreviousActivity
+                      visible: (model, db, ctx) => !(model.FromContext && model.PreviousActivity != null)
+                      options: |-
+                        (model, db, ctx) => Scope.Activities(db.ActivitySet, db, ctx).Where(x => x.ActivityState != ActivityState.CANCEL && x.ActivityState != ActivityState.NEW && x.ActivityState != ActivityState.AI && x.StepVisibility == StepVisibility.BUSINESS &&
+                        ((model.Deal != null && x.Deal == model.Deal) || (model.Contact != null && x.Contact == model.Contact)) )
+                        .OrderByDescending(x => x.PlannedTo)
+      - type: PageView
+        visible: "(model, db, ctx) => (model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType) == ActivityType.IncomingEmail || (model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType) == ActivityType.OutgoingEmail"
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Email details
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: EmailSubject
+                      value: |-
+                        (model, db, ctx) => model.DefaultActivity != null && !string.IsNullOrEmpty(model.DefaultActivity.EmailSubject) ? TemplateService.Render(
+                                model.DefaultActivity.EmailSubject,
+                                null,
+                                model.Deal == null ? null : model.Deal.Contact,
+                                model.Deal == null ? null : model.Deal
+                            ) : ""
+                      validators:
+                        - message:
+                            text: Missing subject
+                          severity: Warning
+                          when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.EmailSubject)
+                          applicable: "(model, db, ctx) => (model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType) == ActivityType.IncomingEmail || (model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType) == ActivityType.OutgoingEmail"
+                  - - type: Field
+                      property: EmailFrom
+                      visible: "(model, db, ctx) => (model.DefaultActivity != null ? model.DefaultActivity.Type : model.ActivityType) == ActivityType.IncomingEmail"
+accessCondition: (model, db, ctx) => (TenantAdmin.HasTenant(db, ctx)) && Scope.CanUse(db, ctx, model.DefaultActivity, model.AssignedTo, model.Contact, model.Deal, model.PreviousActivity, model.Product, model.PriceTier, model.QuickPick, model.Attendees, model.NamedAttendee)
+modalWindowSize: Medium

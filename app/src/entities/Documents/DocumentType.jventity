@@ -1,0 +1,41 @@
+id: 0b8bddc2-a15e-4534-8837-c55fc8dd1558
+displayName:
+  text: Document Type
+displayNamePlural:
+  text: Document Types
+display: (item) => DocumentTypeLabels.Of(item.Name)
+icon: BlankFile
+createCondition: (item, db, ctx) => Scope.CanEditShared(db, ctx)
+updateCondition: (item, db, ctx) => Scope.CanEditShared(db, ctx)
+deleteCondition: (item, db, ctx) => Scope.CanEditShared(db, ctx)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: d390ac5e-f638-4c58-8926-c33e5011069e
+    name: Name
+    defaultLabel:
+      text: Name
+references:
+  - type: EntityAggregation
+    id: 96259279-27d0-4ab8-92b7-fd14a9bcb662
+    name: GeneratedDocuments
+    entity: GeneratedDocument
+    defaultLabel:
+      text: Generated Documents
+    complementary: DocumentType
+  - type: EntityAggregation
+    id: 67a58f5d-93ee-48cf-9ea8-715ff113ec4f
+    name: DocumentTemplates
+    entity: DocumentTemplate
+    defaultLabel:
+      text: Document Templates
+    complementary: DocumentType
+  - type: EntityAggregation
+    id: 03e253bd-8b14-482d-bfb4-07762f470f20
+    name: Attachments
+    entity: Attachment
+    defaultLabel:
+      text: Attachments
+    complementary: DocumentType
+audit: {}

@@ -1,0 +1,45 @@
+title:
+  text: Create tenant
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var yaml = model.Settings != null && model.Settings.HasAnyRevision() ? System.Text.Encoding.UTF8.GetString(model.Settings.GetLatestRevision()!.Content) : "";
+      return new CommandResult(true, TenantOnboarding.CreateTenant(db, ctx, model.Code, model.Name, model.Plan, model.SeatLimit, model.OwnerEmail, yaml, model.DryRun));
+  }
+model:
+  attributes:
+    - type: String
+      name: Code
+      stringKind: Plain
+      defaultLabel:
+        text: Code (ACME)
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Name
+    - type: String
+      name: Plan
+      stringKind: Plain
+      defaultLabel:
+        text: Plan
+    - type: Long
+      name: SeatLimit
+      defaultLabel:
+        text: Seats
+    - type: String
+      name: OwnerEmail
+      stringKind: Plain
+      defaultLabel:
+        text: Owner e-mail
+    - type: Document
+      name: Settings
+      documentKind: General
+      defaultLabel:
+        text: Settings yaml (optional)
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: Only check the file
+executeCondition: (model, db, ctx) => Operator.Is(db, ctx)

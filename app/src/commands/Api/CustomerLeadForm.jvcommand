@@ -1,0 +1,64 @@
+title:
+  text: Customer Lead Form
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var result = WebFormIntake.Handle(db, new WebFormIntake.Submission
+      {
+          Name = model.Name,
+          ContactEmail = model.ContactEmail,
+          ContactPhone = model.ContactPhone,
+          CompanyName = model.CompanyName,
+          CompanyICO = model.CompanyICO,
+          Question = model.Question,
+          ContactLang = model.ContactLang,
+          Source = model.Source,
+          Honeypot = model.Honeypot,
+          ElapsedMs = model.ElapsedMs,
+          TurnstileToken = model.TurnstileToken,
+      });
+      return new CommandResult(result.Ok, result.Message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      stringKind: Plain
+    - type: String
+      name: ContactEmail
+      stringKind: Plain
+      defaultLabel: ContactEmail
+    - type: String
+      name: ContactPhone
+      stringKind: Plain
+      defaultLabel: ContactPhone
+    - type: String
+      name: ContactLang
+      stringKind: Plain
+      defaultLabel: ContactLang
+    - type: String
+      name: CompanyName
+      stringKind: Plain
+      defaultLabel: CompanyName
+    - type: String
+      name: CompanyICO
+      stringKind: Plain
+      defaultLabel: CompanyICO
+    - type: String
+      name: Question
+      stringKind: Plain
+    - type: String
+      name: Source
+      stringKind: Plain
+    - type: String
+      name: Honeypot
+      stringKind: Plain
+    - type: Long
+      name: ElapsedMs
+      nullable: true
+    - type: String
+      name: TurnstileToken
+      stringKind: Plain

@@ -1,0 +1,19 @@
+entity: TenantModule
+entityPage: Create
+address: tenantintegration-create
+elements:
+  - type: PageHeader
+    title:
+      text: New integration
+    subtitle: '(integration, db, ctx) => integration.Tenant != null ? integration.Tenant.Name : ""'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: TenantIntegration detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: TenantModule
+        sharedView: TenantIntegration view
+modalWindowSize: Medium

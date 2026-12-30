@@ -1,0 +1,228 @@
+entity: DefaultActivity
+entityPage: Detail
+address: default-activity-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => StepUi.HeaderSubtitle(item)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Product detail
+        entity: (defaultActivity, db, ctx) => defaultActivity.Product
+        icon: ArrowLeft
+        label: '(defaultActivity, db, ctx) => defaultActivity.Product != null ? defaultActivity.Product.Name : ""'
+        visible: (defaultActivity, db, ctx) => defaultActivity.Product != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        label:
+          text: Settings
+        visible: (defaultActivity, db, ctx) => defaultActivity.Product == null
+    endActions:
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: RegenerateOpenActivities
+        openTarget: Modal
+        label:
+          text: Regenerate open activities
+        visible: (defaultActivity, db, ctx) => StepFormRules.InputPromptRuns(defaultActivity.Type, defaultActivity.StepOperation) && !string.IsNullOrWhiteSpace(defaultActivity.Description)
+        parameters:
+          Template: (defaultActivity, db, ctx) => defaultActivity
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Settings
+        label:
+          text: Delete
+        confirmationQuestion: (defaultActivity, db, ctx) => StepUi.DeleteQuestion(defaultActivity)
+        icon: Delete
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Details
+            elements:
+              - type: NotificationBox
+                content:
+                  text: A rule of this template continues to an archived template.
+                visible: (defaultActivity, db, ctx) => !defaultActivity.Archived && db.ActivityRulesSet.Any(x => x.DefaultActivity == defaultActivity && (x.NextActivities.Any(n => n.Archived) || x.NextTemplates.Any(t => t.Archived)))
+                notificationBoxType: Warning
+              - type: NotificationBox
+                content: (defaultActivity, db, ctx) => StepFormRules.ConfigurationWarning(defaultActivity)
+                visible: (defaultActivity, db, ctx) => StepFormRules.HasConfigurationWarning(defaultActivity)
+                notificationBoxType: Warning
+              - type: PageView
+                entity: DefaultActivity
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Step
+                      - type: PageView
+                        sharedView: Template view
+              - type: PageView
+                entity: DefaultActivity
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Engine and AI
+                      - type: PageView
+                        sharedView: DefaultActivity view3
+              - type: PageView
+                name: Implicit step
+                entity: DefaultActivity
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Implicit step
+                      - type: ColumnLayout
+                        columns:
+                          - - type: Field
+                              property: ImplicitStep
+                          - - type: Field
+                              property: ImplicitAfterType
+                              options: (defaultActivity, db, ctx) => ActivityType.AllEntries.Where(x => !x.Code.StartsWith("DELETE")).OrderBy(x => x.Order)
+          - label:
+              text: Template
+            elements:
+              - type: PageView
+                entity: DefaultActivity
+                sharedView: DefaultActivity view2
+          - label:
+              text: Rules
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: ActivityResultConfig create
+                    openTarget: Modal
+                    label:
+                      text: New rule
+                    icon: Create
+                    parameters:
+                      DefaultActivity: (defaultActivity, db, ctx) => defaultActivity
+              - type: PageView
+                entity: DefaultActivity
+                sharedView: DefaultActivity view1
+          - label:
+              text: Activities
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        autoRefresh: true
+                        dataSource: (defaultActivity, db, ctx) => Scope.ActivitiesOfTenant(db.ActivitySet, db, ctx).Where(x => x.DefaultActivity == defaultActivity)
+                        entity: Activity
+                        defaultSortColumn: DateCreated
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (activity, model, db, ctx) => activity
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Activity detail
+                          - type: Entity
+                            name: Deal
+                            label:
+                              text: Deal
+                            value: (activity, model, db, ctx) => activity.Deal
+                            display: (activity, model, db, ctx) => activity.Deal.Name
+                            detailPage: Deal detail
+                          - type: Text
+                            name: Type
+                            label:
+                              text: Type
+                            value: (activity, model, db, ctx) => activity.Type.Name
+                          - type: Text
+                            name: ActivityState
+                            label:
+                              text: Activity State
+                            value: (activity, model, db, ctx) => activity.ActivityState.Name
+                          - type: Entity
+                            name: AssignedTo
+                            label:
+                              text: Assigned to
+                            value: (activity, model, db, ctx) => activity.AssignedTo
+                            display: (activity, model, db, ctx) => activity.AssignedTo.Name
+                            detailPage: User detail
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+                            value: (activity, model, db, ctx) => activity.DateCreated.ToShortDateString()+ " " + activity.DateCreated.ToShortTimeString()
+                            customSort: (activity, model, db, ctx) => activity.DateCreated
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 500
+          - label:
+              text: Incoming Rules
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (defaultActivity, db, ctx) => db.ActivityRulesSet.Where(x => x.NextActivities.Any(n => n == defaultActivity))
+                        entity: ActivityRules
+                        columns:
+                          - type: Entity
+                            name: ActivityRules
+                            label:
+                              text: Activity Rules
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.ActivityState.Name
+                            detailPage: ActivityResultConfig detail
+                          - type: Entity
+                            name: DefaultActivity
+                            label:
+                              text: Default Activity
+                            value: (activityRules, model, db, ctx) => activityRules.DefaultActivity
+                            display: (activityRules, model, db, ctx) => activityRules.DefaultActivity.Name
+                            detailPage: Default Activity detail
+                          - type: Text
+                            name: ActivityState
+                            label:
+                              text: Activity State
+                            value: (activityRules, model, db, ctx) => activityRules.ActivityState.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

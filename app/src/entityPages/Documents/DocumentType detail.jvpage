@@ -1,0 +1,160 @@
+entity: DocumentType
+entityPage: Detail
+address: documenttype-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => DocumentsUi.TypeSubtitle(db, ctx, item)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (item, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: DocumentType
+        sharedView: DocumentType view
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Generated Documents
+            icon: TextFile
+            visible: (documentType, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Document create
+                    label:
+                      text: New document
+                    icon: Create
+                    parameters:
+                      DocumentType: (item, db, ctx) => item
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (documentType, db, ctx) => Scope.Documents(db.GeneratedDocumentSet, db, ctx).Where(x => x.DocumentType == documentType)
+                        entity: GeneratedDocument
+                        columns:
+                          - type: Entity
+                            name: GeneratedDocument
+                            label:
+                              text: Generated Document
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Document detail
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: Document Templates
+            visible: (documentType, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: DocumentTemplate create
+                    label:
+                      text: New document template
+                    icon: Create
+                    parameters:
+                      DocumentType: (item, db, ctx) => item
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (documentType, db, ctx) => Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx).Where(x => x.DocumentType == documentType)
+                        entity: DocumentTemplate
+                        columns:
+                          - type: Entity
+                            name: DocumentTemplate
+                            label:
+                              text: Document Template
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: DocumentTemplate detail
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: Attachments
+            icon: BlankFile
+            visible: (documentType, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Attachment create
+                    label:
+                      text: New attachment
+                    icon: Create
+                    parameters:
+                      DocumentType: (item, db, ctx) => item
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (documentType, db, ctx) => Scope.Attachments(db.AttachmentSet, db, ctx).Where(x => x.DocumentType == documentType)
+                        entity: Attachment
+                        columns:
+                          - type: Entity
+                            name: Attachment
+                            label:
+                              text: Attachment
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Attachment detail
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+accessCondition: (item, db, ctx) => Scope.CanEditShared(db, ctx)
+modalWindowSize: Large

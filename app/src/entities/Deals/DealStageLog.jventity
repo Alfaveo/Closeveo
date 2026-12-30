@@ -1,0 +1,39 @@
+id: b8a3a3c4-5e9e-4814-ad9e-57b785e2f841
+displayName:
+  text: Deal Stage Log
+displayNamePlural:
+  text: Deal Stage Logs
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Deal)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 3be8fc5e-d2c1-4906-a4ac-50e210b8bbb4
+    name: Name
+    defaultLabel:
+      text: Name
+references:
+  - type: DirectNullable
+    id: 52cb31b8-25af-49d7-88bb-21ee20a11deb
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - type: Codebook
+    id: 28dc841a-47a2-4672-82a2-b10999614644
+    name: FromStage
+    codebook: DealStage
+    defaultCodebookEntry: 0NONE
+    defaultLabel:
+      text: From Stage
+  - type: Codebook
+    id: a1cee9f1-bcff-48c5-a918-80070c8d93ba
+    name: ToStage
+    codebook: DealStage
+    defaultCodebookEntry: 0NONE
+    defaultLabel:
+      text: To Stage
+audit: {}

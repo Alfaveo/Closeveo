@@ -1,0 +1,16 @@
+title:
+  text: Mail Queue Send Now
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var mailQueue = model.Entity;
+
+      MailQueueUtils.SendNow(db, mailQueue);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: MailQueue
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

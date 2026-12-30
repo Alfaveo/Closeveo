@@ -1,0 +1,16 @@
+title:
+  text: Webhook Konverzky
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var result = KonverzkyIntake.Handle(db, model.Payload);
+      return new CommandResult(result.Ok, result.Message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Payload
+      stringKind: Plain

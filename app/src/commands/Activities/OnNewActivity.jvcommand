@@ -1,0 +1,17 @@
+title:
+  text: On new activity
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var activity = model.Entity;
+
+      ActivityIntake.OnCreated(db, activity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity

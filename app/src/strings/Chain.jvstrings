@@ -1,0 +1,177 @@
+translations:
+  - name: TypeCall
+    default: Call
+  - name: TypeMeeting
+    default: Meeting
+  - name: TypeOutgoingEmail
+    default: Outgoing e-mail
+  - name: TypeIncomingEmail
+    default: Incoming e-mail
+  - name: TypeTask
+    default: Task
+  - name: TypeNote
+    default: Note
+  - name: TypeOffer
+    default: Offer
+  - name: TypeFile
+    default: File
+  - name: TypeApi
+    default: API
+  - name: TypeGeneric
+    default: Generic
+  - name: StateTodo
+    default: Todo
+  - name: StateNext
+    default: Next
+  - name: StateRepeat
+    default: Repeat
+  - name: StateDone
+    default: Done
+  - name: StateNoResponse
+    default: No response
+  - name: StateLost
+    default: Lost
+  - name: StateWon
+    default: Won
+  - name: StateCancelled
+    default: Cancelled
+  - name: StateSent
+    default: Sent
+  - name: StateAi
+    default: AI is preparing
+  - name: StepTranscript
+    default: Transcript
+  - name: StepSummary
+    default: Summary
+  - name: StepAssessment
+    default: Assessment
+  - name: StepDocument
+    default: Document
+  - name: StepDealDescription
+    default: Deal description
+  - name: StepAiText
+    default: AI text
+  - name: StepFallback
+    default: Step
+  - name: StatusDone
+    default: done
+  - name: StatusRunning
+    default: running
+  - name: StatusWaitingInput
+    default: waiting for input
+  - name: StatusWaiting
+    default: waiting
+  - name: StatusError
+    default: error
+  - name: StatusCancelled
+    default: cancelled
+  - name: StatusTodo
+    default: todo
+  - name: EngineStep
+    default: engine step
+  - name: System
+    default: system
+  - name: ByRule
+    default: created by a rule of the previous activity
+  - name: Outcome
+    default: outcome {0}
+  - name: Automatically
+    default: created automatically after the previous activity
+  - name: Manually
+    default: created manually
+  - name: FromBooking
+    default: created from a cal.com booking
+  - name: EntryFromInquiry
+    default: entry from an inquiry
+  - name: FromWebhook
+    default: from webhook {0}
+  - name: BookingCalcom
+    default: booking from cal.com
+  - name: StageEntryActivity
+    default: stage entry activity
+  - name: OtherDealParent
+    default: "previous activity belongs to another deal: {0}"
+  - name: OriginUnknown
+    default: origin could not be determined
+  - name: BadgeManual
+    default: manual
+  - name: BadgeFollowUp
+    default: follow-up
+  - name: BadgeFromInquiry
+    default: from an inquiry
+  - name: BadgeStageEntry
+    default: stage entry
+  - name: BadgeStage
+    default: stage {0}
+  - name: BadgeOtherDeal
+    default: other deal
+  - name: BadgeImport
+    default: import?
+  - name: KeyStepDone
+    default: step done
+  - name: KeyStepFailed
+    default: step failed
+  - name: KeyAutomatic
+    default: automatic
+  - name: KeyBooking
+    default: booking
+  - name: KeyUnknown
+    default: unknown
+  - name: Eyebrow
+    default: Activity chain
+  - name: Sub
+    default: Left to right in the order they happened. Engine steps sit in the band below the activity they work on.
+  - name: ActivityOne
+    default: activity
+  - name: ActivityFew
+    default: activities
+  - name: ActivityMany
+    default: activities
+  - name: StepOne
+    default: step
+  - name: StepFew
+    default: steps
+  - name: StepMany
+    default: steps
+  - name: BranchOne
+    default: parallel branch
+  - name: BranchFew
+    default: parallel branches
+  - name: BranchMany
+    default: parallel branches
+  - name: MetricSystem
+    default: system
+  - name: MetricCancelled
+    default: cancelled
+  - name: Warning
+    default: Warning
+  - name: SystemStep
+    default: system step
+  - name: CancelledActivity
+    default: cancelled activity
+  - name: ShowAll
+    default: Show all
+  - name: Hint
+    default: Scroll horizontally to move in time. Click an activity to highlight where it came from and what came out of it. Activities of other deals are not shown, even when they share the contact.
+  - name: StepPrefix
+    default: step
+  - name: Created
+    default: created {0}
+  - name: Planned
+    default: planned {0}
+  - name: AssignedTo
+    default: assigned to {0}
+  - name: Template
+    default: template {0}
+  - name: Document
+    default: document {0}
+  - name: FollowUpOne
+    default: follow-up
+  - name: FollowUpFew
+    default: follow-ups
+  - name: FollowUpMany
+    default: follow-ups
+  - name: NodeStep
+    default: step
+  - name: NodeSystem
+    default: system

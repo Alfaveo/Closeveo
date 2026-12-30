@@ -1,0 +1,19 @@
+title:
+  text: Fill phone search
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var updated = PhoneUtils.FillSearch(db);
+      return new CommandResult(true, Texts.Format(App.Translations.System.PhoneSearchUpdated, updated));
+  }
+executeCondition: (model, db, ctx) => Operator.IsDeveloper(db, ctx) || TenantContext.IsTechnical(ctx)
+scheduledTasks:
+  - technicalUser: System
+    runOnStart: true
+    scheduleType: Daily
+    scheduledTimes:
+      - 00:00
+    scheduledMinutes:
+      - 0

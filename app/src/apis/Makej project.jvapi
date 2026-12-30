@@ -1,0 +1,10 @@
+commandApis:
+  - type: CommandPOST
+    name: Makej project
+    endpointName: v1/makej/project
+    description: "Makej project.resolved (gap CV-6 / MK-8): {externalId closeveo:activity:<id>, status DONE|CANCELLED, demoUrl, actualHours}; authenticated by the Makej tenant's partner token"
+    command: MakejProject
+    authentication: Custom
+    customAuthentication: Partner token (Makej)
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

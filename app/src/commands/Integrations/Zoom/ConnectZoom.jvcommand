@@ -1,0 +1,25 @@
+title:
+  text: Connect Zoom
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var appUser = model.Entity;
+      if (appUser.Account?.Id != ctx.User.Id && !Access.CanManageConfig(ctx, db))
+          return new CommandResult(false, App.Translations.Integrations.ZoomConnectOnlySelf);
+      var tenant = TenantContext.Current(db, ctx);
+      using var tenantScope = tenant != null ? TenantRun.Enter(tenant) : TenantRun.ForUser(db, appUser);
+      if (!TenantConfig.AmbientZoom(ctx).Enabled || !ZoomOAuthService.IsConfigured())
+          return new CommandResult(false, App.Translations.Integrations.ZoomNotConfigured);
+      App.Log.Info($"ConnectZoom: '{appUser.Name}' is sent to Zoom consent (redirect_uri={ZoomOAuthService.RedirectUri()}).");
+      return new RedirectResult(ZoomOAuthService.BuildAuthorizeUrl(appUser), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: AppUser
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

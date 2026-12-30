@@ -1,0 +1,17 @@
+title:
+  text: Set the company of a booking address
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var appUser = model.Entity;
+      appUser.BookingTenant = string.IsNullOrWhiteSpace(appUser.BookingSlug)
+          ? null
+          : TenantContext.Current(db, ctx) ?? appUser.HomeTenant ?? appUser.CurrentTenant;
+      db.SaveChangesWithoutEventPropagation();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: AppUser

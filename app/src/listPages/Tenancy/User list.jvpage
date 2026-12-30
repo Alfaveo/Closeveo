@@ -1,0 +1,67 @@
+address: user-list
+elements:
+  - type: PageHeader
+    title:
+      text: App users
+    visual:
+      type: Icon
+      icon: UserCircle
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.People(db.AppUserSet, db, ctx)
+    entity: AppUser
+    columns:
+      - type: Entity
+        name: User
+        label:
+          text: User
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: User detail
+      - type: Text
+        name: Email
+        label:
+          text: Email
+        value: (appUser, model, db, ctx) => appUser.Email
+      - type: Text
+        name: Account
+        label:
+          text: Account
+        value: (appUser, model, db, ctx) => appUser.Account.Name
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+        value: (appUser, model, db, ctx) => appUser.DateCreated.ToShortDateString()+ " " + appUser.DateCreated.ToShortTimeString()
+        customSort: (appUser, model, db, ctx) => appUser.DateCreated
+    filters:
+      - name: Name
+        label:
+          text: Name
+        constraint: Contains
+        value: (x) => x.Name
+      - name: Email
+        label:
+          text: E-mail
+        constraint: Contains
+        value: (x) => x.Email
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+            - - type: Field
+                property: Email
+            - - null
+            - - null
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+accessCondition: (item, db, ctx) =>  Access.CanManageConfig(ctx, db)
+modalWindowSize: Medium

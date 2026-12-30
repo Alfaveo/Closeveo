@@ -1,0 +1,415 @@
+tokens:
+  font.body:
+    light: Figtree, "Figtree Variable", Inter, "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif
+  font.heading:
+    light: Figtree, "Figtree Variable", Inter, "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif
+  font.monospace:
+    light: '"IBM Plex Mono", "Cascadia Code", "JetBrains Mono", ui-monospace, Consolas, monospace'
+  borderRadius.sm:
+    light: 0.375rem
+  borderRadius.md:
+    light: 0.5rem
+  borderRadius.lg:
+    light: 0.875rem
+  borderRadius.xl:
+    light: 1rem
+  boxShadow.sm:
+    light: 0 1px 2px 0 rgb(19 27 31 / 0.05)
+    dark: 0 1px 2px 0 rgb(0 0 0 / 0.35)
+  boxShadow.md:
+    light: 0 6px 18px -4px rgb(19 27 31 / 0.09)
+    dark: 0 8px 24px -6px rgb(0 0 0 / 0.45)
+  color.primary.lightest:
+    light: "#fde8bf"
+    dark: "#3a2e1a"
+  color.primary.light:
+    light: "#2c3a40"
+    dark: "#f2be6b"
+  color.primary.main:
+    light: "#131b1f"
+    dark: "#e9a23b"
+  color.primary.dark:
+    light: "#2c3a40"
+    dark: "#f0b454"
+  color.primary.darkest:
+    light: "#000000"
+    dark: "#fde8bf"
+  color.primary.contrastText:
+    light: "#ffffff"
+    dark: "#131b1f"
+  color.secondary.lightest:
+    light: "#f7f9f8"
+    dark: "#182227"
+  color.secondary.light:
+    light: "#f2f5f4"
+    dark: "#1e2a30"
+  color.secondary.main:
+    light: "#e6ebea"
+    dark: "#27353c"
+  color.secondary.dark:
+    light: "#dfe5e3"
+    dark: "#32424a"
+  color.secondary.darkest:
+    light: "#55626a"
+    dark: "#b6c2c6"
+  color.secondary.contrastText:
+    light: "#131b1f"
+    dark: "#e6ebea"
+  color.info.lightest:
+    light: "#e6ebea"
+    dark: "#1d2d35"
+  color.info.main:
+    light: "#2c5282"
+    dark: "#60a5fa"
+  color.info.darkest:
+    light: "#1a365d"
+    dark: "#bfdbfe"
+  color.info.tintText:
+    light: "#1e3a5f"
+    dark: "#dbeafe"
+  color.success.lightest:
+    light: "#dcf1e4"
+    dark: "#142e24"
+  color.success.main:
+    light: "#1e6b4f"
+    dark: "#2e9e74"
+  color.success.darkest:
+    light: "#144d38"
+    dark: "#a8e0c3"
+  color.success.contrastText:
+    light: "#ffffff"
+    dark: "#ffffff"
+  color.success.tintText:
+    light: "#1e6b4f"
+    dark: "#a8e0c3"
+  color.warning.lightest:
+    light: "#fde8bf"
+    dark: "#3a2e1a"
+  color.warning.light:
+    light: "#f4d19c"
+    dark: "#7a5a2a"
+  color.warning.main:
+    light: "#e9a23b"
+    dark: "#e9a23b"
+  color.warning.dark:
+    light: "#c98418"
+    dark: "#c98418"
+  color.warning.darkest:
+    light: "#8a4b08"
+    dark: "#fde8bf"
+  color.warning.contrastText:
+    light: "#131b1f"
+    dark: "#131b1f"
+  color.warning.tintText:
+    light: "#8a4b08"
+    dark: "#f4d19c"
+  color.danger.lightest:
+    light: "#f9d5ce"
+    dark: "#3d2220"
+  color.danger.light:
+    light: "#a3261b"
+    dark: "#c2412f"
+  color.danger.main:
+    light: "#a3261b"
+    dark: "#d95342"
+  color.danger.darkest:
+    light: "#7a1f17"
+    dark: "#f9d5ce"
+  color.danger.contrastText:
+    light: "#ffffff"
+    dark: "#ffffff"
+  color.danger.tintText:
+    light: "#7a1f17"
+    dark: "#f3b8b0"
+  link.color:
+    light: "#131b1f"
+    dark: "#e6ebea"
+  link.hoverColor:
+    light: "#8a4b08"
+    dark: "#e9a23b"
+  surface.primary.main:
+    light: "#ffffff"
+    dark: "#182227"
+  surface.primary.primaryText:
+    light: "#131b1f"
+    dark: "#e6ebea"
+  surface.primary.secondaryText:
+    light: "#55626a"
+    dark: "#9aa7ac"
+  surface.secondary.main:
+    light: "#f2f5f4"
+    dark: "#202c32"
+  surface.secondary.primaryText:
+    light: "#131b1f"
+    dark: "#e6ebea"
+  surface.secondary.secondaryText:
+    light: "#55626a"
+    dark: "#9aa7ac"
+  navigation.background:
+    light: "#131b1f"
+    dark: "#0c1215"
+  navigation.primaryText:
+    light: "#f2f5f4"
+    dark: "#f2f5f4"
+  navigation.secondaryText:
+    light: "#9aa7ac"
+    dark: "#8d9ba1"
+  navigation.iconColor:
+    light: "#e9a23b"
+    dark: "#e9a23b"
+  navigation.hoverBackground:
+    light: "#1e2a30"
+    dark: "#162025"
+  navigation.activeBackground:
+    light: "#26353d"
+    dark: "#1e2c33"
+  navigation.hoverOverlay:
+    light: rgb(255 255 255 / 0.08)
+    dark: rgb(255 255 255 / 0.08)
+  component.appshelllayout.background:
+    light: "#f5f7f6"
+    dark: "#10171a"
+  component.appshelllayout.topbarHeight:
+    light: 2.75rem
+  component.appshelllayout.sidebarPadding:
+    light: 0.75rem
+  component.appshelllayout.pagePadding:
+    light: 1.5rem
+  component.appshelllayout.pagePaddingTop:
+    light: 1rem
+  component.appshelllayout.tabletPagePadding:
+    light: 1rem
+  component.appshelllayout.mobilePagePadding:
+    light: 0.75rem
+  component.appshelllayout.panel.background:
+    light: "#f5f7f6"
+    dark: "#10171a"
+  component.appshelllayout.panel.borderColor:
+    light: "#26353d"
+    dark: "#1f2b31"
+  component.appshelllayout.panel.borderRadius:
+    light: 1rem
+  component.appshelllayout.panel.marginRight:
+    light: 0.625rem
+  component.appshelllayout.panel.marginBottom:
+    light: 0.625rem
+  component.appshelllayout.panel.boxShadow:
+    light: 0 12px 36px -12px rgb(19 27 31 / 0.35)
+    dark: none
+  component.appshelllayout.search.width:
+    light: 18rem
+  component.appshelllayout.search.background:
+    light: "#1d282e"
+    dark: "#141d21"
+  component.appshelllayout.search.hoverBackground:
+    light: "#26353d"
+    dark: "#1c282e"
+  component.appshelllayout.search.borderColor:
+    light: "#2e3f48"
+    dark: "#25333a"
+  component.appshelllayout.search.focusBorderColor:
+    light: "#e9a23b"
+    dark: "#e9a23b"
+  component.appshelllayout.search.color:
+    light: "#f2f5f4"
+    dark: "#f2f5f4"
+  component.appmenu.item.borderRadius:
+    light: $.borderRadius.md
+  component.appmenu.item.paddingVertical:
+    light: 0.5rem
+  component.appmenu.item.fontSize:
+    light: $.fontSize.md
+  component.appmenu.item.active.color:
+    light: "#ffffff"
+    dark: "#ffffff"
+  component.appmenu.item.active.indicatorWidth:
+    light: 3px
+  component.appmenu.item.active.indicatorColor:
+    light: "#e9a23b"
+    dark: "#e9a23b"
+  component.appmenu.badge.background:
+    light: "#e9a23b"
+    dark: "#e9a23b"
+  component.appmenu.badge.color:
+    light: "#131b1f"
+    dark: "#131b1f"
+  component.appmenu.section.color:
+    light: "#839399"
+    dark: "#75858b"
+  component.appmenu.section.fontSize:
+    light: $.fontSize.xs
+  component.appmenu.submenu.borderColor:
+    light: "#2b3b44"
+    dark: "#212f36"
+  component.appmenu.expandedItem.normal.color:
+    light: $.navigation.primaryText
+  component.appmenu.expandedItem.hover.color:
+    light: $.navigation.primaryText
+  component.appmenu.expandedSubmenu.background:
+    light: transparent
+  component.appmenu.expandedSubmenu.borderLeft:
+    light: 0px
+  component.appmenu.expandedSubitem.normal.color:
+    light: $.navigation.secondaryText
+  component.appmenu.expandedSubitem.normal.background:
+    light: transparent
+  component.appmenu.expandedSubitem.hover.color:
+    light: $.navigation.primaryText
+  component.appmenu.expandedSubitem.hover.background:
+    light: $.navigation.hoverBackground
+  component.appmenu.expandedSubitem.active.color:
+    light: "#ffffff"
+    dark: "#ffffff"
+  component.page.paddingHorizontal:
+    light: 0px
+  component.pageheader.background:
+    light: transparent
+  component.pageheader.borderWidth:
+    light: 0px
+  component.pageheader.paddingTop:
+    light: 0px
+  component.pageheader.paddingBottom:
+    light: $.space.4
+  component.pageheader.titleFontSize:
+    light: 1.625rem
+  component.pageheader.titleFontWeight:
+    light: "700"
+  component.pageheader.titleLetterSpacing:
+    light: -0.02em
+  component.sectionheader.background:
+    light: transparent
+  component.sectionheader.borderColor:
+    light: "#dfe5e3"
+    dark: "#2b3940"
+  component.sectionheader.borderRadius:
+    light: 0px
+  component.sectionheader.paddingHorizontal:
+    light: 0px
+  component.sectionheader.paddingVertical:
+    light: $.space.2
+  component.sectionheader.titleFontSize:
+    light: 1.0625rem
+  component.sectionheader.titleFontWeight:
+    light: "700"
+  component.layout.borderRadius:
+    light: $.borderRadius.lg
+  component.layout.borderColor:
+    light: "#dfe5e3"
+    dark: "#2b3940"
+  component.layout.surface.background:
+    light: "#ffffff"
+    dark: "#182227"
+  component.layout.surface.boxShadow:
+    light: "0 0 0 1px #dfe5e3, 0 2px 8px -2px rgb(19 27 31 / 0.06)"
+    dark: "0 0 0 1px #2b3940"
+  component.card.borderWidth:
+    light: 1px
+  component.card.borderColor:
+    light: "#dfe5e3"
+    dark: "#2b3940"
+  component.card.padding:
+    light: 1.25rem
+  component.datagrid.background:
+    light: "#ffffff"
+    dark: "#182227"
+  component.datagrid.borderWidth:
+    light: 1px
+  component.datagrid.borderColor:
+    light: "#dfe5e3"
+    dark: "#2b3940"
+  component.datagrid.borderRadius:
+    light: $.borderRadius.lg
+  component.datagrid.boxShadow:
+    light: 0 1px 3px 0 rgb(19 27 31 / 0.04)
+    dark: none
+  component.datagrid.focusColor:
+    light: "#c98418"
+    dark: "#e9a23b"
+  component.datagrid.toolbar.background:
+    light: "#ffffff"
+    dark: "#182227"
+  component.datagrid.toolbar.borderColor:
+    light: "#ebefee"
+    dark: "#243137"
+  component.datagrid.toolbar.panelPaddingBottom:
+    light: $.space.3
+  component.datagrid.header.background:
+    light: "#f2f5f4"
+    dark: "#202c32"
+  component.datagrid.header.borderColor:
+    light: "#dfe5e3"
+    dark: "#2b3940"
+  component.datagrid.header.color:
+    light: "#55626a"
+    dark: "#9aa7ac"
+  component.datagrid.header.fontSize:
+    light: 0.75rem
+  component.datagrid.row.borderColor:
+    light: "#ebefee"
+    dark: "#243137"
+  component.datagrid.footer.background:
+    light: "#ffffff"
+    dark: "#182227"
+  component.datagrid.footer.borderColor:
+    light: "#ebefee"
+    dark: "#243137"
+  component.kanbanboard.focusColor:
+    light: "#c98418"
+    dark: "#e9a23b"
+  component.input.borderRadius:
+    light: $.borderRadius.md
+  component.input.default.border:
+    light: "#cfd8d5"
+    dark: "#374750"
+  component.input.disabled.background:
+    light: "#eef2f1"
+    dark: "#1e2a30"
+  component.input.disabled.color:
+    light: $.surface.secondary.secondaryText
+  component.input.label.color:
+    light: "#3f4c53"
+    dark: "#c2cdd0"
+  component.input.label.disabledColor:
+    light: "#55626a"
+    dark: "#8d9ba1"
+  component.input.label.fontSize:
+    light: 0.8125rem
+  component.input.label.fontWeight:
+    light: "600"
+  component.input.placeholdercolor:
+    light: "#6b777c"
+    dark: "#9aa7ac"
+  component.button.borderRadius:
+    light: $.borderRadius.md
+  component.button.paddingVertical:
+    light: 0.35rem
+  component.button.fontWeight:
+    light: "600"
+  component.button.solidBoxShadow:
+    light: 0 1px 2px 0 rgb(19 27 31 / 0.08)
+    dark: none
+  component.button.solidHoverBoxShadow:
+    light: 0 2px 4px 0 rgb(19 27 31 / 0.14)
+    dark: none
+  component.tag.borderRadius:
+    light: 999px
+  component.statistic.valueFontSize:
+    light: 1.5rem
+  component.chart.series1:
+    light: "#e9a23b"
+    dark: "#e9a23b"
+  component.chart.series2:
+    light: "#1e6b4f"
+    dark: "#34d399"
+  component.chart.series3:
+    light: "#131b1f"
+    dark: "#e6ebea"
+  component.chart.series4:
+    light: "#55626a"
+    dark: "#9aa7ac"
+  component.chart.series5:
+    light: "#a3261b"
+    dark: "#e05a47"
+  component.chart.series6:
+    light: "#c98418"
+    dark: "#f4d19c"

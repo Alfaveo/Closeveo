@@ -1,0 +1,37 @@
+translations:
+  - name: NoteDefaultTitle
+    default: Note
+  - name: NoteEmpty
+    default: Write the note first.
+  - name: FillCountryTask
+    default: Fill in the country
+  - name: FillCountryText
+    default: The company {0} has no country. Fill it in (CZ, SK, DE, ...) - the ERP needs it for the VAT of the order and the export refuses a deal without it. The VAT id prefix or the IČO with a postcode fill it in automatically.
+  - name: PickContact
+    default: Pick a contact.
+  - name: LookedAfterBy
+    default: Looked after by {0} (the owner of the live deal) - a call from here lands on that deal.
+  - name: UnknownRole
+    default: Unknown contact role '{0}' - one of {1}.
+  - name: ContactSubtitle
+    default: Contact
+  - name: RolesNobody
+    default: nobody
+  - name: RolesSummary
+    default: "Approves offers and orders: {0} · Invoices to: {1}"
+  - name: RolesSummaryWarning
+    default: "{0}. Set the roles on the contacts (Contacts tab › Set roles)."
+  - name: RolesNoteDealContactApproves
+    default: no approver is marked on the company's contacts, so the deal's contact {0} is the approver
+  - name: RolesNoteNobodyApproves
+    default: nobody approves for the customer (no contact with the role Approver or Owner, and the deal has no contact) - offers and order confirmations from the ERP reach nobody; give a contact the role Approver
+  - name: RolesNoteApproverGetsInvoices
+    default: no billing contact is marked, so the approver receives the invoices
+  - name: OnDealMain
+    default: main contact
+  - name: OnDealFurther
+    default: further contact
+  - name: AddableNone
+    default: Every contact of the deal's company is already on the deal. Add a new person with Add contact.
+  - name: AddableNoCompany
+    default: The deal has no company, so there are no contacts to offer. Add a new person with Add contact.

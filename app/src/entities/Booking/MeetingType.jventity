@@ -1,0 +1,141 @@
+id: 864f1282-8005-4620-9ce3-c058c9576240
+displayName:
+  text: Meeting type
+displayNamePlural:
+  text: Meeting types
+display: (item) => item.Name
+icon: Calendar
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && (Access.CanManageConfig(ctx, db) || (item.User != null && ctx.User == item.User.Account)) && Scope.CanUse(db, ctx, item.User, item.Product, item.InquirySource, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && (Access.CanManageConfig(ctx, db) || (item.User != null && ctx.User == item.User.Account)) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && (Access.CanManageConfig(ctx, db) || (item.User != null && ctx.User == item.User.Account)) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - id: 60c320b6-3d48-4e82-8da8-4d62dcd3c8a8
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: f86e99b2-f403-4a97-8ca1-6d752f005ea5
+    type: String
+    name: Description
+    stringKind: Multiline
+    defaultLabel:
+      text: Description
+  - id: 3b51bfd3-6bf4-4bd4-a5f0-67dfb93eef45
+    type: String
+    name: Slug
+    defaultLabel:
+      text: Address of the type
+  - id: 8f7207d5-343c-48ee-aeef-232fd811de86
+    type: Bool
+    name: Active
+    default: true
+    defaultLabel:
+      text: Active
+  - id: 48c2974d-a7a7-4e9d-93ed-775f38eb7322
+    type: Long
+    name: DurationMinutes
+    default: 30
+    defaultLabel:
+      text: Duration (min)
+  - id: 1bfdf4a2-1099-4cd3-8937-72683b11e7a7
+    type: Long
+    name: SlotStepMinutes
+    default: 30
+    defaultLabel:
+      text: Offer a slot every (min)
+  - id: a2831ccc-ede3-4a64-bdaf-cfc82292f8ff
+    type: Long
+    name: BufferBeforeMinutes
+    default: 0
+    defaultLabel:
+      text: Free time before (min)
+  - id: f32504a7-3a9d-47f9-9380-87e3c56007b2
+    type: Long
+    name: BufferAfterMinutes
+    default: 0
+    defaultLabel:
+      text: Free time after (min)
+  - id: 82974c33-faf9-45c2-8fce-ae4bcf8bc486
+    type: Long
+    name: MinNoticeHours
+    default: 4
+    defaultLabel:
+      text: Earliest in (hours)
+  - id: 6cb99d43-f01a-450f-85ad-c6a57c039ae7
+    type: Long
+    name: MaxDaysAhead
+    default: 30
+    defaultLabel:
+      text: At most ahead (days)
+  - id: 3f55214e-f79f-4346-80e0-34c92ade8792
+    type: Long
+    name: DailyLimit
+    default: 0
+    defaultLabel:
+      text: Meetings per day at most (0 = no limit)
+  - id: 02103990-f339-4701-80f1-12a8985d4d7c
+    type: String
+    name: Language
+    defaultLabel:
+      text: Language of the page
+  - id: a740a144-0b7f-44ca-831c-ec31ec91f59d
+    type: Bool
+    name: SendReminder24h
+    default: false
+    defaultLabel:
+      text: Send 24h confirmation reminder
+  - id: 64cda5f8-3d3a-4a73-8c16-b0420f50c13c
+    type: Bool
+    name: RequirePhone
+    default: false
+    defaultLabel:
+      text: Require phone
+  - id: d2e3ac0e-09e2-4de0-bb39-5b8b36371415
+    type: Bool
+    name: RequireCompany
+    default: false
+    defaultLabel:
+      text: Require company
+  - id: 0bc7348e-b9a2-4b8f-b26f-1a9f90bc609c
+    type: Bool
+    name: RequireNote
+    default: false
+    defaultLabel:
+      text: Require note
+references:
+  - id: 752d78f1-0d45-46dd-b5b0-a366a7ee5065
+    type: DirectNullable
+    name: User
+    entity: AppUser
+    defaultLabel:
+      text: User
+  - id: 1cb6172c-a630-4201-9330-32db90534e1f
+    type: DirectNullable
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - id: c5df7729-955f-4436-8aa3-d06bde444049
+    type: DirectNullable
+    name: InquirySource
+    entity: InquirySource
+    defaultLabel:
+      text: Inquiry source
+  - id: 85f7c02f-312c-49bb-8bc5-3028ca9aba02
+    type: Codebook
+    name: VideoConference
+    codebook: VideoConference
+    defaultCodebookEntry: AUTO
+    defaultLabel:
+      text: Video conference
+  - id: 350bcf8a-4fd5-4131-a2a8-4883c521dfa1
+    type: Direct
+    name: Tenant
+    entity: Tenant
+audit: {}
+indexes:
+  - members:
+      - Tenant
+      - Slug

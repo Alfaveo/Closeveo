@@ -1,0 +1,97 @@
+id: 0ce9b92c-824b-4aea-95d7-c3e0c232700b
+displayName: Permission
+displayNamePlural: Permissions
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 4486f285-52a8-40fc-a339-675f435c29ac
+    name: Name
+entries:
+  - id: bcfef878-9446-4b2a-b616-f2f36907e773
+    code: TenantManage
+    Name:
+      text: Manage the tenant
+  - id: 0839b518-ca69-4e6b-ac00-d86f3a44ad2b
+    code: MembersManage
+    Name:
+      text: Manage members
+  - id: 8e1c6940-3d0e-404c-913d-aef66d873422
+    code: IntegrationsManage
+    Name:
+      text: Manage integrations and tokens
+  - id: f5662ca6-6342-45bf-8a4e-2a2b90ef2fbc
+    code: ConfigImport
+    Name:
+      text: Import configuration
+  - id: b730113f-e002-4910-982a-362fe082c52c
+    code: InvoiceIssue
+    Name:
+      text: Issue invoices
+  - id: a5f9790b-e523-4ec1-8efd-8e7d8336473a
+    code: InvoiceCancel
+    Name:
+      text: Cancel invoices
+  - id: 1e3f759c-a8fc-4cc6-b513-651e37f47782
+    code: OrderConfirm
+    Name:
+      text: Confirm orders
+  - id: 2a4e73d3-ae8e-4423-80e1-a6d22190fe96
+    code: OrderCancel
+    Name:
+      text: Cancel orders
+  - id: f9304238-9ac2-471e-a804-b1964d0134f7
+    code: OfferSend
+    Name:
+      text: Send offers
+  - id: 38656845-088f-4848-ae90-353634130dfa
+    code: ErpExport
+    Name:
+      text: Export to ERP
+  - id: dba7364f-1092-4497-b0c8-04455efcb161
+    code: ApiStepConfirm
+    Name:
+      text: Confirm API steps
+  - id: 42b3d00f-8678-4a6d-a789-4feaee98731c
+    code: EstimateApprove
+    Name:
+      text: Approve estimates
+  - id: c5e3ec32-50ba-4f06-9373-4b45c6804daa
+    code: ProjectClose
+    Name:
+      text: Close projects
+  - id: d6da31c2-936e-4ee6-94a9-1a4e93333ecf
+    code: PricesView
+    Name:
+      text: See customer prices
+  - id: 29ce1c6f-7cc1-4ae0-a6dd-28ba671da3c5
+    code: CostsView
+    Name:
+      text: See costs and margins
+  - id: 20108080-6978-40db-b9bc-ff99f03d60ce
+    code: SecretsView
+    Name:
+      text: See integration secrets
+  - id: 2a4794de-25c4-4376-8809-3591b5febeae
+    code: ReportsView
+    Name:
+      text: See reports
+  - id: 17908076-4ba2-4546-9416-30e781d3bcfa
+    code: ProductionPlan
+    Name:
+      text: Plan production
+  - id: a7ce3e2f-c5ec-4f80-9ef5-83beb3449334
+    code: OperationRun
+    Name:
+      text: Run operations
+  - id: 68b22c35-58ff-4ff6-b934-55278fab5611
+    code: DeviationApprove
+    Name:
+      text: Approve deviations
+  - id: d2c9c484-01ec-42f3-9cbd-e5ebba60a3a0
+    code: ConfigManage
+    Name:
+      text: Manage configuration
+  - id: 10525329-9863-467e-aac7-051e1df6836b
+    code: UsageView
+    Name:
+      text: See usage and costs

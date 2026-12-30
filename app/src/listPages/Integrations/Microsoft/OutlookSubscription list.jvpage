@@ -1,0 +1,39 @@
+address: outlooksubscription-list
+elements:
+  - type: PageHeader
+    title:
+      text: Outlook Subscriptions
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: OutlookSubscription create
+        label:
+          text: New Outlook subscription
+        icon: Create
+        visible: (_, db, ctx) => Operator.IsDeveloper(db, ctx)
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    autoRefresh: true
+    pageSize: 15
+    dataSource: "(_, db, ctx) => Operator.Is(db, ctx) ? db.OutlookSubscriptionSet : db.OutlookSubscriptionSet.Where(x => false)"
+    entity: OutlookSubscription
+    columns:
+      - type: Entity
+        name: OutlookSubscription
+        label:
+          text: Outlook Subscription
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: OutlookSubscription detail
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

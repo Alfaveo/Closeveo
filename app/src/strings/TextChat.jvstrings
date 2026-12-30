@@ -1,0 +1,39 @@
+translations:
+  - name: LockDocument
+    default: the document is {0} - a change belongs in a new document
+  - name: LockSigned
+    default: signed
+  - name: LockSent
+    default: already sent
+  - name: LockNoText
+    default: there is no text to work on
+  - name: LockAiGenerating
+    default: the AI is generating this text right now - ask again when it is done
+  - name: LockAiPreparing
+    default: the AI is still preparing this activity - ask again when it is ready, or use Take over
+  - name: LockActivityClosed
+    default: the activity is already {0} - a change belongs in a new activity
+  - name: CutOffEdit
+    default: The answer was cut off in the middle of the change, so nothing was changed. Ask again, or ask for a smaller change.
+  - name: NothingChanged
+    default: "Nothing was changed: {0}."
+  - name: TextChanged
+    default: The text was changed.
+  - name: EditsNotPlaced
+    default: "{0} of the requested edits could not be placed in the text, so nothing was changed. Try rephrasing the request."
+  - name: PriceBlock
+    default: The change would have removed the price block, so nothing was changed.
+  - name: Widgets
+    default: The change would have damaged the interactive blocks ({0}), so nothing was changed.
+  - name: Unusable
+    default: The changed document was not usable ({0}), so nothing was changed.
+  - name: NothingToRestore
+    default: There is no text to restore.
+  - name: NoAiEdit
+    default: There is no AI edit to undo.
+  - name: NothingUndone
+    default: "Nothing was undone: {0}."
+  - name: RestoredNote
+    default: Restored the version from before the last AI edit. Undo again to bring the edited version back.
+  - name: Restored
+    default: The version from before the last AI edit is back.

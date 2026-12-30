@@ -1,0 +1,39 @@
+translations:
+  - name: ByMonth
+    default: By month
+  - name: ByModel
+    default: By model
+  - name: Model
+    default: Model
+  - name: ByActivityType
+    default: By activity type
+  - name: Type
+    default: Type
+  - name: NotOnActivity
+    default: (not on an activity)
+  - name: ByPrompt
+    default: By prompt or purpose
+  - name: Prompt
+    default: Prompt
+  - name: Unknown
+    default: (unknown)
+  - name: Calls
+    default: Calls
+  - name: Cost
+    default: Cost
+  - name: NoCallsOnDeal
+    default: No AI calls recorded on this deal yet.
+  - name: DealSummary
+    default: "{0} model calls since {1}"
+  - name: DealChatAndSummaries
+    default: (deal chat and summaries)
+  - name: DealTotal
+    default: "{0} in {1} calls"
+  - name: PerCall
+    default: Per call
+  - name: Unpriced
+    default: ({0} unpriced)
+  - name: AndMore
+    default: and {0} more, {1}
+  - name: None
+    default: (none)

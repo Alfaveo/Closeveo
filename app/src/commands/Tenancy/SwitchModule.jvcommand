@@ -1,0 +1,22 @@
+title:
+  text: Switch the module
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, TenantIntegrationAdmin.SwitchModule(db, ctx, model.Partner == null ? "" : model.Partner.Code, model.Enabled));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Enabled
+      defaultLabel:
+        text: Enabled
+  references:
+    - type: Codebook
+      name: Partner
+      codebook: Module
+      defaultLabel:
+        text: Module
+executeCondition: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.IntegrationsManage)

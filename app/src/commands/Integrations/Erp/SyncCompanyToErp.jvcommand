@@ -1,0 +1,17 @@
+title:
+  text: Sync to ERP
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var company = model.Entity;
+
+      var result = GuardedActions.SyncCompany(db, ctx, company);
+      return new CommandResult(result.Success, result.Message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Company
+executeCondition: (model, db, ctx) => (GuardedActions.CanOn(db, ctx, Permission.ErpExport, model.Entity)) && Scope.CanUse(db, ctx, model.Entity)

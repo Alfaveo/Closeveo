@@ -1,0 +1,163 @@
+id: ea2c807d-a0b5-45cd-9465-8143d1ce20be
+displayName:
+  text: Tenant
+displayNamePlural:
+  text: Tenants
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Operator.SeesAllTenants(db, ctx)
+updateCondition: (item, db, ctx) => Operator.SeesAllTenants(db, ctx) || Access.CanOn(ctx, db, Permission.TenantManage, item)
+deleteCondition: false
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: d4ee48db-c0cb-48e8-94f0-75daf0339c04
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 224fccfc-d936-42ef-b3b9-0004e2462919
+    name: Code
+    stringKind: Plain
+    defaultLabel:
+      text: Code
+  - type: String
+    id: 6ef5864a-2afb-486a-a3a9-d95db997d4c1
+    name: IdentificationNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Identification Number
+  - type: String
+    id: 842f3c8e-d869-4758-b485-6bf87bcd4ffc
+    name: VatIdentificationNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Vat Identification Number
+  - type: String
+    id: c176cb21-aadb-43a3-ba1c-c4d405eff98a
+    name: Street
+    stringKind: Plain
+    defaultLabel:
+      text: Street
+  - type: String
+    id: 2e770077-39b5-4312-93d0-98d5b14d9efc
+    name: City
+    stringKind: Plain
+    defaultLabel:
+      text: City
+  - type: String
+    id: 873310a2-3deb-4b61-9457-77c3506ede38
+    name: PostalCode
+    stringKind: Plain
+    defaultLabel:
+      text: Postal Code
+  - type: String
+    id: 1d1d1287-cb69-49d4-b19d-43ea5376ccbe
+    name: Country
+    stringKind: Plain
+    defaultLabel:
+      text: Country
+  - type: String
+    id: 32829e0f-ef26-4069-aa6b-cad97b881f1a
+    name: BankAccount
+    stringKind: Plain
+    defaultLabel:
+      text: Bank Account
+  - type: Document
+    id: 28fca583-e15d-485f-b7d2-3a2c4b50b681
+    name: Logo
+    documentKind: General
+    defaultLabel:
+      text: Logo
+  - type: String
+    id: b9de86e8-f61e-4a79-91b3-647e51cf5a75
+    name: DefaultLanguage
+    stringKind: Plain
+    defaultLabel:
+      text: Default Language
+  - type: String
+    id: 80020a6c-1c81-4423-aa84-cb13c8f1425c
+    name: DefaultCurrency
+    stringKind: Plain
+    defaultLabel:
+      text: Default Currency
+  - type: Bool
+    id: b8ea2568-b25c-4559-8061-ad8a71dbf6d3
+    name: Active
+    defaultLabel:
+      text: Active
+  - id: db9840ee-87d4-445a-93ab-942c8290868c
+    type: Bool
+    name: MachinesEnabled
+    default: false
+    defaultLabel:
+      text: Register of delivered units
+  - id: 36c51c11-04a7-47ba-bfe7-41268091a042
+    type: Bool
+    name: OrdersEnabled
+    default: false
+    defaultLabel:
+      text: Orders of won deals
+  - id: 6e903482-7d00-4acd-a81e-efc86bb2451f
+    type: Bool
+    name: RetentionEnabled
+    default: false
+    defaultLabel:
+      text: Watch customers leaving
+  - type: String
+    id: 1453f1f0-88d2-4e26-a0f3-3384e6a4fa1f
+    name: Web
+    stringKind: Plain
+    defaultLabel:
+      text: Web
+  - type: String
+    id: 104fc3da-e979-4b76-a276-399f9b8572b5
+    name: Email
+    stringKind: Plain
+    defaultLabel:
+      text: Email
+  - type: String
+    id: 164be80b-66b6-4825-b2fa-fd26d8e753b1
+    name: Phone
+    stringKind: Plain
+    defaultLabel:
+      text: Phone
+  - id: b117b3c0-a6d9-4631-9206-69be42c0c2dd
+    type: String
+    name: TimeZone
+    stringKind: Plain
+    default: Europe/Prague
+    defaultLabel:
+      text: Time zone
+  - id: 4618b308-b11b-4149-b225-fe4bff0c9f41
+    type: String
+    name: BookingReturnUrls
+    stringKind: Multiline
+    defaultLabel:
+      text: Allowed return addresses of bookings
+  - id: 9c4d1f2a-3b6e-4c7d-8e9f-1a2b3c4d5e01
+    type: Bool
+    name: SetupCompleted
+    default: true
+    defaultLabel:
+      text: Initial setup completed
+  - id: 9c4d1f2a-3b6e-4c7d-8e9f-1a2b3c4d5e02
+    type: Long
+    name: SetupStep
+    default: 1
+    defaultLabel:
+      text: Setup step
+  - id: 9c4d1f2a-3b6e-4c7d-8e9f-1a2b3c4d5e03
+    type: String
+    name: SetupNotes
+    stringKind: Multiline
+    defaultLabel:
+      text: Business and sales description
+  - id: 9c4d1f2a-3b6e-4c7d-8e9f-1a2b3c4d5e04
+    type: String
+    name: SetupAiSummary
+    stringKind: Multiline
+    defaultLabel:
+      text: AI setup recommendation
+audit:
+  access: (db, ctx) => false

@@ -1,0 +1,18 @@
+title:
+  text: Use agreed prices
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var message = CustomerPrices.Use(db, model.Entity);
+      return new CommandResult(true, message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && (model.Entity != null && Access.CanOn(ctx, db, Permission.PricesView, model.Entity.Tenant)) && Scope.CanUse(db, ctx, model.Entity)

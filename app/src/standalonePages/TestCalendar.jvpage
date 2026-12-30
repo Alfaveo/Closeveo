@@ -1,0 +1,30 @@
+command: TestCalendar
+elements:
+  - type: PageHeader
+    title:
+      text: Test calendar
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Test
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Email
+        tooltip:
+          text: Empty = my calendar.
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: StartDate
+              label:
+                text: Start
+              value: (model, db, ctx) => DateTime.Now
+          - - type: Field
+              property: EndDate
+              label:
+                text: End
+              value: (model, db, ctx) => DateTime.Now.AddMinutes(30)
+modalWindowSize: Small

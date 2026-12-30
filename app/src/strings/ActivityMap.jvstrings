@@ -1,0 +1,139 @@
+translations:
+  - name: StageNone
+    default: No stage change
+  - name: StageWon
+    default: 7 · Won
+  - name: StageLost
+    default: 9 · Lost
+  - name: StageAnytime
+    default: Anytime (no stage)
+  - name: TypeMeeting
+    default: Meeting
+  - name: TypePhoneCall
+    default: Phone call
+  - name: TypeTask
+    default: Task
+  - name: TypeOutgoingEmail
+    default: Outgoing e-mail
+  - name: TypeIncomingEmail
+    default: Incoming e-mail
+  - name: TypeOffer
+    default: Offer
+  - name: TypeNote
+    default: Note
+  - name: TypeGeneric
+    default: Generic
+  - name: StateNoResponse
+    default: No response
+  - name: StateLost
+    default: Lost
+  - name: StateWon
+    default: Won
+  - name: StateCancel
+    default: Cancelled
+  - name: StateDuplicate
+    default: Duplicate
+  - name: StateSend
+    default: Send
+  - name: ActivityOne
+    default: activity
+  - name: ActivityFew
+    default: activities
+  - name: ActivityMany
+    default: activities
+  - name: SharedOne
+    default: shared
+  - name: SharedFew
+    default: shared
+  - name: SharedMany
+    default: shared
+  - name: RuleOne
+    default: rule
+  - name: RuleFew
+    default: rules
+  - name: RuleMany
+    default: rules
+  - name: LinkOne
+    default: link
+  - name: LinkFew
+    default: links
+  - name: LinkMany
+    default: links
+  - name: StageMoveOne
+    default: stage move
+  - name: StageMoveFew
+    default: stage moves
+  - name: StageMoveMany
+    default: stage moves
+  - name: LinkPointsOne
+    default: link points
+  - name: LinkPointsFew
+    default: links point
+  - name: LinkPointsMany
+    default: links point
+  - name: NoProduct
+    default: No product
+  - name: StageUnknown
+    default: Unknown stage
+  - name: ActivityFallback
+    default: Activity
+  - name: NoOutcome
+    default: No outcome
+  - name: Eyebrow
+    default: Sales process map · rules and follow-ups of activities
+  - name: NoProductSelected
+    default: No product is selected, the map cannot be drawn.
+  - name: NoActivities
+    default: The product has no activities. The map appears once you add the first Default Activity and its rules.
+  - name: LegendInquiry
+    default: entry from an inquiry
+  - name: BadgeManual
+    default: manual
+  - name: LegendManual
+    default: manual entry
+  - name: BadgeShared
+    default: shared
+  - name: LegendShared
+    default: without a product
+  - name: BadgeArchive
+    default: archive
+  - name: LegendArchive
+    default: archived
+  - name: CheckSettings
+    default: Settings to check
+  - name: EmptyRules
+    default: "rules neither move the stage nor create an activity (the process stops at them):"
+  - name: DuplicateRules
+    default: "outcomes have more than one rule - only the first one is ever used:"
+  - name: ExternalTargets
+    default: to an activity of another product or to a missing activity, they are not drawn in the map.
+  - name: TerminalTitle
+    default: Terminal activities
+  - name: TerminalText
+    default: "- without a rule, the process does not continue after them:"
+  - name: ShowAll
+    default: Show all
+  - name: ClickHint
+    default: Click an activity to highlight its rules and follow-ups
+  - name: EntryPrefix
+    default: "entry:"
+  - name: PlanDays
+    default: "plan: +{0} days"
+  - name: TerminalActivity
+    default: terminal activity - no rules
+  - name: End
+    default: end
+  - name: TerminalShort
+    default: terminal · no rules
+  - name: RulesByActivity
+    default: Rules by activity
+  - name: ColActivity
+    default: Activity
+  - name: ColOutcome
+    default: Outcome
+  - name: ColStageMove
+    default: Deal stage move
+  - name: ColCreates
+    default: Creates activities
+  - name: NoRules
+    default: no rules

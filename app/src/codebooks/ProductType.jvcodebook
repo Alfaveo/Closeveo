@@ -1,0 +1,17 @@
+id: 9a959d9e-cec5-4722-919b-e11c9076d4dd
+displayName: Product type
+displayNamePlural: Product types
+display: (item) => item.Name
+attributes:
+  - id: be769268-345f-4bda-95c0-01a28ff67aa3
+    type: String
+    name: Name
+entries:
+  - id: 54094610-f81e-4426-8026-6d7d2558e7aa
+    code: SERVICE
+    Name:
+      text: Service
+  - id: 1c8f087b-a012-4a1c-82d9-b25798bc73cf
+    code: PHYSICAL
+    Name:
+      text: Goods

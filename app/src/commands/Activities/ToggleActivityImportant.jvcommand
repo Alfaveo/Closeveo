@@ -1,0 +1,20 @@
+title:
+  text: Important
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var a = model.Activity;
+      a.Priority = a.Priority > 0 ? 0 : 1;
+      db.SaveChanges();
+      return new CommandResult(true, a.Priority > 0 ? App.Translations.MyDay.MarkedImportant : App.Translations.MyDay.UnmarkedImportant);
+  }
+model:
+  references:
+    - type: Direct
+      name: Activity
+      entity: Activity
+      defaultLabel:
+        text: Activity
+executeCondition: (model, db, ctx) => model.Activity != null && Access.MayWrite(ctx, db) && Scope.CanView(db, ctx, model.Activity)

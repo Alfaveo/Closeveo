@@ -1,0 +1,22 @@
+entity: Product
+entityPage: Create
+address: product-create
+elements:
+  - type: PageHeader
+    title:
+      text: New product
+    visual:
+      type: Icon
+      icon: Cube
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Product detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Product
+        sharedView: Product create view
+modalWindowSize: Medium
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

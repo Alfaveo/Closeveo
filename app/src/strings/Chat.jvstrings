@@ -1,0 +1,9 @@
+translations:
+  - name: WorkingOnIt
+    default: Working on it since {0}... reload the page in a moment to see the answer.
+  - name: NoAnswer
+    default: The model returned no answer. Try asking the question again.
+  - name: AnswerFailed
+    default: "Failed to generate an answer: {0}"
+  - name: NotUnderstood
+    default: Not understood

@@ -1,0 +1,64 @@
+id: 7f6488e2-329d-44f8-b458-e9652c37b9e8
+displayName:
+  text: Api Token
+displayNamePlural:
+  text: Api Tokens
+display: (item) => item.Name
+createCondition: (item, db, ctx) => (false) && Scope.CanUse(db, ctx, item.Tenant)
+updateCondition: (item, db, ctx) => (Access.CanOn(ctx, db, Permission.IntegrationsManage, item.Tenant)) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => (false) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 0f9cfa96-98c8-4fd0-9980-7b2e052b8be9
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: b07405c8-8a56-4040-9d13-6a3ec8f12c31
+    name: Hash
+    stringKind: Plain
+    defaultLabel:
+      text: Hash
+  - type: String
+    id: 677a79a4-9b0c-4e98-98f8-426b8b229a3c
+    name: Prefix
+    stringKind: Plain
+    defaultLabel:
+      text: Prefix
+  - type: Bool
+    id: 46082789-7784-4d66-b70e-a475f66c5180
+    name: Active
+    defaultLabel:
+      text: Active
+  - type: DateTime
+    id: 412e893d-943a-431b-ae4a-8f95f66136dc
+    name: RevokedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Revoked At
+  - type: DateTime
+    id: 63158e40-44a3-4626-bbe7-6646faeb9a77
+    name: LastUsedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Last Used At
+references:
+  - type: Direct
+    id: 3736f9c8-5cc7-444b-a431-c60c841539e0
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+  - type: Codebook
+    id: 99048ff9-c770-4fb0-b516-63bb1822c6b1
+    name: Type
+    codebook: ApiTokenType
+    defaultCodebookEntry: PARTNER
+    defaultLabel:
+      text: Type
+audit:
+  access: (db, ctx) => false

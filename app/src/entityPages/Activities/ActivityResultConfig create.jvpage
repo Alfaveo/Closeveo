@@ -1,0 +1,20 @@
+entity: ActivityRules
+entityPage: Create
+address: activityresultconfig-create
+elements:
+  - type: PageHeader
+    title:
+      text: New rule
+    subtitle: (rule, db, ctx) => StepUi.RuleSubtitle(rule)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: ActivityResultConfig detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: ActivityRules
+        sharedView: ActivityResultConfig view
+modalWindowSize: Small
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

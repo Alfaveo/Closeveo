@@ -1,0 +1,18 @@
+entity: PromptSetting
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: DefaultPromptFor
+          - - type: Field
+              property: AIModel
+            - type: Field
+              property: Product
+              options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+      - type: Field
+        property: Prompt
+        height: 60vh

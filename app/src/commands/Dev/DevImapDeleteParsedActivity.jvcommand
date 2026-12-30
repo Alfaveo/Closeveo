@@ -1,0 +1,19 @@
+title:
+  text: Delete parsed activity
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var appUserEmailHistory = model.Entity;
+
+      if (appUserEmailHistory.ParsedActivity != null)
+      {
+          db.ActivitySet.Delete(appUserEmailHistory.ParsedActivity);
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: AppUserEmailHistory
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity) && Operator.IsDeveloper(db, ctx)

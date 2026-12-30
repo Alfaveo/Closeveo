@@ -1,0 +1,56 @@
+id: a00193cc-dcd8-4a5b-8473-11e2e3bd4121
+displayName:
+  text: Price Tier
+displayNamePlural:
+  text: Price Tiers
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Product, item.PriceItems, item.DealItems)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: c1de80b9-4da2-4310-827a-3dbc8160df69
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: Long
+    id: 885f2ea3-3ce0-4cfb-9be9-2b6801f033b9
+    name: Order
+    defaultLabel:
+      text: Order
+  - type: Bool
+    id: 39b418bf-fc4f-4939-9183-f33171c554b6
+    name: Archived
+    defaultLabel:
+      text: Archived
+references:
+  - type: Direct
+    id: 46f563fb-57e4-49b9-90bc-e1045bfad75a
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: EntityComposition
+    id: 780d9916-71ef-41e0-b60d-ef6cef0a5b00
+    name: PriceItems
+    entity: PriceItem
+    defaultLabel:
+      text: Price Items
+    complementary: PriceTier
+  - type: EntityAggregation
+    id: c52eae96-8692-4444-8631-0846222d0c80
+    name: DealItems
+    entity: DealItem
+    defaultLabel:
+      text: Deal Items
+    complementary: PriceTier
+  - type: Codebook
+    id: 56aff2ed-cdf6-48d5-96e5-c77959265bea
+    name: DeliveredIn
+    codebook: DeliveryApp
+    defaultCodebookEntry: DEFAULT
+    defaultLabel:
+      text: Delivered In
+audit: {}

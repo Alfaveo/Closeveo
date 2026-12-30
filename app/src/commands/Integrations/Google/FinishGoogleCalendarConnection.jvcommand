@@ -1,0 +1,37 @@
+title:
+  text: Finish Google connection
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var parameters = OAuthState.ParseCallbackUrl(model.CallbackUrl);
+      parameters.TryGetValue("state", out var state);
+      if (!GoogleOAuthService.TryVerifyState(state, out var userId))
+          return new CommandResult(false, Texts.Format(App.Translations.Integrations.PastedStateInvalid, "Google"));
+      var user = db.AppUserSet.FirstOrDefault(u => u.Id == userId);
+      if (user == null)
+          return new CommandResult(false, App.Translations.Integrations.StateUnknownUser);
+      if (user.Account?.Id != ctx.User.Id && !Access.CanManageConfig(ctx, db))
+          return new CommandResult(false, App.Translations.Integrations.StartedByAnotherUser);
+      parameters.TryGetValue("error", out var error);
+      if (!string.IsNullOrWhiteSpace(error))
+      {
+          parameters.TryGetValue("error_description", out var errorDescription);
+          return new CommandResult(false, Texts.Format(App.Translations.Integrations.ConnectionRefused, "Google", error, errorDescription));
+      }
+      parameters.TryGetValue("code", out var code);
+      var result = GoogleOAuthService.CompleteAuthorization(db, user, code);
+      if (!result.Success)
+          return new CommandResult(false, result.Message);
+      App.Log.Info($"FinishGoogleCalendarConnection({user.Email}): {result.Message}");
+      return new RedirectResult(App.Urls.Pages.Calendar.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: CallbackUrl
+      stringKind: Plain
+      defaultLabel:
+        text: Address bar after the Google sign-in

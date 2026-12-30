@@ -1,0 +1,29 @@
+id: 57865f3b-057c-4c25-a17d-cde203bb43ba
+displayName: Proposal Status
+displayNamePlural: Proposal Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 26d67a40-35f8-489c-b19f-f21d4f9fd965
+    name: Name
+entries:
+  - id: d148250a-9ec9-4376-90d5-db2095af598a
+    code: PROPOSED
+    Name:
+      text: Proposed
+  - id: 355f5f55-050b-4bff-8002-36fddaaac62a
+    code: CONFIRMED
+    Name:
+      text: Confirmed
+  - id: 92f2e539-1170-4cc2-8a3a-4873a7cdf934
+    code: DISMISSED
+    Name:
+      text: Dismissed
+  - id: e87393af-8783-4d10-bf74-13f2ada9bca2
+    code: EXISTS
+    Name:
+      text: Already exists
+  - id: c02b12f8-35e9-4a7b-9b0a-eb763fffce11
+    code: REFUSED
+    Name:
+      text: Refused

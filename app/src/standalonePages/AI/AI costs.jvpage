@@ -1,0 +1,192 @@
+model:
+  attributes:
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From
+    - type: DateTime
+      name: To
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: To
+address: standalone/ai-costs
+elements:
+  - type: PageHeader
+    title:
+      text: AI costs
+    visual:
+      type: Icon
+      icon: MoneyCircle
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: From
+              tooltip:
+                text: Empty = 30 days ago.
+          - - type: Field
+              property: To
+              tooltip:
+                text: Empty = today.
+          - - null
+          - - null
+          - - null
+      - type: ColumnLayout
+        margin:
+          top: Md
+        columns:
+          - - type: Box
+              surface: Surface
+              border: true
+              radius: Md
+              padding: Md
+              height: 7.5rem
+              elements:
+                - type: Statistic
+                  label:
+                    text: Total
+                  value: (m, db, ctx) => AiCostReport.Of(db, ctx, m.From, m.To).Total
+                  display: (m, db, ctx) => AiCostReport.Usd(AiCostReport.Of(db, ctx, m.From, m.To).Total)
+          - - type: Box
+              surface: Surface
+              border: true
+              radius: Md
+              padding: Md
+              height: 7.5rem
+              elements:
+                - type: Statistic
+                  label:
+                    text: Calls
+                  value: (m, db, ctx) => AiCostReport.Of(db, ctx, m.From, m.To).Calls
+          - - type: Box
+              surface: Surface
+              border: true
+              radius: Md
+              padding: Md
+              height: 7.5rem
+              elements:
+                - type: Statistic
+                  label:
+                    text: On deals
+                  value: (m, db, ctx) => AiCostReport.Of(db, ctx, m.From, m.To).OnDeals
+                  display: (m, db, ctx) => AiCostReport.Usd(AiCostReport.Of(db, ctx, m.From, m.To).OnDeals)
+          - - type: Box
+              surface: Surface
+              border: true
+              radius: Md
+              padding: Md
+              height: 7.5rem
+              elements:
+                - type: Statistic
+                  label:
+                    text: Other
+                  value: (m, db, ctx) => AiCostReport.Of(db, ctx, m.From, m.To).Other
+                  display: (m, db, ctx) => AiCostReport.Usd(AiCostReport.Of(db, ctx, m.From, m.To).Other)
+          - - type: Box
+              surface: Surface
+              border: true
+              radius: Md
+              padding: Md
+              height: 7.5rem
+              visible: (m, db, ctx) => AiCostReport.Of(db, ctx, m.From, m.To).Unpriced > 0
+              elements:
+                - type: Statistic
+                  label:
+                    text: Unpriced calls
+                  value: (m, db, ctx) => AiCostReport.Of(db, ctx, m.From, m.To).Unpriced
+      - type: HtmlBox
+        htmlContent: (m, db, ctx) => AiCostReport.Charts(AiCostReport.Of(db, ctx, m.From, m.To))
+        stylesheet: (m, db, ctx) => ReportCharts.Css()
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        label:
+          text: Most expensive deals
+        margin:
+          top: Lg
+        entity: Deal
+        dataSource: (m, db, ctx) => AiCostReport.DealsOf(db, ctx, AiCostReport.Of(db, ctx, m.From, m.To)).ToList().AsQueryable()
+        visible: (m, db, ctx) => AiCostReport.Of(db, ctx, m.From, m.To).Deals.Count > 0
+        defaultSortColumn: Cost
+        defaultSortDirection: Desc
+        pageSize: 10
+        displayMode: Compact
+        density: Comfortable
+        columns:
+          - type: Entity
+            name: Deal
+            label:
+              text: Deal
+            value: (d, m, db, ctx) => d
+            display: (d, m, db, ctx) => d.Name
+            detailPage: Deal detail
+          - type: Long
+            name: Calls
+            label:
+              text: Calls
+            value: (d, m, db, ctx) => AiCostReport.DealLine(AiCostReport.Of(db, ctx, m.From, m.To), d.Id).Calls
+            summaryType: Sum
+          - type: Decimal
+            name: Cost
+            label:
+              text: Cost (USD)
+            value: (d, m, db, ctx) => AiCostReport.DealLine(AiCostReport.Of(db, ctx, m.From, m.To), d.Id).Cost
+            display: (d, m, db, ctx) => AiCostReport.Usd(AiCostReport.DealLine(AiCostReport.Of(db, ctx, m.From, m.To), d.Id).Cost)
+            summaryType: Sum
+            summaryDisplay: (value) => AiCostReport.Usd(value)
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        label:
+          text: By prompt or purpose
+        margin:
+          top: Lg
+        entity: AiUsage
+        dataSource: (m, db, ctx) => AiCostReport.PromptRowsOf(db, ctx, AiCostReport.Of(db, ctx, m.From, m.To)).ToList().AsQueryable()
+        visible: (m, db, ctx) => AiCostReport.Of(db, ctx, m.From, m.To).PromptRows.Count > 0
+        defaultSortColumn: Cost
+        defaultSortDirection: Desc
+        pageSize: 15
+        displayMode: Compact
+        density: Comfortable
+        columns:
+          - type: Text
+            name: Prompt
+            label:
+              text: Prompt
+            value: (u, m, db, ctx) => AiCostReport.PromptKey(u.Source)
+          - type: Long
+            name: Calls
+            label:
+              text: Calls
+            value: (u, m, db, ctx) => AiCostReport.PromptLine(AiCostReport.Of(db, ctx, m.From, m.To), u.Id).Calls
+            summaryType: Sum
+          - type: Long
+            name: Unpriced
+            label:
+              text: Unpriced
+            value: (u, m, db, ctx) => AiCostReport.PromptLine(AiCostReport.Of(db, ctx, m.From, m.To), u.Id).UnknownCost
+            summaryType: Sum
+          - type: Decimal
+            name: Cost
+            label:
+              text: Cost (USD)
+            value: (u, m, db, ctx) => AiCostReport.PromptLine(AiCostReport.Of(db, ctx, m.From, m.To), u.Id).Cost
+            display: (u, m, db, ctx) => AiCostReport.Usd(AiCostReport.PromptLine(AiCostReport.Of(db, ctx, m.From, m.To), u.Id).Cost)
+            summaryType: Sum
+            summaryDisplay: (value) => AiCostReport.Usd(value)
+          - type: Decimal
+            name: PerCall
+            label:
+              text: Per call (USD)
+            value: (u, m, db, ctx) => AiCostReport.PromptLine(AiCostReport.Of(db, ctx, m.From, m.To), u.Id).CostPerCall
+            display: (u, m, db, ctx) => AiCostReport.Usd(AiCostReport.PromptLine(AiCostReport.Of(db, ctx, m.From, m.To), u.Id).CostPerCall)
+accessCondition: (model, db, ctx) => Operator.Is(db, ctx) || Access.Can(ctx, db, Permission.UsageView)

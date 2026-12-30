@@ -1,0 +1,158 @@
+entity: AppUser
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: BookingSlug
+              tooltip:
+                text: The end of the address of your public booking page. Small letters, digits and dashes, for example jan-novak. Empty = no public page.
+              validators:
+                - message:
+                    text: Only small letters, digits and dashes (for example jan-novak).
+                  severity: Error
+                  when: (appUser, db, ctx) => BookingSettings.OwnerSlugFormat(appUser.BookingSlug)
+                - message:
+                    text: This address is already taken. Choose another one.
+                  severity: Error
+                  when: (appUser, db, ctx) => BookingSettings.OwnerSlugFree(db, appUser)
+          - - type: Field
+              property: TimeZone
+              tooltip:
+                text: The time zone your availability below is in, for example Europe/Prague. Empty = the time zone of the company.
+              validators:
+                - message:
+                    text: Unknown time zone. Fill in a name such as Europe/Prague.
+                  severity: Error
+                  when: (appUser, db, ctx) => BookingSettings.ZoneKnown(appUser.TimeZone)
+      - type: Text
+        content: (appUser, db, ctx) => BookingSettings.PublicLine(appUser.BookingSlug)
+      - type: SectionHeader
+        title:
+          text: Meeting types
+        actions:
+          - type: Button
+            action: OpenPage
+            style: Secondary
+            page: MeetingType create
+            openTarget: Modal
+            label:
+              text: New meeting type
+            icon: Create
+            parameters:
+              User: (appUser, db, ctx) => appUser
+      - type: NotificationBox
+        content:
+          text: No meeting type of your own yet, so the page offers a default 30-minute meeting. Add one with New meeting type to set length, notice, limits and inquiry scenario.
+        notificationBoxType: Info
+        visible: (appUser, db, ctx) => !BookingSettings.TypesOf(db, ctx, appUser).Any()
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 50
+        entity: MeetingType
+        dataSource: (appUser, db, ctx) => BookingSettings.TypesOf(db, ctx, appUser)
+        visible: (appUser, db, ctx) => BookingSettings.TypesOf(db, ctx, appUser).Any()
+        displayMode: Compact
+        defaultSortColumn: MeetingType
+        columns:
+          - type: Entity
+            name: MeetingType
+            label:
+              text: Meeting type
+            value: (item, appUser, db, ctx) => item
+            display: (item, appUser, db, ctx) => item.Name
+            detailPage: MeetingType detail
+            openTarget: Modal
+          - type: Text
+            name: Slug
+            label:
+              text: Address of the type
+            value: (meetingType, appUser, db, ctx) => meetingType.Slug
+          - type: Text
+            name: PublicUrl
+            label:
+              text: Public link
+            value: (meetingType, appUser, db, ctx) => BookingSettings.TypePublicUrl(meetingType.Slug)
+          - type: Long
+            name: Duration
+            label:
+              text: Duration (min)
+            value: (meetingType, appUser, db, ctx) => meetingType.DurationMinutes
+          - type: Text
+            name: Active
+            label:
+              text: Active
+            value: "(meetingType, appUser, db, ctx) => meetingType.Active ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+            customSort: (meetingType, appUser, db, ctx) => meetingType.Active
+          - type: Action
+            name: Actions
+            actions:
+              - actionType: EntityDelete
+                icon: Delete
+                label:
+                  text: Delete
+                confirmationQuestion:
+                  text: Delete this meeting type? Its public link stops working; bookings already made stay.
+      - type: SectionHeader
+        title:
+          text: Availability
+        actions:
+          - type: Button
+            action: OpenPage
+            style: Secondary
+            page: AvailabilityRule create
+            openTarget: Modal
+            label:
+              text: New availability
+            icon: Create
+            parameters:
+              User: (appUser, db, ctx) => appUser
+      - type: NotificationBox
+        content:
+          text: No availability of your own yet, so the page offers your working days and calling hours. Add an interval with New availability.
+        notificationBoxType: Info
+        visible: (appUser, db, ctx) => !BookingSettings.RulesOf(db, ctx, appUser).Any()
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 50
+        entity: AvailabilityRule
+        dataSource: (appUser, db, ctx) => BookingSettings.RulesOf(db, ctx, appUser)
+        visible: (appUser, db, ctx) => BookingSettings.RulesOf(db, ctx, appUser).Any()
+        displayMode: Compact
+        defaultSortColumn: Day
+        columns:
+          - type: Entity
+            name: Day
+            label:
+              text: Day
+            value: (rule, appUser, db, ctx) => rule
+            display: (rule, appUser, db, ctx) => rule.Weekday.Name
+            detailPage: AvailabilityRule detail
+            openTarget: Modal
+            customSort: (rule, appUser, db, ctx) => rule.Weekday.IsoNumber
+          - type: Text
+            name: From
+            label:
+              text: From
+            value: (rule, appUser, db, ctx) => rule.From
+          - type: Text
+            name: To
+            label:
+              text: To
+            value: (rule, appUser, db, ctx) => rule.To
+          - type: Action
+            name: Actions
+            actions:
+              - actionType: EntityDelete
+                icon: Delete
+                label:
+                  text: Delete
+                confirmationQuestion:
+                  text: Delete this availability?

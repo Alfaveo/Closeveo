@@ -1,0 +1,123 @@
+id: 00a85d11-ecec-46f1-8df6-62822b103f07
+displayName:
+  text: Engine Run
+displayNamePlural:
+  text: Engine Runs
+display: (item) => item.Name
+icon: ChartScatter
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Activity, item.Tenant, item.Document)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 6f7c1049-8f8f-4279-9d3e-d09a5b8d08f9
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: a19ae6f7-7015-4d55-b758-66b70274c35c
+    name: Kind
+    stringKind: Plain
+    defaultLabel:
+      text: Kind
+  - type: String
+    id: 256d75e1-958b-4690-a7e7-5ccad895f2bf
+    name: Detail
+    stringKind: Plain
+    defaultLabel:
+      text: Detail
+  - type: String
+    id: 5b7dc988-fb90-4152-9204-8b5b659c2993
+    name: State
+    stringKind: Plain
+    defaultLabel:
+      text: State
+  - type: DateTime
+    id: 86ec963b-b7a1-46ee-b9e4-efb66e56786b
+    name: RunAt
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Run At
+  - type: DateTime
+    id: 9f9b9ab2-64bc-4252-b3f9-deadc997114f
+    name: StartedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Started At
+  - type: DateTime
+    id: 5d0c0a0e-0197-4cfc-a684-abefabc648ee
+    name: FinishedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Finished At
+  - type: Long
+    id: 54e2adbb-2d11-4120-840a-d1c3f20f9ea6
+    name: DurationMs
+    defaultLabel:
+      text: Duration Ms
+  - type: Long
+    id: 3e4fe60b-a64e-4888-b7e2-42e9255b9724
+    name: Attempts
+    defaultLabel:
+      text: Attempts
+  - type: String
+    id: 9b2e7585-b02d-44c4-931b-ddeaf5389f57
+    name: Reason
+    stringKind: Plain
+    defaultLabel:
+      text: Reason
+  - type: String
+    id: fc441c77-c4b5-4430-af12-ed1047509b36
+    name: Error
+    stringKind: Plain
+    defaultLabel:
+      text: Error
+  - type: String
+    id: 01e6e87e-502d-46b2-b8b6-5620d64fcce2
+    name: Payload
+    stringKind: Plain
+    defaultLabel:
+      text: Payload
+  - type: String
+    id: cffbf693-e051-49b6-94af-7f987d6e0dc5
+    name: Provider
+    stringKind: Plain
+    defaultLabel:
+      text: Provider
+  - type: String
+    id: dd35f457-7452-4a49-8f42-3abff38b008e
+    name: Model
+    stringKind: Plain
+    defaultLabel:
+      text: Model
+  - type: Long
+    id: 24b9d55a-13c6-4ac1-8a30-fdfeada22b4c
+    name: InputTokens
+    defaultLabel:
+      text: Input Tokens
+  - type: Long
+    id: 358c31a0-5c47-4a42-a973-3e45beaffe62
+    name: OutputTokens
+    defaultLabel:
+      text: Output Tokens
+references:
+  - type: DirectNullable
+    id: 0d364041-6503-462d-816c-fb8d48f9c8f3
+    name: Activity
+    entity: Activity
+    defaultLabel:
+      text: Activity
+  - type: Direct
+    id: 49cc2dbd-b757-4bf5-9038-d1baf912ddfe
+    name: Tenant
+    entity: Tenant
+  - id: 18f33c44-cb2f-485a-b3d4-2acf190d01c8
+    type: DirectNullable
+    name: Document
+    entity: GeneratedDocument
+    defaultLabel:
+      text: Document

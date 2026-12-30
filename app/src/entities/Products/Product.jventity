@@ -1,0 +1,151 @@
+id: 9be4fc61-a770-4298-9a9e-113de77f3f56
+displayName:
+  text: Product
+displayNamePlural:
+  text: Products
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item.DefaultActivities, item.DealSettings, item.DealSummaryPrompt, item.ParentProduct, item.PriceTiers, item.Tenant, item.ErpTarget, item.Members)
+updateCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item, item.ParentProduct, item.DealSummaryPrompt, item.ErpTarget, item.Members)
+deleteCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 63c52e94-ddd6-4ca1-9776-30cb7f90d48f
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Document
+    id: da6ce9ac-0a4e-4ad9-8862-f12b16b88106
+    name: Logo
+    documentKind: General
+    defaultLabel:
+      text: Logo
+    publicDocumentAccess: true
+  - type: Document
+    id: 66bec110-400d-4364-99f8-d62555876eb2
+    name: RefLogo
+    documentKind: General
+    defaultLabel:
+      text: RefLogo
+    publicDocumentAccess: true
+  - type: Document
+    id: 4454248a-4d79-49cd-874f-b972e7bd127b
+    name: ProductCSSFile
+    documentKind: General
+    defaultLabel:
+      text: Product CSS File
+    publicDocumentAccess: true
+  - id: b0aa83c3-ca19-4db6-bc8e-076e1f804e37
+    type: Bool
+    name: RepPicksPriceItems
+    defaultLabel:
+      text: Rep picks the price list items
+  - id: c36170e4-80f5-4a44-9a21-9872f0835353
+    type: String
+    name: BookingSlug
+    stringKind: Plain
+    indexed: true
+    defaultLabel:
+      text: Booking address
+  - id: 66b4944d-6052-449a-8322-eb48d7dadede
+    type: Bool
+    name: Archived
+    default: false
+    defaultLabel:
+      text: Archived
+references:
+  - id: 7f6e1c54-d244-4d24-8114-3b1ecff79f17
+    type: Codebook
+    name: ProductType
+    codebook: ProductType
+    defaultCodebookEntry: SERVICE
+    defaultLabel:
+      text: Product type
+  - id: 9cb42e10-e9c9-4b59-9116-4aaed217fa9c
+    type: Codebook
+    name: OtherProcessProduct
+    codebook: ProductPlacement
+    defaultCodebookEntry: LINKED_DEAL
+    defaultLabel:
+      text: Product of another process
+  - type: EntityAggregation
+    id: 2c3d2882-6cb1-4afb-a524-2a8025453c1c
+    name: DefaultActivities
+    entity: DefaultActivity
+    defaultLabel:
+      text: Default Activities
+    complementary: Product
+  - type: EntityAggregation
+    id: 75ba3630-c825-4a7c-a2cd-0a4485f29e7a
+    name: DealSettings
+    entity: DealSetting
+    defaultLabel:
+      text: Deal Settings
+    complementary: Product
+  - type: DirectNullable
+    id: bb31318d-8c49-4505-aa20-b0847d264ebd
+    name: DealSummaryPrompt
+    entity: PromptSetting
+    defaultLabel:
+      text: Deal Summary Prompt
+  - type: DirectNullable
+    id: 3e53742e-c7fb-4674-834d-e6359ab8e4fb
+    name: ParentProduct
+    entity: Product
+    defaultLabel:
+      text: Parent Product
+  - id: 4f56978a-3e39-4413-9471-cce460abe19b
+    type: EntityComposition
+    name: StageNames
+    entity: ProcessStageName
+    defaultLabel:
+      text: Stage names
+    complementary: Product
+  - type: EntityComposition
+    id: e3d19be3-e449-4e5f-9dc1-668e5898db2d
+    name: PriceTiers
+    entity: PriceTier
+    defaultLabel:
+      text: Price Tiers
+    complementary: Product
+  - type: Codebook
+    id: 8de62123-a69c-42f0-a5af-c2b7a5346e5b
+    name: Currency
+    codebook: Currency
+    defaultCodebookEntry: CZK
+    defaultLabel:
+      text: Currency
+  - type: Direct
+    id: c8828513-3bb2-4c67-8afc-a347c7404a91
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+  - type: DirectNullable
+    id: cb6d49c3-a4da-4df1-ba68-3af86812c560
+    name: ErpTarget
+    entity: ErpTarget
+    defaultLabel:
+      text: Erp Target
+  - type: Codebook
+    id: 75d6d57f-fe20-4a46-9a4f-9ee481c15c2a
+    name: DeliveredIn
+    codebook: DeliveryApp
+    defaultCodebookEntry: DEFAULT
+    defaultLabel:
+      text: Delivered In
+  - type: EntityManyToMany
+    id: 4345322a-e936-4266-a1a1-3516290b9dcc
+    name: Members
+    entity: AppUser
+    defaultLabel:
+      text: Members
+  - id: aa2701e8-c505-4e61-aeac-31d340bcecf8
+    type: DirectNullable
+    name: Owner
+    entity: AppUser
+    defaultLabel:
+      text: Owner
+audit: {}

@@ -1,0 +1,17 @@
+title:
+  text: New webhook key
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, ErpTargets.NewWebhookKey(db, ctx, model.Target));
+  }
+model:
+  references:
+    - type: Direct
+      name: Target
+      entity: ErpTarget
+      defaultLabel:
+        text: Connection
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage) && Scope.CanUse(db, ctx, model.Target)

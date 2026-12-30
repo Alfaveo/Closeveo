@@ -1,0 +1,21 @@
+command: CreateLinkedDeal
+elements:
+  - type: PageHeader
+    title:
+      text: Linked deal
+    subtitle: (model, db, ctx) => FormsUi.DealSubtitle(db, ctx, model.SourceDeal)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Create
+  - type: Field
+    property: Product
+    tooltip:
+      text: The product of the new deal; the contact and the company are taken over.
+    options: |-
+      (model, db, ctx) => Scope.Products(db.ProductSet, db, ctx)
+          .Where(x => !db.ProductSet.Any(c => c.ParentProduct == x))
+          .OrderBy(x => x.Name)
+modalWindowSize: Small

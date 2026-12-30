@@ -1,0 +1,19 @@
+title:
+  text: Territory and qualification of a new Deal
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var territory = TerritoryUtils.FillFromCompany(model.Entity);
+
+      var qualified = DealQualification.OnCreated(model.Entity);
+      if (territory || qualified)
+          db.SaveChangesWithoutEventPropagation();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal
+      defaultLabel:
+        text: Entity

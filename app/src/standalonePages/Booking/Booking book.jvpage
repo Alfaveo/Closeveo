@@ -1,0 +1,105 @@
+command: BookingCreate
+publicAddress: calendar/book
+publicAccessTechnicalUser: Public
+elements:
+  - type: Box
+    direction: Horizontal
+    elements:
+      - type: Box
+        width: calc(50% - 480px)
+        elements: []
+      - type: Box
+        width: 960px
+        elements:
+          - type: PageHeader
+            title:
+              text: Confirm the meeting
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Lg
+            padding: Lg
+            gap: Lg
+            margin:
+              top: Sm
+              bottom: Md
+            elements:
+              - type: HtmlBox
+                htmlContent: |-
+                  (m, db, ctx) => PublicBooking.SummaryHtml(db, new PublicBooking.Query
+                  {
+                      Meeting = m.meeting, Slug = m.Slug, Type = m.Type, Tz = m.Tz, Lang = m.Lang, Start = m.Start,
+                      Name = m.name, Email = m.email, Phone = m.phone, Company = m.company, Note = m.note,
+                      Return = m.Return, Reschedule = m.Reschedule,
+                  })
+                stylesheet: (m, db, ctx) => PublicBooking.Css
+              - type: Box
+                direction: Horizontal
+                align: Center
+                gap: Md
+                elements:
+                  - type: HtmlBox
+                    width: 100%
+                    htmlContent: |-
+                      (m, db, ctx) => PublicBooking.BackHtml(db, new PublicBooking.Query
+                      {
+                          Meeting = m.meeting, Slug = m.Slug, Type = m.Type, Tz = m.Tz, Lang = m.Lang, Start = m.Start,
+                          Name = m.name, Email = m.email, Phone = m.phone, Company = m.company, Note = m.note,
+                          Return = m.Return, Reschedule = m.Reschedule,
+                      })
+                    stylesheet: (m, db, ctx) => PublicBooking.Css
+                  - type: Button
+                    action: Submit
+                    style: Primary
+                    label:
+                      text: Confirm
+          - type: Field
+            property: email
+            label:
+              text: E-mail
+            visible: (m, db, ctx) => string.IsNullOrWhiteSpace(m.Reschedule)
+            validators:
+              - message:
+                  text: Please fill in a valid e-mail.
+                severity: Error
+                when: (m, db, ctx) => !string.IsNullOrWhiteSpace(m.Reschedule) || PublicBooking.IsValidEmail(m.email)
+          - type: Field
+            property: name
+            label:
+              text: Name
+            visible: (m, db, ctx) => string.IsNullOrWhiteSpace(m.Reschedule) && KnownVisitor.Asks(db, m.meeting, m.Slug, m.Type, m.email, "name")
+            validators:
+              - message:
+                  text: Please fill in your name.
+                severity: Error
+                when: (m, db, ctx) => !string.IsNullOrWhiteSpace(m.Reschedule) || !string.IsNullOrWhiteSpace(m.name) || !KnownVisitor.Asks(db, m.meeting, m.Slug, m.Type, m.email, "name")
+          - type: Field
+            property: phone
+            label:
+              text: Phone
+            visible: (m, db, ctx) => string.IsNullOrWhiteSpace(m.Reschedule) && KnownVisitor.Asks(db, m.meeting, m.Slug, m.Type, m.email, "phone")
+            validators:
+              - message:
+                  text: Please fill in your phone number.
+                severity: Error
+                when: (m, db, ctx) => !string.IsNullOrWhiteSpace(m.Reschedule) || !string.IsNullOrWhiteSpace(m.phone) || !KnownVisitor.Asks(db, m.meeting, m.Slug, m.Type, m.email, "phone") || !PublicBooking.RequiresField(db, m.meeting, m.Slug, m.Type, "phone")
+          - type: Field
+            property: company
+            label:
+              text: Company
+            visible: (m, db, ctx) => string.IsNullOrWhiteSpace(m.Reschedule) && KnownVisitor.Asks(db, m.meeting, m.Slug, m.Type, m.email, "company")
+            validators:
+              - message:
+                  text: Please fill in your company.
+                severity: Error
+                when: (m, db, ctx) => !string.IsNullOrWhiteSpace(m.Reschedule) || !string.IsNullOrWhiteSpace(m.company) || !KnownVisitor.Asks(db, m.meeting, m.Slug, m.Type, m.email, "company") || !PublicBooking.RequiresField(db, m.meeting, m.Slug, m.Type, "company")
+          - type: Field
+            property: note
+            label:
+              text: What would you like to cover?
+            visible: (m, db, ctx) => string.IsNullOrWhiteSpace(m.Reschedule)
+            validators:
+              - message:
+                  text: Please fill in what you would like to cover.
+                severity: Error
+                when: (m, db, ctx) => !string.IsNullOrWhiteSpace(m.Reschedule) || !string.IsNullOrWhiteSpace(m.note) || !PublicBooking.RequiresField(db, m.meeting, m.Slug, m.Type, "note")

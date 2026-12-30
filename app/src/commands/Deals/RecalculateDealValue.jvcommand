@@ -1,0 +1,21 @@
+title:
+  text: Recalculate the deal value
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var deal = model.Entity;
+      if (deal == null || !Scope.CanUse(db, ctx, deal))
+          return;
+      var before = deal.Value;
+      var after = DealUtils.DealValueUtils.Recalculate(db, deal);
+      if (before != after)
+          db.SaveChangesWithoutEventPropagation();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal
+      defaultLabel:
+        text: Entity

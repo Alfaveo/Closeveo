@@ -1,0 +1,123 @@
+id: d3166d22-46da-41f7-91ee-cee2395ffb35
+displayName:
+  text: Inquiry import
+displayNamePlural:
+  text: Inquiry imports
+display: (item) => item.Name
+icon: History
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.InquirySource, item.Owner, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanView(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanView(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - id: 1242caf7-7d47-4f47-a859-1150423e349a
+    type: String
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - id: 3997c55c-4dd4-4fad-83a5-28f96fd7d251
+    type: Document
+    name: SourceCsv
+    documentKind: General
+    defaultLabel:
+      text: Source CSV
+  - id: 171d4716-2f29-471c-ad89-6e5753437a13
+    type: Document
+    name: ReportCsv
+    documentKind: General
+    defaultLabel:
+      text: Report CSV
+  - id: e24ce0b9-b346-45be-8974-88309cf2c772
+    type: Long
+    name: TotalRows
+    defaultLabel:
+      text: Total rows
+  - id: a3e783d1-f13a-4664-a548-7a74d9ab99df
+    type: Long
+    name: ProcessedRows
+    defaultLabel:
+      text: Processed rows
+  - id: 3d3ecd36-8312-4765-9cf7-21d1bf3f7697
+    type: Long
+    name: CreatedCount
+    defaultLabel:
+      text: Created
+  - id: aaa986b0-e670-49d2-a423-3403d1110fb3
+    type: Long
+    name: DuplicateCount
+    defaultLabel:
+      text: Duplicates
+  - id: a3842953-21f6-4c11-b808-8d8423207b3a
+    type: Long
+    name: InvalidCount
+    defaultLabel:
+      text: Invalid
+  - id: b451fae5-0f6c-427f-a935-d1447f7b44dc
+    type: Long
+    name: ErrorCount
+    defaultLabel:
+      text: Errors
+  - id: 0c56d3a3-eafb-4fb9-954f-62dbcfbce26c
+    type: String
+    name: LastError
+    stringKind: Multiline
+    defaultLabel:
+      text: Last error
+  - id: 697adb7d-593e-49de-872a-60277d8c36f9
+    type: DateTime
+    name: StartedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Started at
+  - id: c8416cd5-de1c-42ac-bb20-c19857e2490d
+    type: DateTime
+    name: FinishedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Finished at
+references:
+  - id: 97d91ad0-5bf2-48da-856b-c4640307646b
+    type: Codebook
+    name: Status
+    codebook: InquiryImportJobStatus
+    defaultCodebookEntry: PENDING
+    defaultLabel:
+      text: Status
+  - id: 99bc81a0-4707-4435-b5a9-0a016dd7c538
+    type: Direct
+    name: InquirySource
+    entity: InquirySource
+    defaultLabel:
+      text: Inquiry source
+  - id: 944bc247-ae91-415e-ae25-4af6b74ba9d0
+    type: DirectNullable
+    name: Owner
+    entity: AppUser
+    defaultLabel:
+      text: Owner
+  - id: 7562d0af-fb67-4591-bf3d-6c95c3ae7a84
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+businessEvents:
+  - command: RunInquiryImportJob
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: SourceCsv
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit: {}
+indexes:
+  - members:
+      - Tenant
+      - Status
+  - members:
+      - Status
+      - StartedAt

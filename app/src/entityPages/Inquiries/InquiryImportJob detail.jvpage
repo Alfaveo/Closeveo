@@ -1,0 +1,82 @@
+entity: InquiryImportJob
+entityPage: Detail
+address: inquiryimportjob-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => InquiryImportJobRunner.DescribeSubtitle(item)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: InquiryImportJob list
+        icon: ArrowLeft
+        label:
+          text: Import history
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: DownloadInquiryImportReport
+        icon: TextFile
+        label:
+          text: Download report
+        visible: (item, db, ctx) => item.ReportCsv != null && item.ReportCsv.HasAnyRevision()
+        parameters:
+          Entity: (model, db, ctx) => model
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        title:
+          text: Error
+        content: (item, db, ctx) => Md.E(item.LastError)
+        notificationBoxType: Error
+        visible: (item, db, ctx) => !string.IsNullOrWhiteSpace(item.LastError)
+      - type: NotificationBox
+        title:
+          text: Running in background
+        content: (item, db, ctx) => Texts.Format(App.Translations.Inquiries.ImportJobInProgress, item.ProcessedRows, item.TotalRows)
+        notificationBoxType: Info
+        visible: (item, db, ctx) => item.Status == InquiryImportJobStatus.PENDING || item.Status == InquiryImportJobStatus.RUNNING
+      - type: PageView
+        name: Summary
+        entity: InquiryImportJob
+        enabled: false
+        elements:
+          - type: Stack
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Status
+                    - type: Field
+                      property: InquirySource
+                    - type: Field
+                      property: Owner
+                    - type: Field
+                      property: StartedAt
+                    - type: Field
+                      property: FinishedAt
+                  - - type: Field
+                      property: TotalRows
+                    - type: Field
+                      property: ProcessedRows
+                    - type: Field
+                      property: CreatedCount
+                    - type: Field
+                      property: DuplicateCount
+                    - type: Field
+                      property: InvalidCount
+                    - type: Field
+                      property: ErrorCount
+              - type: SectionHeader
+                title:
+                  text: Files
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: SourceCsv
+                  - - type: Field
+                      property: ReportCsv
+accessCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

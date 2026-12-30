@@ -1,0 +1,16 @@
+title:
+  text: Send by e-mail
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var email = DocumentFlow.EmailFor(db, model.Entity, ctx);
+      return new RedirectResult(App.Urls.Pages.Activity_detail.Generate(email), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: GeneratedDocument
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

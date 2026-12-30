@@ -1,0 +1,135 @@
+translations:
+  - name: MoveExisting
+    default: "'{0}' already exists{1} - move it to {2}"
+  - name: NoProposal
+    default: No proposal.
+  - name: AlreadyDecided
+    default: This proposal is already decided ({0}).
+  - name: StepClosed
+    default: The step is closed - its proposals can no longer be confirmed.
+  - name: NoCallOrDeal
+    default: the step has no call or no deal any more.
+  - name: DealDismissed
+    default: its deal (action {0}) was dismissed.
+  - name: DealCouldNotBeCreated
+    default: "its deal (action {0}) could not be created: {1}"
+  - name: NotYet
+    default: "Not yet: {0}"
+  - name: Done
+    default: "The proposal is accepted and carried out: {0}."
+  - name: AlreadyThere
+    default: "Already there: {0}"
+  - name: DismissedRow
+    default: "Dismissed: {0}."
+  - name: NotDoneRow
+    default: "Not done: {0}"
+  - name: NothingToDecide
+    default: Nothing to decide - the selected proposals are decided already.
+  - name: DismissedOnClose
+    default: dismissed when the step was closed
+  - name: NotAmongProposals
+    default: action {0} is not among the proposals
+  - name: WasDismissed
+    default: it was dismissed
+  - name: WasRefused
+    default: it was refused
+  - name: Confirmed
+    default: confirmed
+  - name: Dismissed
+    default: dismissed
+  - name: DecidedAt
+    default: "{0} {1}"
+  - name: DecidedBy
+    default: "{0} by {1} {2}"
+  - name: CfgPurposeProductChat
+    default: the product chat
+  - name: CfgNoMessage
+    default: no message
+  - name: CfgNoProposal
+    default: "No proposal:"
+  - name: CfgNoneApplicable
+    default: none of the proposed changes can be applied.
+  - name: CfgProposal
+    default: Proposal
+  - name: CfgRecordsOpen
+    default: "{0} record(s). Open it for the preview, then Apply or Reject."
+  - name: CfgCutOff
+    default: The answer was cut off; the last block was dropped.
+  - name: CfgRecordRefused
+    default: "Record {0} ({1} {2}): {3}"
+  - name: CfgAndMore
+    default: and {0} more
+  - name: CfgNoProposalShort
+    default: No proposal.
+  - name: CfgOnlyPreviewApplies
+    default: The proposal is {0} - only a proposal in preview can be applied.
+  - name: CfgChangedSince
+    default: The configuration changed since the proposal was made. Rebase it on the current configuration, check the preview, then apply.
+  - name: CfgSomeNoLonger
+    default: "Some records no longer apply: {0}"
+  - name: CfgValidatorRefuses
+    default: "The validator refuses the result: {0}"
+  - name: CfgApplied
+    default: Applied as v{0} of {1}. New activities follow it; existing deals and activities are unchanged.
+  - name: CfgWritten
+    default: "Written: {0}."
+  - name: CfgImportFailed
+    default: "The import failed: {0}"
+  - name: CfgNothingToRebase
+    default: The proposal is {0} - there is nothing to rebase.
+  - name: CfgRebased
+    default: Rebased on v{0}.
+  - name: CfgRecordsNoLonger
+    default: "{0} record(s) no longer apply - see the preview."
+  - name: CfgAlreadyApplied
+    default: The proposal is applied - restore an earlier version to undo it.
+  - name: CfgRejected
+    default: The proposal is rejected.
+  - name: CfgMadeOn
+    default: ", made on v{0}"
+  - name: CfgAppliedAs
+    default: ", applied as v{0}"
+  - name: CfgBy
+    default: by {0}
+  - name: CfgGeneratorWriting
+    default: The generator is still writing this configuration.
+  - name: CfgReloadLater
+    default: Reload the page in a minute; the preview below shows what is written so far.
+  - name: CfgAgainst
+    default: "v{0} against v{1}:"
+  - name: CfgNoChange
+    default: no change
+  - name: CfgPreviewFailed
+    default: "The preview could not be built: {0}"
+  - name: CfgChangedSinceShort
+    default: The configuration changed since this proposal was made.
+  - name: CfgRebaseHint
+    default: Rebase it, check the preview again, then apply.
+  - name: CfgValidatorRefusesShort
+    default: "The validator refuses the result:"
+  - name: CfgRecordsNoLongerShort
+    default: "Records that no longer apply:"
+  - name: CfgWarnings
+    default: "Warnings:"
+  - name: CfgOpenWork
+    default: Open work
+  - name: CfgNoOpenWork
+    default: no open activity or draft document is made from the changed steps and templates.
+  - name: CfgOpenKeepText
+    default: open activit(y/ies) and draft document(s) keep their text; only new ones follow the change.
+  - name: CfgChangesCount
+    default: "{0} change(s)"
+  - name: CfgChangesNothing
+    default: The proposal changes nothing against the current configuration.
+  - name: CfgStatusPreview
+    default: Preview - not applied yet
+  - name: CfgStatusApplied
+    default: Applied
+  - name: CfgStatusRejected
+    default: Rejected
+  - name: CfgStatusStale
+    default: Stale - the configuration changed since
+  - name: CfgStatusFailed
+    default: Failed
+  - name: CfgStatusGenerating
+    default: Generating

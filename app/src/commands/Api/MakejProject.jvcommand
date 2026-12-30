@@ -1,0 +1,17 @@
+title:
+  text: Makej project
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = ErpProjects.HandleResolved(db, model.Data, ctx);
+      return DataResult.CommandJson(null!, result.Success, result.Message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      stringKind: Plain
+      defaultLabel:
+        text: Data

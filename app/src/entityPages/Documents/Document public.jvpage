@@ -1,0 +1,65 @@
+entity: GeneratedDocument
+entityPage: Detail
+address: document-public
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => DocumentsUi.PublicTitle(item)
+    subtitle: (item, db, ctx) => DocumentsUi.PublicSubtitle(item)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Sign
+        icon: CheckCircle
+        enabled: (offer, db, ctx) => DocumentFlow.IsPublished(offer) && !offer.SignatureDate.HasValue && offer.CustomerSignature.HasAnyRevision()
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: GeneratedDocument
+        visible: (generatedDocument, db, ctx) => DocumentFlow.IsPublished(generatedDocument)
+        elements:
+          - type: Stack
+            elements:
+              - type: HtmlBox
+                htmlContent: (offer, db, ctx) => DocumentPreview.Html(offer)
+                stylesheet: (offer, db, ctx) => DocumentPreview.Css(offer)
+              - type: DocumentViewer
+                documentAttribute: PDF
+                label:
+                  text: PDF
+                height: 70vh
+                visible: (offer, db, ctx) => DocumentFlow.HasCurrentPdf(offer)
+      - type: PageView
+        entity: GeneratedDocument
+        visible: (generatedDocument, db, ctx) => generatedDocument.CurrentState == DocumentStatus.CANCELED
+        elements:
+          - type: NotificationBox
+            content:
+              text: This document has been cancelled.
+            notificationBoxType: Warning
+      - type: PageView
+        entity: GeneratedDocument
+        visible: (generatedDocument, db, ctx) => generatedDocument.CurrentState != DocumentStatus.CANCELED && !DocumentFlow.IsPublished(generatedDocument)
+        elements:
+          - type: NotificationBox
+            content:
+              text: This document is still being prepared. Please check back shortly or contact your sales representative.
+            notificationBoxType: Info
+      - type: PageView
+        entity: GeneratedDocument
+        visible: (offer, db, ctx) => DocumentFlow.IsPublished(offer) && !offer.SignatureDate.HasValue && offer.DocumentTemplate != null && offer.DocumentTemplate.Signable
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Signature
+                description:
+                  text: Sign in the box below and confirm with the Sign button at the top of the page.
+              - type: Field
+                property: CustomerSignature
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+publicAddress: offer
+publicAccessTechnicalUser: Public
+modalWindowSize: Large

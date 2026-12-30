@@ -1,0 +1,723 @@
+id: 52ade547-0578-4181-9dc8-337ea974d225
+displayName:
+  text: Deal
+displayNamePlural:
+  text: Deals
+display: (item) => item.Name
+icon: Fax
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Activities, item.Company, item.Contact, item.Owner, item.Product, item.CreatedFromDeal, item.PriceTier, item.DealItems, item.Attachments, item.Tags, item.RelatedDeals, item.Tenant, item.Territory, item.Contacts, item.Team, item.InquirySource, item.MergedInto) && DealSplitMerge.MayCreate(db, ctx, item)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.Territory, item.Tags, item.InquirySource, item.Contact, item.Company, item.RelatedDeals, item.CreatedFromDeal, item.Product, item.PriceTier, item.Owner, item.Team, item.Contacts, item.MergedInto) && DealSplitMerge.MayUpdate(db, ctx, item) && ErpWinGate.MaySave(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+  - Changed
+attributes:
+  - type: String
+    id: d7c4010e-a910-4add-8524-6b9df0c186b9
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Decimal
+    id: c2340694-5e9c-4151-bf1d-874726281487
+    name: Value
+    defaultLabel:
+      text: Value
+  - type: Decimal
+    id: 764cf164-551e-478a-87ce-7f838d75dcda
+    name: Probability
+    defaultLabel:
+      text: Probability
+  - type: String
+    id: 7c8d489c-aef7-4066-af8c-e285a7fb4ef1
+    name: ExpectedClosure
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Expected closure
+  - type: String
+    id: 6a8ece2e-a99f-4e4e-a049-6f0da075175c
+    name: ReasonForLossOrWin
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Reason for loss / win
+  - type: String
+    id: 6bd2054c-3771-415c-b8dd-ab1ede1c8432
+    name: Description
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Description
+  - type: Long
+    id: 355ad11d-876c-46f2-904b-3df587c39ca8
+    name: Priority
+    defaultLabel:
+      text: Priority
+  - type: DateTime
+    id: 50485397-601a-4429-8120-94a4e7878358
+    name: DescriptionUpdateStart
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Description update start
+  - type: DateTime
+    id: fcfa6c01-9e80-40f9-a600-70dd2c4467af
+    name: DescriptionUpdateEnd
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Description update end
+  - type: String
+    id: 79aec5f4-c209-4607-bcb4-fd2a8fcd13a8
+    name: PromptTest
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Prompt test
+  - type: String
+    id: 225395bc-4002-472a-bbd5-6d1a68875143
+    name: DealNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Deal Number
+    default: (deal, db, ctx) => NumberSeriesService.NextDealNumber(deal, db, ctx)
+  - type: String
+    id: 6500e6c3-8030-408f-a956-957060a0afe5
+    name: ErpId
+    stringKind: Plain
+    defaultLabel:
+      text: Erp Id
+  - id: 773c7e20-5aeb-4410-b24b-239d6f178cf4
+    type: Bool
+    name: Paused
+    default: false
+    defaultLabel:
+      text: Paused
+  - id: f0b466b6-728a-4f6d-a8f9-89351db75b1d
+    type: DateTime
+    name: PausedUntil
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Paused until
+  - id: c68ee86e-54b8-4b69-9e16-399fcbeab4a5
+    type: String
+    name: PauseReason
+    stringKind: Multiline
+    defaultLabel:
+      text: Reason for the pause
+  - id: c5ac7148-73af-4330-91fd-7915ccd6e735
+    type: String
+    name: SourceDetail
+    stringKind: Plain
+    defaultLabel:
+      text: Source detail
+  - id: f35264d2-6da3-4fd1-a680-9d023ebd28c1
+    type: DateTime
+    name: QualifiedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Qualified at
+  - id: 66a43266-747a-48ed-aacc-6ac9c1723bb6
+    type: DateTime
+    name: MergedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Merged at
+references:
+  - id: f04f0aa0-2e48-46e8-b6d3-57dbf327634c
+    type: DirectNullable
+    name: Territory
+    entity: Territory
+    options: (deal, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+    defaultLabel:
+      text: Territory
+  - type: Codebook
+    id: 5a4dd170-cb56-4dbd-8585-4edda8eb9a1d
+    name: DealStage
+    codebook: DealStage
+    defaultCodebookEntry: 0NONE
+    defaultLabel:
+      text: Deal Stage
+  - type: EntityAggregation
+    id: 512d8490-af87-413d-a78d-39d89c733c8b
+    name: Activities
+    entity: Activity
+    defaultLabel:
+      text: Activities
+    complementary: Deal
+  - type: DirectNullable
+    id: 4e04caaf-cf32-47c0-8f85-078dd216b163
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+  - type: DirectNullable
+    id: 4a27f708-89c9-45e4-b5e3-6246902cb295
+    name: Contact
+    entity: Contact
+    defaultLabel:
+      text: Contact
+  - type: DirectNullable
+    id: 09815358-c962-4ccd-b31e-a1ed259d90fb
+    name: Owner
+    entity: AppUser
+    defaultLabel:
+      text: Owner
+  - type: DirectNullable
+    id: 5c1b7908-5eb1-45ed-af44-f003c877bf7f
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: DirectNullable
+    id: db06bebd-594a-4900-b341-ab378b2c5e62
+    name: CreatedFromDeal
+    entity: Deal
+    defaultLabel:
+      text: Created From Deal
+  - type: DirectNullable
+    id: 7f1c9042-429f-4d64-8499-a35aaa79a466
+    name: PriceTier
+    entity: PriceTier
+    defaultLabel:
+      text: Price Tier
+  - type: EntityComposition
+    id: 4d0e3856-fc0a-475c-bbe7-aead0d3fab03
+    name: DealItems
+    entity: DealItem
+    defaultLabel:
+      text: Deal Items
+    complementary: Deal
+  - type: EntityAggregation
+    id: 01f7bbeb-f888-48ae-b760-4662dfd9ffe3
+    name: Attachments
+    entity: Attachment
+    defaultLabel:
+      text: Attachments
+    complementary: Deal
+  - type: EntityManyToMany
+    id: d4984ec5-acb6-43a5-bae2-2c8097dc7825
+    name: Tags
+    entity: Tag
+    options: (deal, db, ctx) => Scope.Tags(db.TagSet, db, ctx).Where(x => x.AppliesTo == TagAppliesTo.DEAL).OrderBy(x => x.Name)
+    defaultLabel:
+      text: Tags
+  - type: EntityManyToMany
+    id: 4ada4d3e-a7ca-409c-a7b1-6b0c92628d57
+    name: RelatedDeals
+    entity: Deal
+    defaultLabel:
+      text: Related Deals
+  - type: Direct
+    id: 93e92696-e228-4d23-911d-2d9e0a88f4ea
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+  - type: EntityManyToMany
+    id: 416b7bcd-ebe9-40a8-afcf-9b688fc2dbd1
+    name: Contacts
+    entity: Contact
+    defaultLabel:
+      text: Contacts
+  - type: EntityManyToMany
+    id: eae58e9f-75bc-4aed-aab5-d5bc31cf3b48
+    name: Team
+    entity: AppUser
+    defaultLabel:
+      text: Team
+  - id: 6521bd82-ad18-42ac-be59-404b5a84ceea
+    type: Codebook
+    name: DealKind
+    codebook: DealKind
+    defaultCodebookEntry: NEW_BUSINESS
+    defaultLabel:
+      text: Deal kind
+  - id: 4f913bdf-a844-42de-bf8d-6a19889ce082
+    type: Codebook
+    name: LossReason
+    codebook: DealLossReason
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Loss reason category
+  - id: d1341528-ec5c-4891-973c-cd436077a604
+    type: DirectNullable
+    name: InquirySource
+    entity: InquirySource
+    options: (deal, db, ctx) => Scope.InquirySources(db.InquirySourceSet, db, ctx).Where(x => x == deal.InquirySource || !x.Archived).OrderBy(x => x.Name)
+    defaultLabel:
+      text: Source
+  - id: 1d10bbd4-a8d9-4ae6-97b2-6615ab73e914
+    type: DirectNullable
+    name: MergedInto
+    entity: Deal
+    defaultLabel:
+      text: Merged into
+workflow:
+  stateReference: DealStage
+  stateDisplay: (deal, db, ctx) => StageNames.Of(db, deal)
+  transitionDisplay: (stage, deal, db, ctx) => StageNames.For(deal.Product, stage) + "\u200A"
+  states:
+    - state: 7WON
+      onEnter: |-
+        (deal, db, ctx, previousState) =>
+        {
+            db.DealStageLogSet.Add(new DealStageLog
+            {
+        Deal = deal,
+        Name = deal.Name,
+        FromStage = previousState,
+        ToStage = deal.DealStage
+            });
+        }
+      enterConditions:
+        - message:
+            text: Required criteria of the current stage are not evidenced (tab Stage criteria).
+          severity: Warning
+          when: (deal, db, ctx) => StageCriteria.MayMoveWithoutWarning(db, deal, DealStage._7WON)
+        - message:
+            text: Must have a reason
+          severity: Warning
+          when: (deal, db, ctx) => !string.IsNullOrEmpty(deal.ReasonForLossOrWin)
+        - message:
+            text: A colleague with the permission to export to the ERP confirms the win of this deal.
+          severity: Error
+          when: (deal, db, ctx) => ErpWinGate.MayWin(db, ctx, deal)
+    - state: 9LOST
+      onEnter: |-
+        (deal, db, ctx, previousState) =>
+        {
+            db.DealStageLogSet.Add(new DealStageLog
+            {
+        Deal = deal,
+        Name = deal.Name,
+        FromStage = previousState,
+        ToStage = deal.DealStage
+            });
+        }
+      enterConditions:
+        - message:
+            text: Choose a loss reason category (or fill in the reason) before closing the deal as Lost.
+          severity: Error
+          when: (deal, db, ctx) => DealLossGate.MayLose(db, ctx, deal)
+      onLeave: |-
+        (deal, db, ctx, nextState) =>
+        {
+            DealQualification.OnLeave(db, ctx, deal, nextState);
+        }
+    - state: 1SCREENING
+      onEnter: |-
+        (deal, db, ctx, previousState) =>
+        {
+            db.DealStageLogSet.Add(new DealStageLog
+            {
+        Deal = deal,
+        Name = deal.Name,
+        FromStage = previousState,
+        ToStage = deal.DealStage
+            });
+        }
+    - state: 2DEMO
+      enterConditions:
+        - message:
+            text: Required criteria of the current stage are not evidenced (tab Stage criteria).
+          severity: Warning
+          when: (deal, db, ctx) => StageCriteria.MayMoveWithoutWarning(db, deal, DealStage._2DEMO)
+      onEnter: |-
+        (deal, db, ctx, previousState) =>
+        {
+            db.DealStageLogSet.Add(new DealStageLog
+            {
+                Deal = deal,
+                Name = deal.Name,
+                FromStage = previousState,
+                ToStage = deal.DealStage
+            });
+        }
+    - state: 3TRIAL
+      enterConditions:
+        - message:
+            text: Required criteria of the current stage are not evidenced (tab Stage criteria).
+          severity: Warning
+          when: (deal, db, ctx) => StageCriteria.MayMoveWithoutWarning(db, deal, DealStage._3TRIAL)
+      onEnter: |-
+        (deal, db, ctx, previousState) =>
+        {
+            db.DealStageLogSet.Add(new DealStageLog
+            {
+                Deal = deal,
+                Name = deal.Name,
+                FromStage = previousState,
+                ToStage = deal.DealStage
+            });
+        }
+    - state: 4SALES
+      enterConditions:
+        - message:
+            text: Required criteria of the current stage are not evidenced (tab Stage criteria).
+          severity: Warning
+          when: (deal, db, ctx) => StageCriteria.MayMoveWithoutWarning(db, deal, DealStage._4SALES)
+      onEnter: |-
+        (deal, db, ctx, previousState) =>
+        {
+            db.DealStageLogSet.Add(new DealStageLog
+            {
+        Deal = deal,
+        Name = deal.Name,
+        FromStage = previousState,
+        ToStage = deal.DealStage
+            });
+        }
+    - state: 5FOLLOWUP
+      enterConditions:
+        - message:
+            text: Required criteria of the current stage are not evidenced (tab Stage criteria).
+          severity: Warning
+          when: (deal, db, ctx) => StageCriteria.MayMoveWithoutWarning(db, deal, DealStage._5FOLLOWUP)
+      onEnter: |-
+        (deal, db, ctx, previousState) =>
+        {
+            db.DealStageLogSet.Add(new DealStageLog
+            {
+                Deal = deal,
+                Name = deal.Name,
+                FromStage = previousState,
+                ToStage = deal.DealStage
+            });
+        }
+    - state: 6CONTRACT
+      enterConditions:
+        - message:
+            text: Required criteria of the current stage are not evidenced (tab Stage criteria).
+          severity: Warning
+          when: (deal, db, ctx) => StageCriteria.MayMoveWithoutWarning(db, deal, DealStage._6CONTRACT)
+      onEnter: |-
+        (deal, db, ctx, previousState) =>
+        {
+            db.DealStageLogSet.Add(new DealStageLog
+            {
+                Deal = deal,
+                Name = deal.Name,
+                FromStage = previousState,
+                ToStage = deal.DealStage
+            });
+        }
+    - state: 0NONE
+      onLeave: |-
+        (deal, db, ctx, nextState) =>
+        {
+            DealQualification.OnLeave(db, ctx, deal, nextState);
+        }
+    - state: 8MERGED
+      onEnter: |-
+        (deal, db, ctx, previousState) =>
+        {
+            db.DealStageLogSet.Add(new DealStageLog
+            {
+                Deal = deal,
+                Name = deal.Name,
+                FromStage = previousState,
+                ToStage = deal.DealStage
+            });
+        }
+      enterConditions:
+        - message:
+            text: A deal can only be closed as Merged through the Merge deal action.
+          severity: Error
+          when: (deal, db, ctx) => DealSplitMerge.MergingDeal && deal.MergedInto != null && deal.MergedInto.Id != deal.Id && DealSplitMerge.IsOpen(deal.MergedInto)
+  transitions:
+    - originalState: 1SCREENING
+      destinationState: 2DEMO
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._1SCREENING, DealStage._2DEMO, true)
+      style: Secondary
+    - originalState: 1SCREENING
+      destinationState: 3TRIAL
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._1SCREENING, DealStage._3TRIAL, false)
+      style: Secondary
+    - originalState: 1SCREENING
+      destinationState: 4SALES
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._1SCREENING, DealStage._4SALES, false)
+      style: Secondary
+    - originalState: 1SCREENING
+      destinationState: 5FOLLOWUP
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._1SCREENING, DealStage._5FOLLOWUP, false)
+      style: Secondary
+    - originalState: 1SCREENING
+      destinationState: 7WON
+      style: Success
+      visible: false
+    - originalState: 1SCREENING
+      destinationState: 9LOST
+      style: Danger
+    - originalState: 2DEMO
+      destinationState: 1SCREENING
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._2DEMO, DealStage._1SCREENING, false)
+      style: Secondary
+    - originalState: 2DEMO
+      destinationState: 3TRIAL
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._2DEMO, DealStage._3TRIAL, true)
+      style: Secondary
+    - originalState: 2DEMO
+      destinationState: 4SALES
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._2DEMO, DealStage._4SALES, true)
+      style: Secondary
+    - originalState: 2DEMO
+      destinationState: 5FOLLOWUP
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._2DEMO, DealStage._5FOLLOWUP, true)
+      style: Secondary
+    - originalState: 2DEMO
+      destinationState: 7WON
+      style: Success
+      visible: false
+    - originalState: 2DEMO
+      destinationState: 9LOST
+      style: Danger
+    - originalState: 3TRIAL
+      destinationState: 1SCREENING
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._3TRIAL, DealStage._1SCREENING, false)
+      style: Secondary
+    - originalState: 3TRIAL
+      destinationState: 2DEMO
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._3TRIAL, DealStage._2DEMO, false)
+      style: Secondary
+    - originalState: 3TRIAL
+      destinationState: 4SALES
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._3TRIAL, DealStage._4SALES, true)
+      style: Secondary
+    - originalState: 3TRIAL
+      destinationState: 5FOLLOWUP
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._3TRIAL, DealStage._5FOLLOWUP, true)
+      style: Secondary
+    - originalState: 3TRIAL
+      destinationState: 7WON
+      style: Success
+      visible: false
+    - originalState: 3TRIAL
+      destinationState: 9LOST
+      style: Danger
+    - originalState: 4SALES
+      destinationState: 1SCREENING
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._4SALES, DealStage._1SCREENING, false)
+      style: Secondary
+    - originalState: 4SALES
+      destinationState: 2DEMO
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._4SALES, DealStage._2DEMO, false)
+      style: Secondary
+    - originalState: 4SALES
+      destinationState: 3TRIAL
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._4SALES, DealStage._3TRIAL, false)
+      style: Secondary
+    - originalState: 4SALES
+      destinationState: 5FOLLOWUP
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._4SALES, DealStage._5FOLLOWUP, true)
+      style: Secondary
+    - originalState: 4SALES
+      destinationState: 7WON
+      style: Success
+    - originalState: 4SALES
+      destinationState: 9LOST
+      style: Danger
+    - originalState: 5FOLLOWUP
+      destinationState: 1SCREENING
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._5FOLLOWUP, DealStage._1SCREENING, false)
+      style: Secondary
+    - originalState: 5FOLLOWUP
+      destinationState: 2DEMO
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._5FOLLOWUP, DealStage._2DEMO, false)
+      style: Secondary
+    - originalState: 5FOLLOWUP
+      destinationState: 3TRIAL
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._5FOLLOWUP, DealStage._3TRIAL, false)
+      style: Secondary
+    - originalState: 5FOLLOWUP
+      destinationState: 4SALES
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._5FOLLOWUP, DealStage._4SALES, false)
+      style: Secondary
+    - originalState: 5FOLLOWUP
+      destinationState: 7WON
+      style: Success
+    - originalState: 5FOLLOWUP
+      destinationState: 9LOST
+      style: Danger
+    - originalState: 7WON
+      destinationState: 5FOLLOWUP
+      visible: (deal, db, ctx) => StageNames.ReopenTo(db, deal) == DealStage._5FOLLOWUP
+      transitionDisplay: (deal, db, ctx) => App.Translations.Deals.Reopen
+      icon: Redo
+      style: Secondary
+    - originalState: 7WON
+      destinationState: 4SALES
+      visible: (deal, db, ctx) => StageNames.ReopenTo(db, deal) == DealStage._4SALES
+      transitionDisplay: (deal, db, ctx) => App.Translations.Deals.Reopen
+      icon: Redo
+      style: Secondary
+    - originalState: 7WON
+      destinationState: 9LOST
+      style: Danger
+    - originalState: 9LOST
+      destinationState: 7WON
+      style: Success
+    - originalState: 9LOST
+      destinationState: 4SALES
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._9LOST, DealStage._4SALES, true)
+      style: Secondary
+    - originalState: 9LOST
+      destinationState: 5FOLLOWUP
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._9LOST, DealStage._5FOLLOWUP, true)
+      style: Secondary
+    - originalState: 0NONE
+      destinationState: 1SCREENING
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._0NONE, DealStage._1SCREENING, true)
+      style: Secondary
+    - originalState: 0NONE
+      destinationState: 2DEMO
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._0NONE, DealStage._2DEMO, true)
+      style: Secondary
+    - originalState: 0NONE
+      destinationState: 9LOST
+      style: Danger
+    - originalState: 0NONE
+      destinationState: 4SALES
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._0NONE, DealStage._4SALES, true)
+      style: Secondary
+    - originalState: 0NONE
+      destinationState: 3TRIAL
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._0NONE, DealStage._3TRIAL, false)
+      style: Secondary
+    - originalState: 0NONE
+      destinationState: 5FOLLOWUP
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._0NONE, DealStage._5FOLLOWUP, false)
+      style: Secondary
+    - originalState: 0NONE
+      destinationState: 6CONTRACT
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._0NONE, DealStage._6CONTRACT, false)
+      style: Secondary
+    - originalState: 0NONE
+      destinationState: 7WON
+      style: Success
+      visible: false
+    - originalState: 6CONTRACT
+      destinationState: 7WON
+      style: Success
+    - originalState: 2DEMO
+      destinationState: 6CONTRACT
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._2DEMO, DealStage._6CONTRACT, true)
+      style: Secondary
+    - originalState: 3TRIAL
+      destinationState: 6CONTRACT
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._3TRIAL, DealStage._6CONTRACT, true)
+      style: Secondary
+    - originalState: 4SALES
+      destinationState: 6CONTRACT
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._4SALES, DealStage._6CONTRACT, true)
+      style: Secondary
+    - originalState: 5FOLLOWUP
+      destinationState: 6CONTRACT
+      visible: (deal, db, ctx) => StageNames.Offered(deal.Product, DealStage._5FOLLOWUP, DealStage._6CONTRACT, true)
+      style: Secondary
+    - originalState: 6CONTRACT
+      destinationState: 9LOST
+      style: Danger
+    - originalState: 0NONE
+      destinationState: 8MERGED
+      style: Secondary
+      applicable: (deal, db, ctx) => DealSplitMerge.MergingDeal
+      visible: false
+    - originalState: 1SCREENING
+      destinationState: 8MERGED
+      style: Secondary
+      applicable: (deal, db, ctx) => DealSplitMerge.MergingDeal
+      visible: false
+    - originalState: 2DEMO
+      destinationState: 8MERGED
+      style: Secondary
+      applicable: (deal, db, ctx) => DealSplitMerge.MergingDeal
+      visible: false
+    - originalState: 3TRIAL
+      destinationState: 8MERGED
+      style: Secondary
+      applicable: (deal, db, ctx) => DealSplitMerge.MergingDeal
+      visible: false
+    - originalState: 4SALES
+      destinationState: 8MERGED
+      style: Secondary
+      applicable: (deal, db, ctx) => DealSplitMerge.MergingDeal
+      visible: false
+    - originalState: 5FOLLOWUP
+      destinationState: 8MERGED
+      style: Secondary
+      applicable: (deal, db, ctx) => DealSplitMerge.MergingDeal
+      visible: false
+    - originalState: 6CONTRACT
+      destinationState: 8MERGED
+      style: Secondary
+      applicable: (deal, db, ctx) => DealSplitMerge.MergingDeal
+      visible: false
+businessEvents:
+  - command: RecalculateDealValue
+    triggers:
+      - type: EntityChildAdded
+        property: DealItems
+      - type: EntityChildRemoved
+        property: DealItems
+      - type: EntityChildUpdated
+        property: DealItems
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: CancelStepsOfRemovedDealItem
+    triggers:
+      - type: EntityChildRemoved
+        property: DealItems
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: DealChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: PriceTier
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: DealProductChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Product
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: DealStageChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: DealStage
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: DealCompanyChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Company
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: CompleteNewDeal
+    triggers:
+      - type: EntityCreated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+searchIndexes:
+  - name: Deals
+    entity: Deal
+    detailPage: Deal detail
+    prefix: D
+    title: (item, db, ctx) => SearchDisplay.DealTitle(db, ctx, item)
+    description: (item, db, ctx) => SearchDisplay.DealDescription(db, ctx, item)
+    attributes:
+      - Description
+      - DealNumber
+      - Name
+audit:
+  access: (db, ctx) => db is AppDatabase appDb && Access.CanManageConfig(ctx, appDb)
+indexes:
+  - members:
+      - Tenant
+      - DealStage
+  - members:
+      - Tenant
+      - Owner

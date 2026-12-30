@@ -1,0 +1,5 @@
+translations:
+  - name: FromTag
+    default: "From the tag {0}: the tag repeats this activity."
+  - name: RuleSummary
+    default: "{0} · every {1} days"

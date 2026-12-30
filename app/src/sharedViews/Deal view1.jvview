@@ -1,0 +1,24 @@
+entity: Deal
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: PriceTier
+          options: (deal, db, ctx) => ProductFamilyUtils.GetPriceTierOptions(db, deal.Product, deal.PriceTier)
+          validators:
+            - message:
+                text: This price tier belongs to another product than the deal - its items are not applied.
+              severity: Warning
+              when: (deal, db, ctx) => deal.PriceTier == null || deal.Product == null || deal.PriceTier.Product == deal.Product
+            - message:
+                text: This price tier is archived - choose a live one.
+              severity: Warning
+              when: (deal, db, ctx) => deal.PriceTier == null || !deal.PriceTier.Archived
+      - - type: Field
+          property: Value
+          label:
+            text: Value (per year)
+          tooltip:
+            text: The deal's items for a year - a recurring item counts 12 months, optional items count too. With items on the deal it follows them; without items you type it.
+          enabled: (deal, db, ctx) => !deal.DealItems.Any()
+          rightAddon: (deal, db, ctx) => ObchodUi.CurrencyAddon(deal.Product)

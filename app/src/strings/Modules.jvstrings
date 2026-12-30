@@ -1,0 +1,15 @@
+translations:
+  - name: Lang
+    default: en
+  - name: NoConnectionYet
+    default: Add a connection first (New connection), then switch the module on.
+  - name: ModuleSettings
+    default: Module settings
+  - name: WebhookKeyOnlyFaktApp
+    default: Only a FaktApp connection has a webhook key.
+  - name: FaktAppWebhookSet
+    default: "New key saved. In FaktApp set the invoice webhook: address {0}, header jv-api-key = {1}"
+  - name: ConnectionIncomplete
+    default: "The connection {0} has no address or API key: fill them in on its page first."
+  - name: CannotSwitchOn
+    default: "The settings are saved, but the module stays off: {0}"

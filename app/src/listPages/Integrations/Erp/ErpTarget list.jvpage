@@ -1,0 +1,75 @@
+address: erptarget-list
+elements:
+  - type: PageHeader
+    title:
+      text: Erp Targets
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: ErpTarget create
+        openTarget: Modal
+        label:
+          text: New ERP target
+        icon: Create
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.ErpTargets(db.ErpTargetSet, db, ctx)
+    entity: ErpTarget
+    defaultSortColumn: ERPTarget
+    columns:
+      - type: Entity
+        name: ERPTarget
+        label:
+          text: ERP target
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Code
+        detailPage: ErpTarget detail
+      - type: Text
+        name: Name
+        label:
+          text: Name
+        value: (erpTarget, model, db, ctx) => erpTarget.Name
+      - type: Text
+        name: Adapter
+        label:
+          text: Adapter
+        value: (erpTarget, model, db, ctx) => erpTarget.Adapter
+      - type: Text
+        name: Url
+        label:
+          text: Url
+        value: (erpTarget, model, db, ctx) => erpTarget.Url
+      - type: Text
+        name: Enabled
+        label:
+          text: Enabled
+        value: "(erpTarget, model, db, ctx) => erpTarget.Enabled ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+      - type: Text
+        name: AutoExportOnWon
+        label:
+          text: Auto export on won
+        value: "(erpTarget, model, db, ctx) => erpTarget.AutoExportOnWon ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+      - type: Text
+        name: SyncFromERP
+        label:
+          text: Sync from ERP
+        value: "(erpTarget, model, db, ctx) => erpTarget.SyncFromErp ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+      - type: Text
+        name: Transport
+        label:
+          text: Transport
+        value: (erpTarget, model, db, ctx) => erpTarget.Transport
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+accessCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage)
+modalWindowSize: Small

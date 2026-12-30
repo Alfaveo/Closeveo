@@ -1,0 +1,33 @@
+title:
+  text: Test Email
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var content = model.Content;
+      var subject = "Test";
+      var mail = model.To;
+
+      try
+      {
+          SmtpUtils.SmtpMailer.Default.SendHtmlEmailApp(mail, subject, content);
+      }
+      catch (Exception ex)
+      {
+          App.Log.Error($"{ex}");
+          return new CommandResult(false, "Error");
+      }
+      return new CommandResult(true, "Test");
+  }
+model:
+  attributes:
+    - type: String
+      name: Content
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Content
+    - type: String
+      name: To
+      stringKind: Plain
+      defaultLabel:
+        text: To

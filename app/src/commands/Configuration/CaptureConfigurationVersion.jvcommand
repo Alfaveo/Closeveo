@@ -1,0 +1,17 @@
+title:
+  text: Capture version
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var v = ConfigurationVersions.Capture(db, model.Entity, ConfigurationVersions.SourceManual, "captured by hand", force: true);
+      return new CommandResult(v != null, v == null ? App.Translations.Configuration.NoProduct : Texts.Format(App.Translations.Configuration.VersionCaptured, v.Number));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Product
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Access.CanManageConfig(ctx, db) && Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

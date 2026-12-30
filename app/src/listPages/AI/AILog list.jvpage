@@ -1,0 +1,41 @@
+address: ailog-list
+elements:
+  - type: PageHeader
+    title:
+      text: AILogs
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    pageSize: 15
+    dataSource: "(_, db, ctx) => Operator.Is(db, ctx) ? db.AILogSet : Scope.AiLogs(db.AILogSet, db, ctx)"
+    entity: AILog
+    defaultSortColumn: AILog
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: AILog
+        label:
+          text: AILog
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.DateCreated.ToString(" yyyy-MM-dd") + " " + item.DateCreated.ToShortTimeString()
+        detailPage: AILog detail
+      - type: HtmlText
+        name: Name
+        label:
+          text: Name
+        value: (aILog, model, db, ctx) => aILog.Name
+      - type: Text
+        name: UserCreated
+        label:
+          text: User Created
+        value: (aILog, model, db, ctx) => aILog.UserCreated.Name
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

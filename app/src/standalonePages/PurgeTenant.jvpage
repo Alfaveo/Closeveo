@@ -1,0 +1,25 @@
+command: PurgeTenant
+elements:
+  - type: PageHeader
+    title:
+      text: Purge the tenant's data
+    subtitle: (model, db, ctx) => FormsUi.TenantSubtitle(db, ctx, model.Tenant)
+    variant: Danger
+    endActions:
+      - type: Button
+        action: Submit
+        style: Danger
+        label:
+          text: Purge
+        icon: Delete
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content:
+          text: Purging cannot be undone.
+        notificationBoxType: Error
+      - type: Field
+        property: TypedCode
+        label:
+          text: Type the tenant code
+modalWindowSize: Small

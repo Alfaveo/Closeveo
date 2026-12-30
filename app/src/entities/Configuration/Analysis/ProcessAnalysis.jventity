@@ -1,0 +1,97 @@
+id: e0b425e3-dca2-4858-90af-19b49950de33
+displayName:
+  text: Process analysis
+displayNamePlural:
+  text: Process analyses
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.ApprovedBy, item.Product, item.ReferenceProduct)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: b50d9d6e-6c8b-4adf-b369-7a422ec3ac57
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: a4768a2b-5497-4973-b10a-68fb7eb5214e
+    name: Kind
+    stringKind: Plain
+    defaultLabel:
+      text: Kind
+  - type: String
+    id: 33d06584-c071-4f95-8565-925849ee6bc3
+    name: Brief
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Brief
+  - type: String
+    id: ef0f2b65-c3ff-452b-b3dc-170117651b8c
+    name: Notes
+    stringKind: Multiline
+    defaultLabel:
+      text: Notes
+  - type: String
+    id: 106949c8-2953-4935-8faa-17492410c1b4
+    name: SourceUrls
+    stringKind: Multiline
+    defaultLabel:
+      text: Source addresses
+  - type: String
+    id: a11875e9-e3dc-47b2-8511-6b53545be332
+    name: Error
+    stringKind: Multiline
+    defaultLabel:
+      text: Error
+  - type: DateTime
+    id: bc0ebf05-45b7-4e82-a482-bdf6ae539d49
+    name: ApprovedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Approved at
+  - type: String
+    id: fa29079f-75b2-4d20-823a-002d2d68a44c
+    name: Transcript
+    stringKind: Multiline
+    defaultLabel:
+      text: Transcript
+  - type: String
+    id: f26c0e04-3c70-4e12-b67d-401578f5ab24
+    name: RegistrationNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Registration Number
+  - type: Bool
+    id: f63c7382-b752-4eb4-9798-12f30439685f
+    name: Autopilot
+    defaultLabel:
+      text: Autopilot
+references:
+  - type: DirectNullable
+    id: c8402284-388f-433a-b5c7-347336b79855
+    name: ApprovedBy
+    entity: AppUser
+    defaultLabel:
+      text: Approved by
+  - type: Codebook
+    id: ab0f66ca-716e-4e85-aadf-3714c4253ce5
+    name: Status
+    codebook: AnalysisStatus
+    defaultCodebookEntry: DRAFT
+    defaultLabel:
+      text: Status
+  - type: Direct
+    id: c4c9cdab-35aa-425c-af21-437b9ab48e09
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: DirectNullable
+    id: f6b8e2b8-41de-4957-bf85-35c8cd1d52a7
+    name: ReferenceProduct
+    entity: Product
+    defaultLabel:
+      text: Reference configuration

@@ -1,0 +1,40 @@
+id: ea2a8691-9d25-4f76-86c4-b4e398370618
+displayName:
+  text: Availability
+displayNamePlural:
+  text: Availability
+display: (item) => item.From + " - " + item.To
+icon: AlarmClock
+createCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db) || (item.User != null && ctx.User == item.User.Account)) && Scope.CanUse(db, ctx, item.User)
+updateCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db) || (item.User != null && ctx.User == item.User.Account)) && Scope.CanUse(db, ctx, item.User)
+deleteCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db) || (item.User != null && ctx.User == item.User.Account)) && Scope.CanUse(db, ctx, item.User)
+inherits:
+  - TimeStamp
+attributes:
+  - id: 13d209b3-ea6b-4a7a-93d1-fd7e9e15c515
+    type: String
+    name: From
+    default: 09:00
+    defaultLabel:
+      text: From (HH:mm)
+  - id: 17f44c82-0c38-4504-bda0-4a3973f9ed98
+    type: String
+    name: To
+    default: 17:00
+    defaultLabel:
+      text: To (HH:mm)
+references:
+  - id: ce528591-c997-455d-8df7-3ebb97712a66
+    type: Direct
+    name: User
+    entity: AppUser
+    defaultLabel:
+      text: User
+  - id: e4a72dc7-5e22-4724-bb3a-fc6a29160be4
+    type: Codebook
+    name: Weekday
+    codebook: Weekday
+    defaultCodebookEntry: MON
+    defaultLabel:
+      text: Day
+audit: {}

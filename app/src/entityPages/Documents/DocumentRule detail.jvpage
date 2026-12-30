@@ -1,0 +1,36 @@
+entity: DocumentRule
+entityPage: Detail
+address: documentrule-detail
+elements:
+  - type: PageHeader
+    title:
+      text: Rule of a document
+    subtitle: (rule, db, ctx) => rule.DocumentTemplate.Name
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: DocumentTemplate detail
+        entity: (rule, db, ctx) => rule.DocumentTemplate
+        icon: ArrowLeft
+        label:
+          text: Document template
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: DocumentTemplate detail
+        entity: (rule, db, ctx) => rule.DocumentTemplate
+        icon: Delete
+        label:
+          text: Delete
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: DocumentRule
+        sharedView: DocumentRule view
+modalWindowSize: Small
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.DocumentRules(db.DocumentRuleSet, db, ctx).Any(x => x == item)

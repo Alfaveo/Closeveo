@@ -1,0 +1,21 @@
+translations:
+  - name: Signed
+    default: signed {0}
+  - name: Archived
+    default: archived
+  - name: DocumentType
+    default: Document type
+  - name: TemplatesCount
+    default: "templates: {0}"
+  - name: DocumentsCount
+    default: "documents: {0}"
+  - name: Tag
+    default: Tag
+  - name: SubproductOf
+    default: sub-product of {0}
+  - name: DeliveredIn
+    default: delivered in {0}
+  - name: DeliveredInTooltip
+    default: Makej = every won deal of this product raises an application in Makej (projects, support, the hourly rate); By parent product = inherited. Lines delivered as a project or support raise the application too. The hourly rate is the price list line marked Hourly rate; with FlowERP in between it is the price of that service in the customer's price list.
+  - name: MonthsShort
+    default: months

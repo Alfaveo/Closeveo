@@ -1,0 +1,10 @@
+title:
+  text: Run Engine Queue
+resultType: Any
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      EngineQueue.Drain(db);
+      return new CommandResult(true, App.Translations.Engine.QueueDrained);
+  }

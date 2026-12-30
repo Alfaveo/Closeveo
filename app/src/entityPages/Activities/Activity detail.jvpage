@@ -1,0 +1,1251 @@
+entity: Activity
+entityPage: Detail
+address: activity-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (activity, db, ctx) => ActivityUi.HeaderSubtitle(activity)
+    toolbar:
+      type: WorkflowToolbar
+      visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Deal detail
+        entity: (activity, db, ctx) => activity.Deal
+        label:
+          text: Deal
+        icon: Fax
+        visible: (activity, db, ctx) => activity.Deal != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Document detail
+        entity: (activity, db, ctx) => activity.GeneratedDocument
+        label:
+          text: Document
+        icon: TextFile
+        visible: (activity, db, ctx) => activity.GeneratedDocument != null
+      - type: Button
+        action: OpenUrl
+        style: Link
+        url: '(activity, db, ctx) => activity.GeneratedDocument != null ? App.Urls.Pages.Document_public.GeneratePublic(activity.GeneratedDocument) + "?displayAsModal=True" : ""'
+        openTarget: NewTab
+        label:
+          text: Link for the customer
+        icon: Share
+        visible: (activity, db, ctx) => activity.Type == ActivityType.Document && DocumentFlow.IsPublished(activity.GeneratedDocument)
+    endActions:
+      - type: Button
+        style: Primary
+        action: ExecuteCommand
+        command: PushActivityToOutlook
+        label:
+          text: Send invitation
+        icon: Envelope
+        completion: Stay
+        visible: (activity, db, ctx) => Access.MayWrite(ctx, db) && CalendarPushStatus.InvitationToSend(activity)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: ExecuteCommand
+        style: Danger
+        command: MailQueueCancel
+        label:
+          text: Cancel sending
+        confirmationQuestion:
+          text: Cancel sending the e-mail of this activity?
+        visible: (activity, db, ctx) => Access.MayWrite(ctx, db) && db.MailQueueSet.Any(q => q.Activity == activity && q.MailQueueState == MailQueueState.QUEUED)
+        parameters:
+          Entity: (activity, db, ctx) => db.MailQueueSet.Where(q => q.Activity == activity && q.MailQueueState == MailQueueState.QUEUED).FirstOrDefault()!
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: ReadOrder
+        openTarget: Modal
+        label:
+          text: Read the order (AI)
+        icon: Magic
+        visible: (activity, db, ctx) => Access.MayWrite(ctx, db) && activity.Deal != null && OrderReadingUtils.Candidates(db, ctx, activity.Deal).Any()
+        parameters:
+          Deal: (activity, db, ctx) => activity.Deal
+          Attachment: (activity, db, ctx) => OrderReadingUtils.Candidates(db, ctx, activity.Deal).Where(x => x.Activity == activity).FirstOrDefault() ?? OrderReadingUtils.Candidates(db, ctx, activity.Deal).FirstOrDefault()
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: TakeOverActivity
+        label:
+          text: Take over
+        icon: UserCircle
+        visible: (activity, db, ctx) => activity.ActivityState == ActivityState.AI
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: ConfirmApiStep
+        label:
+          text: Confirm API step
+        icon: CheckCircle
+        visible: (activity, db, ctx) => GuardedActions.CanOn(db, ctx, Permission.ApiStepConfirm, activity) && (activity.ActivityState == ActivityState.NEW && ApiStepRunner.IsApiStep(activity.DefaultActivity))
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: UndoLastAiEdit
+        label:
+          text: Undo last AI edit
+        icon: History
+        visible: (activity, db, ctx) => TextChatUtils.CanUndo(db, activity)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: DraftRecapEmail
+        label:
+          text: Draft recap e-mail
+        icon: Envelope
+        visible: (activity, db, ctx) => Access.MayWrite(ctx, db) && SmartActivityEngine.CanDraftRecapEmail(db, activity)
+        parameters:
+          Activity: (activity, db, ctx) => activity
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: QuickFollowUpCall3d
+        label:
+          text: Follow-up call (+3d)
+        icon: PhonePlus
+        visible: (activity, db, ctx) => Access.MayWrite(ctx, db) && SmartActivityEngine.NeedsQuickFollowUp(db, activity)
+        parameters:
+          Activity: (activity, db, ctx) => activity
+      - type: Button
+        action: OpenPage
+        page: RegenerateWithAI
+        openTarget: Modal
+        label:
+          text: Regenerate with AI
+        icon: History
+        visible: (activity, db, ctx) =>  activity.ActivityState == ActivityState.NEW
+        parameters:
+          Activity: (activity, db, ctx) => activity
+          Template: (activity, db, ctx) => activity.DefaultActivity
+        style: Secondary
+      - type: Button
+        style: Primary
+        action: ExecuteCommand
+        command: MakeCallFormActivity
+        label:
+          text: Call
+        icon: PhonePlus
+        enabled: |-
+          (activity, db, ctx) =>    ( activity.Contact != null && !string.IsNullOrEmpty(activity.Contact.Phone)) ||
+              (activity.Deal != null && activity.Deal.Contact != null  && !string.IsNullOrEmpty(activity.Deal.Contact.Phone))
+        visible: (activity, db, ctx) => (activity.Type == ActivityType.PhoneCall) && ModuleCatalog.IsOn(db, ctx, "TELEPHONY")
+        parameters:
+          Activity: (activity, db, ctx) => activity
+          Phone: |-
+            (activity, db, ctx) =>
+                activity.Contact != null ? activity.Contact.Phone
+                : (activity.Deal != null && activity.Deal.Contact != null)
+                    ? activity.Deal.Contact.Phone
+                    : ""
+          User: (activity, db, ctx) => db.AppUserSet.SingleOrDefault(a => a.Account == ctx.User)
+          ActivityDescription: (activity, db, ctx) => activity.Description
+        invokeMode: ExecuteWithoutValidation
+      - type: Button
+        action: ExecuteCommand
+        command: ToggleActivityImportant
+        style: Secondary
+        label:
+          text: ☆ Mark as important
+        visible: (activity, db, ctx) => activity.Priority <= 0 && Access.MayWrite(ctx, db)
+        parameters:
+          Activity: (activity, db, ctx) => activity
+      - type: Button
+        action: ExecuteCommand
+        command: ToggleActivityImportant
+        style: Secondary
+        label:
+          text: ★ Important
+        visible: (activity, db, ctx) => activity.Priority > 0 && Access.MayWrite(ctx, db)
+        parameters:
+          Activity: (activity, db, ctx) => activity
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: NotificationBox
+                content: (activity, db, ctx) => ActivityUtils.DescribeActivityStatus(db, activity)
+                visible: (activity, db, ctx) => activity.WaitingForPreviousActivity || ActivityUtils.IsAiRunning(activity) || ActivityUtils.IsAiStale(activity) || ActivityUtils.HasNotice(activity) || activity.ActivityState == ActivityState.AI
+                notificationBoxType: Warning
+              - type: NotificationBox
+                title:
+                  text: Invitation to send
+                content: (activity, db, ctx) => CalendarPushStatus.InvitationNotice(activity)
+                visible: (activity, db, ctx) => CalendarPushStatus.InvitationToSend(activity)
+                notificationBoxType: Warning
+              - type: NotificationBox
+                title:
+                  text: Processing failed
+                content: (activity, db, ctx) => activity.ErrorMessage
+                visible: (activity, db, ctx) => ActivityUtils.HasRealError(db, activity)
+                notificationBoxType: Error
+              - type: NotificationBox
+                content:
+                  text: No outcomes are configured for the template of this activity, so only Stop and Cancel are offered. Ask an administrator to add activity rules to the template.
+                visible: (activity, db, ctx) => activity.ActivityState == ActivityState.NEW && activity.DefaultActivity != null && !activity.DefaultActivity.ActivityRules.Any() && !StepRunner.IsCommitmentsStep(activity.DefaultActivity) && activity.Type != ActivityType.OutgoingEmail && activity.Type != ActivityType.IncomingEmail
+                notificationBoxType: Info
+      - type: PageView
+        name: Activity
+        entity: Activity
+        elements:
+          - type: Stack
+            elements:
+              - type: Box
+                direction: Horizontal
+                align: Start
+                padding:
+                  bottom: Sm
+                visible: (activity, db, ctx) => !string.IsNullOrWhiteSpace(activity.MeetingOnlineUrl)
+                elements:
+                  - type: Button
+                    action: OpenUrl
+                    url: (activity, db, ctx) => activity.MeetingOnlineUrl
+                    openTarget: NewTab
+                    style: Link
+                    icon: ExternalLink
+                    label: (activity, db, ctx) => VideoConferencing.JoinLabel(activity)
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Name
+                    - type: Field
+                      property: Type
+                      options: |-
+                        (activity, db, ctx) => ((activity.Type == ActivityType.OutgoingEmail || activity.Type == ActivityType.IncomingEmail)
+                            ? ActivityType.AllEntries
+                            : ActivityType.AllEntries.Where(x => x != ActivityType.OutgoingEmail && x != ActivityType.IncomingEmail))
+                            .Where(x => x == activity.Type || (!x.Code.StartsWith("DELETE") && ActivityUtils.MayCreateByHand(x)))
+                      enabled: (activity, db, ctx) => !(activity.Type == ActivityType.OutgoingEmail || activity.Type == ActivityType.IncomingEmail)
+                  - - type: Field
+                      property: AssignedTo
+                      options: (item, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                    - type: Field
+                      property: Team
+                      tooltip:
+                        text: "Colleagues on this activity: they see it; for a meeting they receive the calendar invitation."
+                      options: (item, db, ctx) => Scope.People(db.AppUserSet, db, ctx).Where(x => item.AssignedTo == null || x != item.AssignedTo).OrderBy(x => x.Name)
+                  - - type: Field
+                      property: PlannedTo
+                      label:
+                        text: Start
+                      dateTimeMinutesStep: 15
+                    - type: Field
+                      property: PlannedEnd
+                      label:
+                        text: End
+                      dateTimeMinutesStep: 15
+                      visible: (activity, db, ctx) => activity.Type == ActivityType.Meeting || activity.Type == ActivityType.PhoneCall
+                  - - type: Field
+                      property: Contact
+                      optionLabel: '(contact, db, ctx) => contact.Name + " " + contact.Surname + (contact.Email != null && contact.Email != "" ? " – " + contact.Email : "")'
+                      options: |-
+                        (activity, db, ctx) => activity.Deal != null && activity.Deal.Company != null
+                            ? Scope.Contacts(db.ContactSet, db, ctx).Where(x => x == activity.Contact || x.Company == activity.Deal.Company)
+                            : activity.Company != null
+                                ? Scope.Contacts(db.ContactSet, db, ctx).Where(x => x == activity.Contact || x.Company == activity.Company)
+                                : Scope.Contacts(db.ContactSet, db, ctx)
+                    - type: Field
+                      label:
+                        text: Attendees
+                      property: Attendees
+                      tooltip:
+                        text: Other people of the customer invited to the meeting, besides the contact.
+                      visible: (activity, db, ctx) => activity.Type == ActivityType.Meeting
+                      options: |-
+                        (activity, db, ctx) => activity.Deal != null && activity.Deal.Company != null
+                            ? Scope.Contacts(db.ContactSet, db, ctx).Where(x => activity.Attendees.Select(a => a.Id).Contains(x.Id) || x.Company == activity.Deal.Company)
+                            : activity.Company != null
+                                ? Scope.Contacts(db.ContactSet, db, ctx).Where(x => activity.Attendees.Select(a => a.Id).Contains(x.Id) || x.Company == activity.Company)
+                                : Scope.Contacts(db.ContactSet, db, ctx)
+      - type: PageView
+        name: Normal view activity description + deal
+        entity: Activity
+        visible: (activity, db, ctx) =>   activity.ActivityState != ActivityState.SEND && activity.Type != ActivityType.IncomingEmail && activity.Type != ActivityType.Document
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: ActivitySummary
+                visible: "(activity, db, ctx) => ActivityUtils.ShowsSummaryField(activity) "
+                htmlStylesheets: (activity, db, ctx) => HtmlUtils.ProductCssForActivity(activity)
+                height: 50vh
+              - type: Field
+                label:
+                  text: Activity description
+                property: Description
+                visible: (activity, db, ctx) => ((activity.ActivityState == ActivityState.NEW || activity.ActivityState == ActivityState.AI) && (activity.Type != ActivityType.Document)) || (activity.Type != ActivityType.Meeting && activity.Type != ActivityType.PhoneCall)
+                enabled: (activity, db, ctx) => activity.ActivityState != ActivityState.AI
+                htmlStylesheets: (activity, db, ctx) => HtmlUtils.ProductCssForActivity(activity)
+                height: 50vh
+      - type: PageView
+        name: Email - outgoing, being written
+        entity: Activity
+        visible: (activity, db, ctx) => activity.Type == ActivityType.OutgoingEmail && (activity.ActivityState == ActivityState.NEW || activity.ActivityState == ActivityState.AI)
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: E-mail
+              - type: FieldGridLayout
+                elements:
+                  - width: 2
+                    element:
+                      type: Field
+                      label:
+                        text: Subject
+                      property: EmailSubject
+                      enabled: (activity, db, ctx) => activity.ActivityState == ActivityState.NEW
+                  - row: 1
+                    element:
+                      type: Field
+                      label:
+                        text: From
+                      property: Mailbox
+                      tooltip:
+                        text: The mailbox the e-mail goes from. Empty = the assignee's mailbox for the product, else the default one.
+                      options: "(activity, db, ctx) => activity.AssignedTo == null ? Scope.Owned(db.MailboxSet, db, ctx).Where(x => x == activity.Mailbox) : Scope.Owned(db.MailboxSet, db, ctx).Where(x => x == activity.Mailbox || (x.Owner == activity.AssignedTo && !x.Archived))"
+                      enabled: (activity, db, ctx) => activity.ActivityState == ActivityState.NEW
+                  - row: 1
+                    column: 1
+                    element:
+                      type: Field
+                      label:
+                        text: To
+                      property: EmailToEmail
+                      tooltip:
+                        text: Several addresses separated by a comma or a semicolon.
+                      value: |-
+                        (activity, db, ctx) =>
+                            activity.Contact != null ? activity.Contact.Email
+                            : (activity.Deal != null && activity.Deal.Contact != null)
+                                ? activity.Deal.Contact.Email
+                                : ""
+                      enabled: (activity, db, ctx) => activity.ActivityState == ActivityState.NEW
+                  - row: 2
+                    element:
+                      type: Field
+                      label:
+                        text: Cc
+                      property: EmailCcEmails
+                      tooltip:
+                        text: A copy of the e-mail. Several addresses separated by a comma or a semicolon; an address already in To is left out.
+                      enabled: (activity, db, ctx) => activity.ActivityState == ActivityState.NEW
+                  - row: 2
+                    column: 1
+                    element:
+                      type: Field
+                      property: MailAttachments
+                      options: (activity, db, ctx) => db.AttachmentSet.Where(x => (x.Deal != null && x.Deal == activity.Deal) || x.Activity == activity || activity.MailAttachments.Select(d => d.Id).Contains(x.Id))
+      - type: PageView
+        name: Email - sent or incoming
+        entity: Activity
+        visible: (activity, db, ctx) =>( activity.Type == ActivityType.OutgoingEmail && activity.ActivityState != ActivityState.NEW && activity.ActivityState != ActivityState.AI )|| activity.Type == ActivityType.IncomingEmail
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title: (activity, db, ctx) => ActivityUi.EmailTitle(activity)
+                description: (activity, db, ctx) => ActivityUi.EmailLine(activity)
+                actions:
+                  - type: Button
+                    action: ExecuteCommand
+                    style: Primary
+                    command: ActivityEmailCreateReply
+                    label:
+                      text: Create reply
+                    icon: Create
+                    parameters:
+                      Entity: (model, db, ctx) => model
+              - type: Stack
+                elements:
+                  - type: Field
+                    property: MailAttachments
+                    visible: (activity, db, ctx) => activity.MailAttachments.Any()
+                    enabled: false
+                  - type: HtmlBox
+                    htmlContent: (activity, db, ctx) => HtmlUtils.EmailBodyForDisplay(activity.Description)
+                    stylesheet: (activity, db, ctx) => HtmlUtils.EmailBodyCss(activity.Description)
+                    visible: (activity, db, ctx) => (activity.Type == ActivityType.OutgoingEmail && activity.ActivityState == ActivityState.SEND) || activity.Type == ActivityType.IncomingEmail
+      - type: PageView
+        entity: Activity
+        visible: (activity, db, ctx) => activity.Type == ActivityType.Document
+        sharedView: Activity view1
+      - type: PageView
+        name: Call next steps
+        entity: Activity
+        visible: (activity, db, ctx) => CallEvidenceRunner.IsCall(activity) && SmartActivityEngine.HasPendingCallProposals(db, activity)
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Suggested next steps from this call
+              - type: Box
+                direction: Horizontal
+                align: End
+                padding:
+                  bottom: Sm
+                visible: (activity, db, ctx) => Access.MayWrite(ctx, db) && SmartActivityEngine.HasPendingCallProposals(db, activity)
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: ExecuteCommand
+                    command: DismissAllProposals
+                    parameters:
+                      Activity: (activity, db, ctx) => activity
+                    label:
+                      text: Dismiss all
+                    icon: Delete
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                dataSource: (activity, db, ctx) => SmartActivityEngine.ProposalsOfCall(db, activity)
+                entity: ActivityProposal
+                columns:
+                  - type: Text
+                    name: Title
+                    label:
+                      text: Suggested action
+                    value: (proposal, model, db, ctx) => proposal.Title
+                  - type: Text
+                    name: Reason
+                    label:
+                      text: Reason
+                    value: (proposal, model, db, ctx) => proposal.Reason
+                  - type: Action
+                    name: Actions
+                    actions:
+                      - actionType: ExecuteCommand
+                        parameters:
+                          Proposal: (row, model, db, ctx) => row
+                        visible: (proposal, model, db, ctx) => proposal.Status == ProposalStatus.PROPOSED && Access.MayWrite(ctx, db)
+                        command: ConfirmActivityProposal
+                        label:
+                          text: Confirm
+                      - actionType: ExecuteCommand
+                        parameters:
+                          Proposal: (row, model, db, ctx) => row
+                        visible: (proposal, model, db, ctx) => proposal.Status == ProposalStatus.PROPOSED && Access.MayWrite(ctx, db)
+                        command: DismissActivityProposal
+                        label:
+                          text: Dismiss
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+      - type: PageView
+        name: Proposed activities
+        entity: Activity
+        visible: (activity, db, ctx) => StepRunner.IsCommitmentsStep(activity.DefaultActivity)
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Proposed activities
+              - type: Box
+                direction: Horizontal
+                align: End
+                padding:
+                  bottom: Sm
+                visible: (activity, db, ctx) => Access.MayWrite(ctx, db) && activity.ActivityState == ActivityState.NEW && ActivityProposals.HasPending(db, activity)
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: ExecuteCommand
+                    command: DismissAllProposals
+                    parameters:
+                      Activity: (activity, db, ctx) => activity
+                    label:
+                      text: Dismiss all & close
+                    icon: Delete
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    pageSize: 15
+                    dataSource: (activity, db, ctx) => db.ActivityProposalSet.Where(p => p.Step == activity)
+                    entity: ActivityProposal
+                    defaultSortColumn: _
+                    columns:
+                      - type: Long
+                        name: _
+                        label:
+                          text: "#"
+                        value: (proposal, model, db, ctx) => proposal.Index
+                      - type: Text
+                        name: Status
+                        label:
+                          text: Status
+                        value: (proposal, model, db, ctx) => proposal.Status.Name
+                      - type: Text
+                        name: Title
+                        label:
+                          text: Title
+                        value: (proposal, model, db, ctx) => proposal.Title
+                      - type: Text
+                        name: Reason
+                        label:
+                          text: Reason
+                        value: '(proposal, model, db, ctx) => proposal.Reason.Length > 60 ? proposal.Reason.Substring(0, 59) + "…" : proposal.Reason'
+                      - type: Entity
+                        name: Activity
+                        label:
+                          text: Activity
+                        value: (proposal, model, db, ctx) => proposal.Activity
+                        display: (proposal, model, db, ctx) => proposal.Activity.Name
+                        detailPage: Activity detail
+                      - type: Entity
+                        name: Deal
+                        label:
+                          text: Deal
+                        value: (proposal, model, db, ctx) => proposal.Deal
+                        display: (proposal, model, db, ctx) => proposal.Deal.Name
+                        detailPage: Deal detail
+                      - type: Text
+                        name: Message
+                        label:
+                          text: Message
+                        value: '(proposal, model, db, ctx) => proposal.Message.Length > 60 ? proposal.Message.Substring(0, 59) + "…" : proposal.Message'
+                      - type: Action
+                        name: Actions
+                        actions:
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Proposal: (row, model, db, ctx) => row
+                            visible: (proposal, model, db, ctx) => proposal.Status == ProposalStatus.PROPOSED && model.ActivityState == ActivityState.NEW
+                            command: ConfirmActivityProposal
+                            label:
+                              text: Confirm
+                          - actionType: ExecuteCommand
+                            parameters:
+                              Proposal: (row, model, db, ctx) => row
+                            visible: (proposal, model, db, ctx) => proposal.Status == ProposalStatus.PROPOSED && model.ActivityState == ActivityState.NEW
+                            command: DismissActivityProposal
+                            label:
+                              text: Dismiss
+                    highlights:
+                      - name:
+                          text: Confirmed
+                        shading: Success
+                        when: (proposal, model, db, ctx) => proposal.Status == ProposalStatus.CONFIRMED
+                      - name:
+                          text: Dismissed
+                        shading: Secondary
+                        when: (proposal, model, db, ctx) => proposal.Status == ProposalStatus.DISMISSED
+                      - name:
+                          text: Refused
+                        shading: Danger
+                        when: (proposal, model, db, ctx) => proposal.Status == ProposalStatus.REFUSED
+                      - name:
+                          text: Already exists
+                        shading: Warning
+                        when: (proposal, model, db, ctx) => proposal.Status == ProposalStatus.EXISTS
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    batchActions:
+                      - actionType: ExecuteCommand
+                        parameters:
+                          Selection: (selection, model, db, ctx) => selection
+                        visible: (model, db, ctx) => model.ActivityState == ActivityState.NEW
+                        command: ConfirmActivityProposals_Batch
+                        label:
+                          text: Confirm selected
+                      - actionType: ExecuteCommand
+                        parameters:
+                          Selection: (selection, model, db, ctx) => selection
+                        visible: (model, db, ctx) => model.ActivityState == ActivityState.NEW
+                        command: DismissActivityProposals_Batch
+                        label:
+                          text: Dismiss selected
+                    batchActionsAlwaysVisible: true
+                    density: Comfortable
+                    editMode: FocusToEdit
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Other Activities
+            icon: Tasks
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Button
+                        style: Primary
+                        action: ExecuteCommand
+                        command: MakeCall
+                        label:
+                          text: Call with new Activity
+                        icon: PhonePlus
+                        visible: (activity, db, ctx) => (activity.Type != ActivityType.IncomingEmail && activity.Type != ActivityType.OutgoingEmail) && ModuleCatalog.IsOn(db, ctx, "TELEPHONY")
+                        parameters:
+                          User: (activity, db, ctx) => db.AppUserSet.FirstOrDefault(a => a.Account == ctx.User)
+                          Phone: |-
+                            (activity, db, ctx) => activity.Contact != null ? activity.Contact.Phone
+                                : (activity.Deal != null && activity.Deal.Contact != null)
+                                    ? activity.Deal.Contact.Phone
+                                    : ""
+                          Deal: (activity, db, ctx) => activity.Deal
+                          Contact: (activity, db, ctx) => activity.Contact
+                        invokeMode: ExecuteWithoutValidation
+                      - type: Button
+                        action: OpenPage
+                        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                        style: Primary
+                        page: Add new activity
+                        openTarget: Modal
+                        label:
+                          text: Add new activity
+                        icon: Create
+                        parameters:
+                          AssignedTo: (activity, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)
+                          Contact: (activity, db, ctx) => activity.Contact
+                          Deal: (activity, db, ctx) => activity.Deal
+                          PreviousActivity: (activity, db, ctx) => activity
+                          PriceTier: (activity, db, ctx) => activity.PriceTier
+                          Product: (activity, db, ctx) => activity.Product
+                          FromContext: true
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        autoRefresh: true
+                        dataSource: |-
+
+
+                          (activity, db, ctx) => VisibilityScope.VisibleFor(db, ctx, ActivityUtils.OfCustomer(db, activity.Deal, activity.Contact))
+                        entity: Activity
+                        defaultSortColumn: PlannedTo
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Entity
+                            name: Activity
+                            label:
+                              text: Activity
+                            value: (item, model, db, ctx) => item
+                            display: '(item, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(item.Id) ? item.Name + " · " + App.Translations.Calendar.InvitationMark : item.Name'
+                            detailPage: Activity detail
+                            customSort: (item, model, db, ctx) => item.Name
+                          - type: Text
+                            name: PlannedTo
+                            label:
+                              text: Planned to
+                            value: '(activity, model, db, ctx) => activity.PlannedTo.HasValue ? activity.PlannedTo.Value.ToShortDateString()+ " " + activity.PlannedTo.Value.ToShortTimeString() : ""'
+                            customSort: (activity, model, db, ctx) => activity.PlannedTo
+                          - type: Entity
+                            name: AssignedTo
+                            label:
+                              text: Assigned to
+                            value: (activity, model, db, ctx) => activity.AssignedTo
+                            display: (activity, model, db, ctx) => activity.AssignedTo.Name
+                            detailPage: User detail
+                          - type: Text
+                            name: ActivityState
+                            label:
+                              text: Activity State
+                            value: (activity, model, db, ctx) => activity.ActivityState.Name
+                          - type: Text
+                            name: Type
+                            label:
+                              text: Type
+                            value: (activity, model, db, ctx) => activity.Type.Name
+                          - type: Entity
+                            name: Contact
+                            label:
+                              text: Contact
+                            value: (activity, model, db, ctx) => activity.Contact
+                            display: (activity, model, db, ctx) => $"{activity.Contact.Name} {activity.Contact.Surname}"
+                            detailPage: Contact detail
+                          - type: Entity
+                            name: Deal
+                            label:
+                              text: Deal
+                            value: (activity, model, db, ctx) => activity.Deal
+                            display: (activity, model, db, ctx) => activity.Deal.Name
+                            detailPage: Deal detail
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+                            value: (activity, model, db, ctx) => activity.DateCreated.ToShortDateString()+ " " + activity.DateCreated.ToShortTimeString()
+                            customSort: (activity, model, db, ctx) => activity.DateCreated
+                          - type: Text
+                            name: StepVisibility
+                            label:
+                              text: Step Visibility
+                            value: (activity, model, db, ctx) => activity.StepVisibility.Name
+                        highlights:
+                          - name:
+                              text: Activity is new
+                            shading: Primary
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEW
+                          - name:
+                              text: Activity is done
+                            shading: Success
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEXT ||  activity.ActivityState == ActivityState.STAY ||   activity.ActivityState == ActivityState.CLOSE  || activity.ActivityState == ActivityState.SEND
+                          - name:
+                              text: Activity is cancel
+                            shading: Secondary
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.CANCEL
+                          - name:
+                              text: In delay
+                            shading: Danger
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEW && activity.PlannedTo <= DateTime.Now
+                          - name:
+                              text: Other deal
+                            italic: true
+                            when: (activity, model, db, ctx) => activity.Deal != null && activity.Deal != model.Deal
+                          - name:
+                              text: Activity is AI
+                            shading: Warning
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.AI
+                          - name:
+                              text: Invitation to send
+                            shading: Danger
+                            bold: true
+                            columns:
+                              - Activity
+                            when: (activity, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(activity.Id)
+                        filters:
+                          - name: Type
+                            label:
+                              text: Type
+                            constraint: AnyOf
+                            value: (activity) => activity.Type
+                          - name: AssignedTo
+                            label:
+                              text: Assigned to
+                            constraint: AnyOf
+                            value: (activity) => activity.AssignedTo
+                          - name: ActivityState
+                            label:
+                              text: Activity State
+                            constraint: AnyOf
+                            value: (activity) => activity.ActivityState
+                        filtersView:
+                          elements:
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: ActivityState
+                                - - type: Field
+                                    property: Type
+                                - - type: Field
+                                    property: AssignedTo
+                                    options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                                - - null
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 100
+          - label:
+              text: Documents
+            icon: TextFile
+            visible: (activity, db, ctx) => activity.Deal != null
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Documents
+                actions:
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                    page: Deal document create
+                    openTarget: Modal
+                    icon: Create
+                    label:
+                      text: New document
+                    parameters:
+                      Deal: (activity, db, ctx) => activity.Deal
+                      Contact: (activity, db, ctx) => activity.Contact
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                autoRefresh: true
+                dataSource: (activity, db, ctx) => DocumentsUi.OfActivity(db, ctx, activity)
+                entity: GeneratedDocument
+                displayMode: Compact
+                defaultSortColumn: DateCreated
+                defaultSortDirection: Desc
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+                    value: (generatedDocument, model, db, ctx) => generatedDocument
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Document detail
+                  - type: Text
+                    name: DocumentNumber
+                    label:
+                      text: Document Number
+                    value: (generatedDocument, model, db, ctx) => generatedDocument.DocumentNumber
+                  - type: Text
+                    name: Product
+                    label:
+                      text: Product
+                    value: '(generatedDocument, model, db, ctx) => generatedDocument.Product != null ? generatedDocument.Product.Name : ""'
+                    customSort: (generatedDocument, model, db, ctx) => generatedDocument.Product.Name
+                  - type: Text
+                    name: Owner
+                    label:
+                      text: Owner
+                    value: '(item, model, db, ctx) => item.Owner != null ? item.Owner.Name : ""'
+                    customSort: (item, model, db, ctx) => item.Owner.Name
+                  - type: Text
+                    name: DocumentStatus
+                    label:
+                      text: Document Status
+                    value: (generatedDocument, model, db, ctx) => generatedDocument.DocumentStatus.Name
+                  - type: Text
+                    name: DateCreated
+                    label:
+                      text: Created
+                    value: (generatedDocument, model, db, ctx) => generatedDocument.DateCreated.ToShortDateString() + " " + generatedDocument.DateCreated.ToShortTimeString()
+                    customSort: (generatedDocument, model, db, ctx) => generatedDocument.DateCreated
+                highlights:
+                  - name:
+                      text: Draft
+                    shading: Warning
+                    when: (item, model, db, ctx) => item.DocumentStatus == DocumentStatus.NEW
+                  - name:
+                      text: Signed
+                    shading: Success
+                    when: (item, model, db, ctx) => item.DocumentStatus == DocumentStatus.SIGNED
+                  - name:
+                      text: Canceled
+                    shading: Secondary
+                    when: (item, model, db, ctx) => item.DocumentStatus == DocumentStatus.CANCELED
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+          - label:
+              text: Deal and product
+            icon: Fax
+            visible: (activity, db, ctx) => activity.Product != null || activity.PriceTier != null || activity.Deal != null || InquiryUtils.ShowsNewCompanyField(db, activity) || activity.Deal == null || ConfigStampUtils.Describe(db, activity.ConfigStamp) != null
+            elements:
+              - type: PageView
+                name: Product
+                entity: Activity
+                visible: (activity, db, ctx) => activity.Product != null || activity.PriceTier != null || activity.Deal != null || InquiryUtils.ShowsNewCompanyField(db, activity)
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Product
+                      - type: ColumnLayout
+                        columns:
+                          - - type: Field
+                              property: Product
+                              options: (activity, db, ctx) => ProductFamilyUtils.GetQualificationOptions(Scope.Products(db.ProductSet, db, ctx), activity)
+                              validators:
+                                - message:
+                                    text: Can't be empty
+                                  severity: Warning
+                                  when: (activity, db, ctx) => activity.Product != null
+                            - type: Field
+                              property: NextActivity
+                              visible: |-
+                                (activity, db, ctx) => activity.Deal != null && !DealSteps.IsStepOfAnotherProduct(activity) &&
+                                !ProductFamilyUtils.IsInLine(activity.Deal.Product, activity.Product)
+                              options: |-
+                                (activity, db, ctx) => ProductFamilyUtils.NextActivitySelectOptions(Scope.Steps(db.DefaultActivitySet, db, ctx),
+                                    ProductFamilyUtils.SelectedProduct(activity.Product, activity.Deal, activity.DefaultActivity),
+                                    activity.NextActivity)
+                              validators:
+                                - message:
+                                    text: Can't be empty
+                                  severity: Warning
+                                  when: (activity, db, ctx) => activity.NextActivity != null
+                                  applicable: "(activity, db, ctx) => activity.Deal != null && !DealSteps.IsStepOfAnotherProduct(activity) && !ProductFamilyUtils.IsInLine(activity.Deal.Product, activity.Product) "
+                          - - type: Field
+                              property: PriceTier
+                              options: |-
+                                (activity, db, ctx) => ProductFamilyUtils.GetPriceTierOptions(db,
+                                    ProductFamilyUtils.SelectedProduct(activity.Product, activity.Deal, activity.DefaultActivity),
+                                    activity.PriceTier)
+                              validators:
+                                - message:
+                                    text: If possible pick a price tier
+                                  severity: Warning
+                                  when: (activity, db, ctx) => activity.PriceTier != null
+                            - type: Field
+                              property: NewCompany
+                              visible: (activity, db, ctx) => InquiryUtils.ShowsNewCompanyField(db, activity)
+                            - type: Field
+                              label:
+                                text: Existing company
+                              property: Company
+                              tooltip:
+                                text: Pick a company the CRM already knows - it wins over the name typed in New Company.
+                              visible: (activity, db, ctx) => InquiryUtils.ShowsNewCompanyField(db, activity)
+                              options: (activity, db, ctx) => Scope.Companies(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+              - type: Field
+                property: Deal
+                visible: (activity, db, ctx) => activity.Deal == null
+                options: "(item, db, ctx) => Scope.DealOptions(db.DealSet, db, ctx, item.Deal, item.Contact != null ? item.Contact.Company : null)"
+              - type: Text
+                content: (activity, db, ctx) => ConfigStampUtils.Describe(db, activity.ConfigStamp)
+                style: Quoted
+                visible: (activity, db, ctx) => ConfigStampUtils.Describe(db, activity.ConfigStamp) != null
+          - label:
+              text: Calendar and invitation
+            icon: Calendar
+            visible: |-
+              (activity, db, ctx) => activity.Type == ActivityType.Meeting
+                || CalendarPushStatus.ShowsSendMeetingButton(activity) || CalendarPushStatus.ShowsSendReminderButton(activity)
+                || !string.IsNullOrWhiteSpace(activity.MeetingExternalEventId)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: PushActivityToOutlook
+                        label:
+                          text: Send to calendar
+                        visible: (activity, db, ctx) => CalendarPushStatus.ShowsSendMeetingButton(activity)
+                        parameters:
+                          Entity: (model, db, ctx) => model
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: PushActivityToOutlook
+                        label:
+                          text: Add reminder to my calendar
+                        visible: (activity, db, ctx) => CalendarPushStatus.ShowsSendReminderButton(activity)
+                        parameters:
+                          Entity: (model, db, ctx) => model
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Danger
+                        command: RemoveActivityFromCalendar
+                        label:
+                          text: Remove from calendar
+                        visible: (activity, db, ctx) => !string.IsNullOrWhiteSpace(activity.MeetingExternalEventId)
+                        parameters:
+                          Entity: (model, db, ctx) => model
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: PrepareCalendarInvite
+                        label:
+                          text: Prepare invitation
+                        visible: (activity, db, ctx) => activity.Type == ActivityType.Meeting && activity.ActivityState == ActivityState.NEW
+                        parameters:
+                          Entity: (model, db, ctx) => model
+              - type: Field
+                label:
+                  text: Calendar title
+                property: CalendarSubject
+                tooltip:
+                  text: The title of the calendar event the customer sees. Empty = drafted by Prepare invitation or the first Send.
+                visible: (activity, db, ctx) => activity.Type == ActivityType.Meeting
+              - type: Field
+                label:
+                  text: Invitation text
+                property: CalendarNote
+                tooltip:
+                  text: "What the customer reads in the invitation: what the meeting is about and what to prepare. Plain text."
+                visible: (activity, db, ctx) => activity.Type == ActivityType.Meeting
+          - label:
+              text: Attachments
+            icon: Paperclip
+            visible: (activity, db, ctx) => activity.Type == ActivityType.File
+            elements:
+              - type: PageView
+                entity: Activity
+                visible: (activity, db, ctx) => activity.Type == ActivityType.File
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Attachments
+                      - type: Image
+                        imageUrl: (activity, db, ctx) => AttachmentPreview.LatestImageUrl(db, ctx, null, activity)
+                        visible: (activity, db, ctx) => AttachmentPreview.LatestImage(db, ctx, null, activity) != null
+                        mask: RoundedCorners
+                        maxHeight: 240px
+                      - type: Stack
+                        elements:
+                          - type: DocumentList
+                            itemEntity: Attachment
+                            documentAttribute: File
+                            createdByAttribute: UserCreated
+                            createdOnAttribute: DateCreated
+                            parentEntityReference: Activity
+                            enabled: (activity, db, ctx) => activity.ActivityState == ActivityState.NEW
+          - label:
+              text: Transcript
+            icon: Book
+            visible: (activity, db, ctx) =>CallEvidenceRunner.IsCall(activity)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: GetAudioFromFireflies
+                        label:
+                          text: Get audio from Fireflies
+                        icon: CloudDownload
+                        visible: (activity, db, ctx) => activity.Type == ActivityType.Meeting && !string.IsNullOrWhiteSpace(activity.MeetingId)
+                        parameters:
+                          Activity: (activity, db, ctx) => activity
+                          FirefliesId: (activity, db, ctx) => activity.MeetingId
+                          User: (activity, db, ctx) => db.AppUserSet.FirstOrDefault(x => x.Account == ctx.User)
+                        invokeMode: ExecuteWithoutValidation
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: GetVoipCallRecord
+                        label:
+                          text: Get audio from VoIP
+                        icon: CloudDownload
+                        visible: (activity, db, ctx) => activity.Type == ActivityType.PhoneCall && !string.IsNullOrWhiteSpace(activity.VoipCallId)
+                        parameters:
+                          Entity: (model, db, ctx) => model
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: RegenerateTranscript
+                        label:
+                          text: Generate transcript
+                        icon: FileVideo
+                        enabled: (activity, db, ctx) => activity.AudioRecording.HasAnyRevision()
+                        parameters:
+                          Entity: (activity, db, ctx) => activity
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: RegenerateTranscriptBackup
+                        label:
+                          text: Transcribe with the backup model
+                        icon: FileVideo
+                        visible: (activity, db, ctx) => CallEvidenceRunner.HasTranscriptBackup(db, activity)
+                        enabled: (activity, db, ctx) => activity.AudioRecording.HasAnyRevision()
+                        parameters:
+                          Entity: (activity, db, ctx) => activity
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: ProcessNotes
+                        label:
+                          text: Process notes
+                        icon: CheckCircle
+                        visible: (activity, db, ctx) => activity.ActivityState != ActivityState.NEW && activity.ActivityState != ActivityState.AI && CallEvidenceRunner.IsCall(activity)
+                        parameters:
+                          Entity: (model, db, ctx) => model
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: MeetingId
+                      visible: (activity, db, ctx) => activity.Type == ActivityType.Meeting
+                    - type: Field
+                      property: VoipCallId
+                      visible: (activity, db, ctx) => activity.Type == ActivityType.PhoneCall
+                    - type: Field
+                      property: VoipCallRecordDate
+                      visible: (activity, db, ctx) => activity.Type == ActivityType.PhoneCall
+                    - type: Field
+                      property: AudioRecording
+                  - - type: Field
+                      property: AudioTranscript
+                      tooltip:
+                        text: The transcript of the recording, or the notes the rep processed. The summary and the assessment are written from it.
+                      visible: (activity, db, ctx) => !string.IsNullOrEmpty(activity.AudioTranscript) || Operator.IsDeveloper(db, ctx)
+                      htmlStylesheets: (activity, db, ctx) => HtmlUtils.ProductCssForActivity(activity)
+                      height: 50vh
+          - label:
+              text: AI
+            icon: Magic
+            visible: (activity, db, ctx) => (((activity.ActivityState != ActivityState.NEW && activity.ActivityState != ActivityState.AI) || activity.Type == ActivityType.Document) && (activity.Type == ActivityType.Meeting || activity.Type == ActivityType.PhoneCall || activity.Type == ActivityType.Document)) || (activity.ActivityState != ActivityState.NEW && activity.ActivityState != ActivityState.AI)
+            elements:
+              - type: Stack
+                visible: (activity, db, ctx) => ((activity.ActivityState != ActivityState.NEW && activity.ActivityState != ActivityState.AI) || activity.Type == ActivityType.Document) && (activity.Type == ActivityType.Meeting || activity.Type == ActivityType.PhoneCall || activity.Type == ActivityType.Document)
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: Field
+                        property: Description
+                        htmlStylesheets: (activity, db, ctx) => HtmlUtils.ProductCssForActivity(activity)
+                        height: 50vh
+              - type: Stack
+                visible: (activity, db, ctx) => activity.ActivityState != ActivityState.NEW && activity.ActivityState != ActivityState.AI
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: Field
+                        property: ActivitySummary
+          - label:
+              text: Dev
+            icon: Glasses
+            visible: "(activity, db, ctx) => Operator.IsDeveloper(db, ctx) "
+            elements:
+              - type: SectionHeader
+                actions:
+                  - type: Button
+                    style: Secondary
+                    action: ExecuteCommand
+                    command: OnNewActivity
+                    label:
+                      text: On new activity
+                    parameters:
+                      Entity: (model, db, ctx) => model
+                  - type: Button
+                    style: Secondary
+                    action: ExecuteCommand
+                    command: OnActivityStateChange
+                    label:
+                      text: On Activity State Change
+                    visible: (activity, db, ctx) => Operator.IsDeveloper(db, ctx)
+                    parameters:
+                      Entity: (model, db, ctx) => model
+                  - type: Button
+                    action: EntityDelete
+                    style: Danger
+                    page: Deal detail
+                    entity: (activity, db, ctx) => activity.Deal
+                    label:
+                      text: Delete activity
+                    icon: Delete
+                    visible: (activity, db, ctx) => Access.MayWrite(ctx, db) && (activity.Deal != null)
+                    confirmationQuestion: (activity, db, ctx) => ActivityUi.DeleteQuestion(activity)
+                  - type: Button
+                    action: EntityDelete
+                    style: Danger
+                    page: Activities
+                    label:
+                      text: Delete activity
+                    icon: Delete
+                    visible: (activity, db, ctx) => Access.MayWrite(ctx, db) && (activity.Deal == null)
+                    confirmationQuestion: (activity, db, ctx) => ActivityUi.DeleteQuestion(activity)
+                  - type: Button
+                    style: Secondary
+                    action: ExecuteCommand
+                    command: OnNewActivityAudio
+                    label:
+                      text: On new activity audio
+                    parameters:
+                      Entity: (model, db, ctx) => model
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: MeetingCalendarId
+                    - type: Field
+                      property: MeetingConferenceId
+                    - type: Field
+                      property: MeetingExternalEventId
+                    - type: Field
+                      property: MeetingOwner
+                    - type: Field
+                      property: MeetingId
+                    - type: Field
+                      property: MeetingLocationText
+                    - type: Field
+                      property: MeetingOnlineUrl
+                    - type: Field
+                      property: GeneratedDocument
+                      options: (activity, db, ctx) => db.GeneratedDocumentSet.Where(x => x == activity.GeneratedDocument || (x.Deal != null && x.Deal == activity.Deal) || x.Activity == activity)
+                    - type: Field
+                      property: ErrorMessage
+                  - - type: Button
+                      action: ExecuteCommand
+                      command: OnActivityStateChange
+                      label:
+                        text: Regenerate summary !DEV!
+                      icon: Glasses
+                      parameters:
+                        Entity: (model, db, ctx) => model
+                    - type: Field
+                      property: DefaultActivity
+                      options: (activity, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx).Where(x => x == activity.DefaultActivity || !x.Archived).OrderBy(x => x.Name)
+                    - type: Field
+                      property: EmailQueued
+                    - type: Field
+                      property: Type
+                      options: (activity, db, ctx) => ActivityType.AllEntries.Where(x => x == activity.Type || ActivityUtils.MayCreateByHand(x)).OrderBy(x => x.Order)
+                    - type: Field
+                      property: EmailFromEmail
+                    - type: Field
+                      property: EmailCcEmails
+                    - type: Field
+                      property: EmailFromName
+                    - type: Field
+                      property: EmailThreadId
+                    - type: Field
+                      property: EmailMessageId
+                    - type: Field
+                      property: EmailBodyHeader
+                    - type: Field
+                      property: EmailInReplyTo
+                    - type: Field
+                      property: EmailReferences
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Fullscreen

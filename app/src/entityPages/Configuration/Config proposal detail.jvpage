@@ -1,0 +1,65 @@
+entity: ConfigProposal
+entityPage: Detail
+address: config-proposal-detail
+elements:
+  - type: PageHeader
+    title: (proposal, db, ctx) => proposal.Name
+    subtitle: (proposal, db, ctx) => SettingsUi.ProposalSubtitle(proposal)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Process analysis detail
+        entity: (proposal, db, ctx) => proposal.Analysis
+        icon: ArrowLeft
+        visible: (proposal, db, ctx) => proposal.Analysis != null
+        label:
+          text: Analysis
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Config proposal list
+        icon: ArrowLeft
+        visible: (proposal, db, ctx) => proposal.Analysis == null
+        label:
+          text: All proposals
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: RejectConfigProposal
+        style: Danger
+        visible: (proposal, db, ctx) => proposal.Status == ConfigProposalUtils.StatusPreview
+        label:
+          text: Reject
+        icon: Delete
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: RebaseConfigProposal
+        visible: (proposal, db, ctx) => proposal.Status == ConfigProposalUtils.StatusPreview || proposal.Status == ConfigProposalUtils.StatusStale
+        label:
+          text: Rebase on the current configuration
+        icon: History
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: ExecuteCommand
+        command: ApplyConfigProposal
+        style: Primary
+        visible: (proposal, db, ctx) => proposal.Status == ConfigProposalUtils.StatusPreview
+        label:
+          text: Apply
+        confirmationQuestion:
+          text: Apply this proposal? The configuration of the product family changes and a new version is captured. Existing deals and activities are not touched; new activities follow the change.
+        icon: CheckCircle
+        parameters:
+          Entity: (model, db, ctx) => model
+  - type: PageContent
+    elements:
+      - type: HtmlBox
+        htmlContent: (proposal, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-proposal", proposal.Id, () => ConfigProposalUtils.PreviewHtml(db, proposal))
+        stylesheet: (proposal, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-proposal", proposal.Id, () => ConfigProposalUtils.PreviewHtml(db, proposal))
+accessCondition: (item, db, ctx) => Scope.ConfigProposals(db.ConfigProposalSet, db, ctx).Any(x => x == item)
+modalWindowSize: Medium

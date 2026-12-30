@@ -1,0 +1,37 @@
+title:
+  text: Disconnect Microsoft 365
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var appUser = model.Entity;
+
+      if (appUser.Account?.Id != ctx.User.Id && !Access.CanManageConfig(ctx, db))
+          return new CommandResult(false, App.Translations.Integrations.MicrosoftDisconnectOnlySelf);
+
+      var accessToken = MicrosoftOAuthService.GetValidAccessToken(db, appUser);
+      var subscriptions = db.OutlookSubscriptionSet
+          .Where(s => s.User == appUser && s.Status == OutlookSubscriptionStatus.ACTIVE)
+          .ToList();
+
+      foreach (var sub in subscriptions)
+      {
+          if (accessToken != null)
+          {
+              var result = OutlookCalendarService.DeleteSubscriptionAsMeAsync(accessToken, sub.SubscriptionId).GetAwaiter().GetResult();
+              if (!result.Success && !result.NotFound)
+                  App.Log.Warning($"DisconnectMicrosoftCalendar: could not delete Graph subscription {sub.SubscriptionId} of {appUser.MicrosoftEmail}: {result.Message}");
+          }
+          sub.Status = OutlookSubscriptionStatus.INACTIVE;
+      }
+
+      MicrosoftOAuthService.Disconnect(db, appUser);
+      return new CommandResult(true, Texts.Format(App.Translations.Integrations.MicrosoftDisconnected, subscriptions.Count));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: AppUser
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

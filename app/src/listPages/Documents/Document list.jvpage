@@ -1,0 +1,156 @@
+address: document-list
+elements:
+  - type: PageHeader
+    title:
+      text: Generated Documents
+    visual:
+      type: Icon
+      icon: TextFile
+    endActions:
+      - type: Button
+        action: OpenPage
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+        style: Primary
+        page: Document create
+        label:
+          text: New document
+        icon: Create
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.Documents(db.GeneratedDocumentSet, db, ctx)
+    entity: GeneratedDocument
+    defaultSortColumn: DateCreated
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Offer
+        label:
+          text: Document
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Document detail
+      - type: Entity
+        name: Deal
+        label:
+          text: Deal
+        value: (offer, model, db, ctx) => offer.Deal
+        display: (offer, model, db, ctx) => offer.Deal.Name
+        detailPage: Deal detail
+      - type: Text
+        name: Product
+        label:
+          text: Product
+        value: '(offer, model, db, ctx) => offer.Product != null ? offer.Product.Name : ""'
+        customSort: (offer, model, db, ctx) => offer.Product.Name
+      - type: Text
+        name: Owner
+        label:
+          text: Owner
+        value: '(item, model, db, ctx) => item.Owner != null ? item.Owner.Name : ""'
+        customSort: (item, model, db, ctx) => item.Owner.Name
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+        value: (offer, model, db, ctx) => offer.DateCreated.ToShortDateString()+ " " + offer.DateCreated.ToShortTimeString()
+        customSort: (offer, model, db, ctx) => offer.DateCreated
+      - type: Text
+        name: UserCreated
+        label:
+          text: User Created
+        value: (offer, model, db, ctx) => offer.UserCreated.Name
+      - type: Text
+        name: DocumentStatus
+        label:
+          text: Document Status
+        value: (generatedDocument, model, db, ctx) => generatedDocument.DocumentStatus.Name
+      - type: Entity
+        name: DocumentType
+        label:
+          text: Document Type
+        value: (generatedDocument, model, db, ctx) => generatedDocument.DocumentType
+        display: (generatedDocument, model, db, ctx) => DocumentTypeLabels.Of(generatedDocument.DocumentType.Name)
+        customSort: (generatedDocument, model, db, ctx) => generatedDocument.DocumentType.Name
+        detailPage: DocumentType detail
+      - type: Entity
+        name: DocumentTemplate
+        label:
+          text: Document Template
+        value: (generatedDocument, model, db, ctx) => generatedDocument.DocumentTemplate
+        display: (generatedDocument, model, db, ctx) => generatedDocument.DocumentTemplate.Name
+        detailPage: DocumentTemplate detail
+    highlights:
+      - name:
+          text: Generated Document is canceled
+        shading: Secondary
+        when: (generatedDocument, model, db, ctx) => generatedDocument.DocumentStatus == DocumentStatus.CANCELED
+      - name:
+          text: Generated Document is signed
+        shading: Success
+        when: (generatedDocument, model, db, ctx) => generatedDocument.DocumentStatus == DocumentStatus.SIGNED
+      - name:
+          text: Generated Document is sent
+        shading: Primary
+        when: (generatedDocument, model, db, ctx) => generatedDocument.DocumentStatus == DocumentStatus.SENT
+      - name:
+          text: Draft
+        shading: Warning
+        when: (generatedDocument, model, db, ctx) => generatedDocument.DocumentStatus == DocumentStatus.NEW
+    filters:
+      - name: Product
+        label:
+          text: Product
+        constraint: AnyOf
+        value: (generatedDocument) => generatedDocument.Product
+      - name: DocumentType
+        label:
+          text: Document Type
+        constraint: AnyOf
+        value: (generatedDocument) => generatedDocument.DocumentType
+      - name: DocumentTemplate
+        label:
+          text: Document Template
+        constraint: AnyOf
+        value: (generatedDocument) => generatedDocument.DocumentTemplate
+      - name: DocumentStatus
+        label:
+          text: Document Status
+        constraint: AnyOf
+        value: (generatedDocument) => generatedDocument.DocumentStatus
+      - name: Deal
+        label:
+          text: Deal
+        constraint: AnyOf
+        value: (generatedDocument) => generatedDocument.Deal
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Deal
+                options: (filter, db, ctx) => Scope.Deals(db.DealSet, db, ctx)
+              - type: Field
+                property: DocumentTemplate
+                options: (filter, db, ctx) => Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx)
+            - - type: Field
+                property: Product
+                options: (filter, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+            - - type: Field
+                property: DocumentStatus
+            - - type: Field
+                property: DocumentType
+                options: (item, db, ctx) => db.DocumentTypeSet.ToList().OrderBy(x => DocumentTypeLabels.Of(x.Name)).AsQueryable()
+    batchActions:
+      - actionType: EntityDelete
+        visible: (_, db, ctx) => Operator.IsDeveloper(db, ctx)
+        label:
+          text: Delete
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 100
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

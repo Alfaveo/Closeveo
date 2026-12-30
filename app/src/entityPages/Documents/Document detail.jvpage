@@ -1,0 +1,165 @@
+entity: GeneratedDocument
+entityPage: Detail
+address: document-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => DocumentsUi.Title(item)
+    subtitle: (item, db, ctx) => DocumentsUi.Subtitle(item)
+    toolbar:
+      type: WorkflowToolbar
+      visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Deal detail
+        entity: (offer, db, ctx) => offer.Deal
+        icon: ArrowLeft
+        label:
+          text: Deal
+        visible: (offer, db, ctx) => offer.Deal != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Document list
+        icon: ArrowLeft
+        label:
+          text: All documents
+        visible: (offer, db, ctx) => offer.Deal == null
+      - type: Button
+        action: OpenUrl
+        style: Link
+        url: (offer, db, ctx) => App.Urls.Pages.Document_public.GeneratePublic(offer) + "?displayAsModal=True"
+        openTarget: NewTab
+        label:
+          text: Link for the customer
+        icon: Share
+        visible: (offer, db, ctx) => DocumentFlow.IsPublished(offer)
+    endActions:
+      - type: Button
+        style: Primary
+        action: ExecuteCommand
+        command: SendDocumentByEmail
+        label:
+          text: Send by e-mail
+        icon: PaperPlane
+        visible: (offer, db, ctx) => Access.MayWrite(ctx, db) && DocumentFlow.IsPublished(offer) && offer.DocumentStatus == DocumentStatus.CONFIRMED
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: RegenerateDocument
+        completion: Stay
+        label:
+          text: Regenerate with AI
+        icon: Magic
+        visible: (offer, db, ctx) => Access.MayWrite(ctx, db) && !DocumentFlow.IsLocked(offer) && DocumentFill.RunsModel(db, offer.DocumentTemplate)
+        confirmationQuestion: (offer, db, ctx) => App.Translations.Documents.RegenerateConfirm
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: UndoLastAiEditDocument
+        label:
+          text: Undo last AI edit
+        icon: History
+        visible: (offer, db, ctx) => TextChatUtils.CanUndo(db, offer)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: GeneratePDF
+        label:
+          text: Generate PDF
+        icon: FilePdf
+        visible: (offer, db, ctx) => Access.MayWrite(ctx, db) && offer.DocumentStatus != DocumentStatus.CANCELED && (offer.DocumentStatus == DocumentStatus.NEW || offer.DocumentStatus == DocumentStatus.CONFIRMED || !offer.PDF.HasAnyRevision())
+        confirmationQuestion: "(offer, db, ctx) => offer.PDF.HasAnyRevision() ? App.Translations.Documents.PdfNewVersionConfirm : null!"
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Document list
+        label:
+          text: Delete
+        icon: Delete
+        visible: (offer, db, ctx) => Operator.IsDeveloper(db, ctx)
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content: (offer, db, ctx) => DocumentFill.Status(db, offer)
+        notificationBoxType: Info
+        visible: (offer, db, ctx) => DocumentFill.Status(db, offer) != null && !DocumentFill.HasFailed(offer)
+      - type: NotificationBox
+        content: (offer, db, ctx) => DocumentFill.Status(db, offer)
+        notificationBoxType: Error
+        visible: (offer, db, ctx) => DocumentFill.HasFailed(offer)
+      - type: NotificationBox
+        content: (offer, db, ctx) => DocumentFlow.WhyNotConfirm(db, offer)
+        notificationBoxType: Warning
+        visible: (offer, db, ctx) => offer.DocumentStatus == DocumentStatus.NEW && DocumentFill.Status(db, offer) == null && !DocumentFlow.CanConfirm(db, offer)
+      - type: NotificationBox
+        content: (offer, db, ctx) => App.Translations.Documents.ConfirmHint
+        notificationBoxType: Info
+        visible: (offer, db, ctx) => offer.DocumentStatus == DocumentStatus.NEW && DocumentFlow.CanConfirm(db, offer)
+      - type: PageView
+        entity: GeneratedDocument
+        sharedView: GeneratedDocument view
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Preview
+            icon: Glasses
+            elements:
+              - type: HtmlBox
+                htmlContent: (offer, db, ctx) => DocumentPreview.Html(offer)
+                stylesheet: (offer, db, ctx) => DocumentPreview.Css(offer)
+          - label:
+              text: HTML
+            icon: Edit
+            elements:
+              - type: Field
+                property: Body
+                defaultRows: 30
+                enabled: (offer, db, ctx) => !DocumentFlow.IsLocked(offer) && !EngineQueue.HasActiveDocumentRun(db, offer)
+          - label:
+              text: Brief
+            icon: StickyNote
+            visible: (offer, db, ctx) => DocumentFill.RunsModel(db, offer.DocumentTemplate) || offer.Brief != ""
+            elements:
+              - type: Text
+                style: Quoted
+                content: (offer, db, ctx) => App.Translations.Documents.RegenerateInfo
+              - type: Field
+                property: Brief
+                height: 40vh
+                enabled: (offer, db, ctx) => !DocumentFlow.IsLocked(offer)
+          - label:
+              text: PDF
+            icon: FilePdf
+            visible: (offer, db, ctx) => offer.PDF.HasAnyRevision()
+            elements:
+              - type: DocumentViewer
+                documentAttribute: PDF
+                height: 70vh
+      - type: Text
+        content: (document, db, ctx) => ConfigStampUtils.Describe(db, document.ConfigStamp)
+        style: Quoted
+        visible: (document, db, ctx) => ConfigStampUtils.Describe(db, document.ConfigStamp) != null
+      - type: Comments
+        itemEntity: TextChat
+        title:
+          text: AI Chat
+        textAttribute: Text
+        creatorAttribute: UserCreated
+        createdAtAttribute: DateCreated
+        parentEntityReference: Document
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+publicAccessTechnicalUser: Public
+modalWindowSize: Large

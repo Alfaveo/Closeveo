@@ -1,0 +1,17 @@
+title:
+  text: Align the catalogue with FlowERP
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, ErpCatalogueAlign.Run(db, ctx, model.Json));
+  }
+model:
+  attributes:
+    - type: String
+      name: Json
+      stringKind: Multiline
+      defaultLabel:
+        text: JSON
+executeCondition: (model, db, ctx) => Operator.Is(db, ctx)

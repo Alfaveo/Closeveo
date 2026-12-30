@@ -1,0 +1,20 @@
+title:
+  text: Company named
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!model.Entity.Placeholder)
+          return;
+      if (string.IsNullOrWhiteSpace(model.Entity.Name) && InquiryIdentityUtils.Digits(model.Entity.ICO).Length == 0)
+          return;
+      model.Entity.Placeholder = false;
+      db.SaveChangesWithoutEventPropagation();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Company
+      defaultLabel:
+        text: Entity

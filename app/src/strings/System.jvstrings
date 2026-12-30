@@ -1,0 +1,3 @@
+translations:
+  - name: PhoneSearchUpdated
+    default: "Phone search: {0} contact(s) updated."

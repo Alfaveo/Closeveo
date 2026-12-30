@@ -1,0 +1,113 @@
+address: paused-deals
+elements:
+  - type: PageHeader
+    title:
+      text: Paused deals
+    subtitle: (m, db, ctx) => DealPause.Summary(db, ctx)
+    visual:
+      type: Icon
+      icon: AlarmClock
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Deals
+        icon: ArrowLeft
+        label:
+          text: Deals
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => DealPause.PausedDeals(db, ctx)
+    entity: Deal
+    defaultSortColumn: Territory
+    columns:
+      - type: Entity
+        name: Deal
+        label:
+          text: Deal
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Deal detail
+      - type: Text
+        name: Territory
+        label:
+          text: Territory
+        value: '(deal, model, db, ctx) => deal.Territory != null ? deal.Territory.Name : ""'
+        customSort: (deal, model, db, ctx) => deal.Territory.Name
+      - type: Text
+        name: Country
+        label:
+          text: Country
+        value: '(deal, model, db, ctx) => deal.Company != null ? deal.Company.Country : ""'
+        customSort: (deal, model, db, ctx) => deal.Company.Country
+      - type: Text
+        name: PausedUntil
+        label:
+          text: Back on
+        value: '(deal, model, db, ctx) => deal.PausedUntil.HasValue ? deal.PausedUntil.Value.ToShortDateString() : ""'
+        customSort: (deal, model, db, ctx) => deal.PausedUntil
+      - type: Text
+        name: PauseReason
+        label:
+          text: Reason
+        value: (deal, model, db, ctx) => deal.PauseReason
+      - type: Text
+        name: DealStage
+        label:
+          text: Stage
+        value: |-
+          (deal, model, db, ctx) => deal.Product.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+            ?? deal.Product.ParentProduct.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+            ?? deal.Product.ParentProduct.ParentProduct.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+            ?? deal.DealStage.Name
+        customSort: (deal, model, db, ctx) => deal.DealStage.Code
+      - type: Entity
+        name: Owner
+        label:
+          text: Owner
+        value: (deal, model, db, ctx) => deal.Owner
+        display: (deal, model, db, ctx) => deal.Owner.Name
+        detailPage: User detail
+    highlights:
+      - name:
+          text: The pause has ended
+        shading: Warning
+        when: (deal, model, db, ctx) => deal.PausedUntil.HasValue && deal.PausedUntil.Value <= DateTime.Today
+    filters:
+      - name: Territory
+        label:
+          text: Territory
+        constraint: AnyOf
+        value: (deal) => deal.Territory
+      - name: Country
+        label:
+          text: Country
+        constraint: Contains
+        value: (deal) => deal.Company.Country
+      - name: Owner
+        label:
+          text: Owner
+        constraint: AnyOf
+        value: (deal) => deal.Owner
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Territory
+                options: (filter, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+            - - type: Field
+                property: Country
+            - - type: Field
+                property: Owner
+                options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+            - - null
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 200
+    pageModel: true
+    fullPage: true
+accessCondition: (model, db, ctx) => TenantAdmin.HasTenant(db, ctx)

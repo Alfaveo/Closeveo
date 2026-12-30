@@ -1,0 +1,20 @@
+title:
+  text: Stamp the key of a stage criterion
+code: |-
+  (model, db, ctx) =>
+  {
+      var criterion = model.Entity;
+      if (criterion == null || !Access.CanManageConfig(ctx, db))
+          return;
+      if (criterion.Tenant != null ? !Scope.CanUse(db, ctx, criterion) : !Scope.CanUse(db, ctx, criterion.Product))
+          return;
+      if (StageCriteria.StampKey(criterion))
+          db.SaveChangesWithoutEventPropagation();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: StageCriterion
+      defaultLabel:
+        text: Entity

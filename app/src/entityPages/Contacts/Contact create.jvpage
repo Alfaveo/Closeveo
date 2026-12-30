@@ -1,0 +1,80 @@
+entity: Contact
+entityPage: Create
+address: contact-create
+elements:
+  - type: PageHeader
+    title:
+      text: New contact
+    subtitle: '(contact, db, ctx) => contact.Company != null ? contact.Company.Name : ""'
+    visual:
+      type: Icon
+      icon: AddressCard
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Contact detail
+  - type: PageContent
+    elements:
+      - type: SectionHeader
+        title:
+          text: Person
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              validators:
+                - message:
+                    text: Fill in the first name.
+                  severity: Error
+                  when: (contact, db, ctx) => !string.IsNullOrEmpty(contact.Name)
+            - type: Field
+              property: Email
+            - type: Field
+              label:
+                text: Job title
+              property: Role
+          - - type: Field
+              property: Surname
+              validators:
+                - message:
+                    text: Fill in the surname.
+                  severity: Error
+                  when: (contact, db, ctx) => !string.IsNullOrEmpty(contact.Surname)
+            - type: Field
+              property: Phone
+              validators:
+                - message:
+                    text: The phone number must include the country calling code.
+                  severity: Warning
+                  when: (contact, db, ctx) => contact.Phone.StartsWith("+")
+                  applicable: (contact, db, ctx) => !string.IsNullOrEmpty(contact.Phone)
+                - message:
+                    text: The phone number must not contain spaces, etc.
+                  severity: Warning
+                  when: (contact, db, ctx) => contact.Phone.Substring(1).All(char.IsDigit)
+                  applicable: (contact, db, ctx) => !string.IsNullOrEmpty(contact.Phone)
+            - type: Field
+              label:
+                text: Roles
+              property: Roles
+              tooltip:
+                text: Who receives offers, invoices and delivery notes.
+              options: (item, db, ctx) => ContactRole.AllEntries.Where(x => !x.Code.StartsWith("DELETE"))
+      - type: SectionHeader
+        title:
+          text: Company
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Company
+              options: (item, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+          - - null
+      - type: SectionHeader
+        title:
+          text: Note
+      - type: Field
+        property: Note
+        label: ""
+        height: 120px
+modalWindowSize: Medium

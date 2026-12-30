@@ -1,0 +1,18 @@
+title:
+  text: Meta Lead Webhook
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var result = MetaLeadIntake.Handle(db, model.Payload);
+      return new CommandResult(result.Ok, result.Message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Payload
+      stringKind: Plain
+      defaultLabel:
+        text: Payload

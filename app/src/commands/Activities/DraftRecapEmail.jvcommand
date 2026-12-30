@@ -1,0 +1,16 @@
+title:
+  text: Draft recap e-mail
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var actor = db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User);
+      var created = SmartActivityEngine.DraftRecapEmailNow(db, model.Activity, actor);
+      return new RedirectResult(App.Urls.Pages.Activity_detail.Generate(created), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Activity
+      entity: Activity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Activity)

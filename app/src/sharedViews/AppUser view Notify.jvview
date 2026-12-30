@@ -1,0 +1,17 @@
+entity: AppUser
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: NotifyNewAssignedActivity
+            - type: Field
+              property: ShowCancelledActivities
+          - - type: Field
+              property: GeneralNotifications
+            - type: Field
+              property: ShowSystemActivities
+      - type: NotificationBox
+        content: '(item, db, ctx) => ProductTeam.ProductsOf(db, item) != "" ? Texts.Format(App.Translations.Tenancy.MemberOfProducts, ProductTeam.ProductsOf(db, item)) : App.Translations.Tenancy.NotMemberOfProducts'
+        notificationBoxType: Info

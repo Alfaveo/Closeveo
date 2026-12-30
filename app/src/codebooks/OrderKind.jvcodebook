@@ -1,0 +1,17 @@
+id: 8e75175c-eca3-4e2e-bd61-dc5958513bf1
+displayName: Order kind
+displayNamePlural: Order kinds
+display: (item) => item.Name
+attributes:
+  - id: a3fdb750-1552-48ab-b90c-279415fbf0bf
+    type: String
+    name: Name
+entries:
+  - id: 261e4ca2-2344-48dc-a0af-34ef41f80ec7
+    code: ORDER
+    Name:
+      text: Order
+  - id: f23acb5c-6bdb-4684-94fc-ce76e95c8836
+    code: SERVICE
+    Name:
+      text: Service

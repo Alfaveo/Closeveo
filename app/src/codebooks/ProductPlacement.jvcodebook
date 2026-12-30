@@ -1,0 +1,17 @@
+id: 0787eb3c-3797-4428-ae4b-f78b33e65a6a
+displayName: Product placement
+displayNamePlural: Product placements
+display: (item) => item.Name
+attributes:
+  - id: 03a9b7bf-cd4e-40b1-9d81-4057ce49763d
+    type: String
+    name: Name
+entries:
+  - id: b4990458-a871-48b8-9e26-456ffbd18720
+    code: LINKED_DEAL
+    Name:
+      text: Linked deal
+  - id: 0eb8d8b5-7b3d-4620-8a82-3f09c187fca1
+    code: ITEM
+    Name:
+      text: Item in the deal

@@ -1,0 +1,113 @@
+id: 0d543d18-fd74-4f78-9f84-39d081cddbaf
+displayName: Module
+displayNamePlural: Modules
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: ef0a9f5f-fec4-4719-82da-65b72572c710
+    name: Name
+entries:
+  - id: f830516d-49a5-491c-89aa-5fbe916a3a42
+    code: FLOWERP
+    Name:
+      text: FlowERP
+  - id: 5f9364a3-c4ab-4a23-a7d7-2d2bb7ed7b43
+    code: FAKTAPP
+    Name:
+      text: FaktApp
+  - id: b8fb7d91-a651-4905-8492-48284153d1b9
+    code: MAKEJ
+    Name:
+      text: Makej
+  - id: 75fbf2d0-f1be-40c1-8995-68a7ac0feec9
+    code: CLOSEVEO
+    Name:
+      text: Closeveo
+  - id: daac8bd3-e005-42b3-86de-bdf7a834c865
+    code: MES
+    Name:
+      text: MES
+  - id: e03f1b40-409f-41f7-82c6-107e83c75d21
+    code: SMTP
+    Name:
+      text: SMTP
+  - id: abf84b8b-5168-4a29-a753-8bed9ea76854
+    code: AIGATEWAY
+    Name:
+      text: AI gateway
+  - id: d0823291-fba2-4624-9150-7a00377f0c5a
+    code: ODORIK
+    Name:
+      text: Odorik
+  - id: 04177b28-21e5-4321-8cea-cd3a641d0eac
+    code: TWILIO
+    Name:
+      text: Twilio
+  - id: 997a3a66-78b9-4ffa-8acd-d3c7bb0bb98d
+    code: MICROSOFT
+    Name:
+      text: Microsoft 365
+  - id: 747e66ba-4193-428e-9938-ab6bc4522369
+    code: GOOGLE
+    Name:
+      text: Google
+  - id: c3d994a1-014b-444d-a128-0520a7043476
+    code: ZOOM
+    Name:
+      text: Zoom
+  - id: de3de3b7-af81-4ec1-bad3-818b8039881b
+    code: FIREFLIES
+    Name:
+      text: Fireflies
+  - id: 6e2bcf58-e4c5-4cf8-96c6-565743a359d6
+    code: META
+    Name:
+      text: Meta lead ads
+  - id: a857c9e3-b43d-4227-864f-e0e1df144253
+    code: KONVERZKY
+    Name:
+      text: Konverzky
+  - id: 5c9e1273-9bf6-497c-a636-755b038a8677
+    code: CALCOM
+    Name:
+      text: cal.com
+  - id: 1ac43318-7a4b-476e-9a4d-36ac5b7b334a
+    code: REGISTRIES
+    Name:
+      text: Company registries
+  - id: 44638fcb-7efd-4192-8a2e-54b7d3adb625
+    code: RESEARCH
+    Name:
+      text: Company research
+  - id: dbcb67ce-bfa3-4e60-adbc-5c40a666c970
+    code: LEADS
+    Name:
+      text: Inquiries
+  - id: 21f7fdcb-127d-407a-8f2b-13538f59d19a
+    code: TELEPHONY
+    Name:
+      text: Telephony
+  - id: 318eaaef-4919-499e-9156-e1172d876caf
+    code: REPORTS
+    Name:
+      text: Reports
+  - id: 27257aa4-ac7d-455f-9e21-5cb53714da82
+    code: ORDERS
+    Name:
+      text: Orders
+  - id: 821ae9bb-0941-4ef1-a796-699565bbed62
+    code: MACHINES
+    Name:
+      text: Delivered units and service
+  - id: 748e9917-84f4-4434-8f09-f253ec345616
+    code: ERP
+    Name:
+      text: ERP and connected systems
+  - id: 4fe38c19-54ce-41c8-acf3-2d2f214075b8
+    code: API
+    Name:
+      text: API for other systems
+  - id: 1e0dda90-25c3-400a-ae75-44dd323611d0
+    code: BOOKING
+    Name:
+      text: Booking of meetings

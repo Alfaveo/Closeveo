@@ -1,0 +1,21 @@
+command: DevSendNotifyEmail
+elements:
+  - type: PageHeader
+    title:
+      text: Notification e-mail
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send
+        icon: PaperPlane
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Deal
+        options: (model, db, ctx) => Scope.DealsOfTenant(db.DealSet, db, ctx)
+      - type: Field
+        property: Email
+        value: (model, db, ctx) => FormsUi.MyEmail(db, ctx)
+modalWindowSize: Small

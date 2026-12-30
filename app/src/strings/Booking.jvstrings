@@ -1,0 +1,49 @@
+translations:
+  - name: BookedMeeting
+    default: Booked meeting
+  - name: Name
+    default: "Booking: {0}"
+  - name: FromCalcom
+    default: Booking from cal.com
+  - name: TakenOverBy
+    default: "Booking taken over by step: {0}"
+  - name: Unclaimed
+    default: <p>The customer booked a meeting, but no step has taken it over yet. When you pick Next or Follow-up, the step it creates takes it over together with its script; otherwise it is a standalone meeting without a script.</p>
+  - name: UnclaimedWaiting
+    default: <p>The customer booked a meeting, but no step has taken it over yet - "{0}" is not closed yet. When you pick Next or Follow-up, the step it creates takes it over together with its script; otherwise it is a standalone meeting without a script.</p>
+  - name: CancelledByCustomer
+    default: Booking cancelled by the customer {0}.
+  - name: Reason
+    default: "Reason: {0}"
+  - name: Rescheduled
+    default: Rescheduled (originally {0})
+  - name: DealLost
+    default: the deal is closed as Lost
+  - name: InquiryDiscarded
+    default: the inquiry is discarded
+  - name: DormantInquiryTitle
+    default: Message on a discarded inquiry
+  - name: DormantInquiryMessage
+    default: A new message arrived on a discarded inquiry. The inquiry status has not changed, the decision is yours.
+  - name: DormantInquirySubject
+    default: Message on a discarded inquiry - {0}
+  - name: DormantDealTitle
+    default: Message on a lost deal
+  - name: DormantDealMessage
+    default: A new message arrived on a deal closed as Lost. The deal stage has not changed, the decision is yours.
+  - name: DormantDealSubject
+    default: Message on a lost deal - {0}
+  - name: HiddenBookingDetail
+    default: "{0} booking {1}, waits for NEXT/STAY"
+  - name: BookingGone
+    default: the booking record no longer exists
+  - name: BookingTakenOver
+    default: "'{0}' was taken over or closed - nothing to do"
+  - name: FromWeb
+    default: Booking from the web
+  - name: BookingBecameMeeting
+    default: "'{0}' became a meeting (no step took the booking over)"
+  - name: PublicPageAt
+    default: "Your public booking page: {0}"
+  - name: PublicPageNone
+    default: No public booking page yet. Fill in a booking address and save.

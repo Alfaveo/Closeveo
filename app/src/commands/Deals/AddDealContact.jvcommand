@@ -1,0 +1,26 @@
+title:
+  text: Add contact
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Deal == null || model.Contact == null)
+          return new CommandResult(false, App.Translations.Contacts.PickContact);
+      if (!DealContacts.Add(db, model.Deal, model.Contact))
+          return new CommandResult(true, App.Translations.Deals.ContactAlreadyOnDeal);
+      db.SaveChangesWithoutEventPropagation();
+      return new CommandResult(true, Texts.Format(App.Translations.Deals.ContactAdded, (model.Contact.Name + " " + model.Contact.Surname).Trim()));
+  }
+model:
+  references:
+    - type: Direct
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Deal
+    - type: Direct
+      name: Contact
+      entity: Contact
+      defaultLabel:
+        text: Contact
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Deal, model.Contact)

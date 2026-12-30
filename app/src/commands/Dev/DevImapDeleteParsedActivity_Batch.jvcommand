@@ -1,0 +1,38 @@
+title:
+  text: Delete parsed activity
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var appUserEmailHistorySet = model.Selection.Query();
+
+      Action<AppUserEmailHistory, AppDatabase, IBusinessContext> executeRow =
+          (appUserEmailHistory, db, ctx) =>
+          {
+              if (appUserEmailHistory.ParsedActivity != null)
+              {
+                  db.ActivitySet.Delete(appUserEmailHistory.ParsedActivity);
+              }
+          };
+
+      Func<AppUserEmailHistory, AppDatabase, IBusinessContext, bool> canExecuteRow =
+          (_, db, ctx) => Operator.IsDeveloper(db, ctx);
+
+      foreach (var row in appUserEmailHistorySet.ToList())
+      {
+          if (!canExecuteRow(row, db, ctx))
+              return new CommandResult(false, System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "cs" ? "Permission denied." : "You don't have the necessary permissions.");
+
+          executeRow(row, db, ctx);
+          db.SaveChanges();
+      }
+
+      return new CommandResult(true, "");
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: AppUserEmailHistory
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Selection)

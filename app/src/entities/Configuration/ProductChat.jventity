@@ -1,0 +1,41 @@
+id: 021cfd5c-4295-4ffd-8397-20f75a434136
+displayName:
+  text: Product chat
+displayNamePlural:
+  text: Product chats
+display: (item) => item.Text
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Product, item.Analysis, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 76adc2ac-e30c-4752-b6dd-fcce33da8ce0
+    name: Text
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Text
+references:
+  - type: DirectNullable
+    id: fca8770b-5f68-4ce6-b46c-d08efe6b6f8d
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: DirectNullable
+    id: 3cc8d165-70f8-4124-a2b8-ead5c7cefeed
+    name: Analysis
+    entity: ProcessAnalysis
+    defaultLabel:
+      text: Analysis
+  - type: Direct
+    id: 2e06a8fb-292f-40f0-80ea-c42c512ce537
+    name: Tenant
+    entity: Tenant
+businessEvents:
+  - command: OnNewProductChat
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

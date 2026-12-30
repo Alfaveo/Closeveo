@@ -1,0 +1,107 @@
+address: standalone/dashboard
+wide: true
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => WorkQueueHtmlUtils.Title(TenantContext.Current(db, ctx))
+    subtitle: (model, db, ctx) => WorkQueueHtmlUtils.Subtitle(DateTime.Now)
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: User detail
+        entity: (model, db, ctx) => UserUtils.CurrentAppUser(db, ctx.User)
+        style: Link
+        icon: UserCircle
+        label: (model, db, ctx) => App.Translations.Calendar.MyProfile
+        visible: (model, db, ctx) => UserUtils.CurrentAppUser(db, ctx.User) != null
+  - type: PageContent
+    elements:
+      - type: Box
+        surface: Surface
+        border: true
+        radius: Lg
+        padding: Lg
+        gap: Sm
+        visible: (model, db, ctx) => SetupWizard.IsPending(db, ctx)
+        elements:
+          - type: Text
+            style: Heading3
+            content:
+              text: Finish the initial setup of your company with AI
+          - type: Text
+            content:
+              text: Load company details from ARES and let AI recommend modules and your first sales process in 2 minutes.
+          - type: Button
+            action: OpenPage
+            page: SetupWizard
+            style: Primary
+            icon: Magic
+            label:
+              text: Launch AI setup wizard →
+      - type: HtmlBox
+        htmlContent: (model, db, ctx) => WorkQueueHtmlUtils.Figures(WorkQueueHtmlUtils.Cached(db, ctx))
+        stylesheet: (model, db, ctx) => WorkQueueHtmlUtils.Css()
+      - type: Text
+        visible: (model, db, ctx) => DaySummary.TextForToday(db, ctx) != ""
+        content: (model, db, ctx) => DaySummary.TextForToday(db, ctx)
+      - type: HtmlBox
+        htmlContent: (model, db, ctx) => WorkQueueHtmlUtils.Today(WorkQueueHtmlUtils.Cached(db, ctx))
+        stylesheet: (model, db, ctx) => WorkQueueHtmlUtils.Css()
+      - type: PageView
+        visible: (model, db, ctx) => DocumentsUi.DraftsOf(db, ctx).Any()
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Documents to confirm
+                description:
+                  text: The customer sees them only after you confirm them.
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 10
+                dataSource: (model, db, ctx) => DocumentsUi.DraftsOf(db, ctx)
+                entity: GeneratedDocument
+                displayMode: Compact
+                defaultSortColumn: DateCreated
+                defaultSortDirection: Desc
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Document
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Document detail
+                  - type: Entity
+                    name: Deal
+                    label:
+                      text: Deal
+                    value: (item, model, db, ctx) => item.Deal
+                    display: (item, model, db, ctx) => item.Deal.Name
+                    detailPage: Deal detail
+                  - type: Text
+                    name: DocumentTemplate
+                    label:
+                      text: Template
+                    value: '(item, model, db, ctx) => item.DocumentTemplate != null ? item.DocumentTemplate.Name : ""'
+                    customSort: (item, model, db, ctx) => item.DocumentTemplate.Name
+                  - type: Text
+                    name: DateCreated
+                    label:
+                      text: Created
+                    value: (item, model, db, ctx) => item.DateCreated.ToShortDateString()
+                    customSort: (item, model, db, ctx) => item.DateCreated
+                highlights:
+                  - name:
+                      text: The AI could not fill it
+                    shading: Danger
+                    when: (item, model, db, ctx) => item.FilledAt == null && item.ErrorMessage != "" && !item.WaitingForInput
+                density: Comfortable
+      - type: HtmlBox
+        htmlContent: (model, db, ctx) => WorkQueueHtmlUtils.Render(WorkQueueHtmlUtils.Cached(db, ctx))
+        stylesheet: (model, db, ctx) => WorkQueueHtmlUtils.Css()
+accessCondition: (model, db, ctx) => TenantAdmin.HasTenant(db, ctx)
+modalWindowSize: Medium

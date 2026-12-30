@@ -1,0 +1,162 @@
+id: 78b593f1-8932-408b-9a79-dd19cedc9cd7
+displayName:
+  text: Booking
+displayNamePlural:
+  text: Bookings
+display: '(item) => item.VisitorName == null || item.VisitorName == "" ? item.VisitorEmail : item.VisitorName'
+icon: Calendar
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Owner, item.Product, item.MeetingType, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: false
+inherits:
+  - TimeStamp
+attributes:
+  - id: a0d7f265-c28c-4f6c-8252-b286792ce444
+    type: DateTime
+    name: StartUtc
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Start (UTC)
+  - id: 49e810c4-5ce1-46ec-9d27-8413830cbc54
+    type: DateTime
+    name: EndUtc
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: End (UTC)
+  - id: eb93ce2b-05f3-4b52-923b-82f891b61991
+    type: String
+    name: VisitorTimeZone
+    defaultLabel:
+      text: Time zone of the visitor
+  - id: f0b49f0f-b366-4b8f-96ab-b456b8e5857c
+    type: String
+    name: VisitorName
+    defaultLabel:
+      text: Name
+  - id: f14609bf-c006-4a5d-b4b0-3e9a0b6ac5c2
+    type: String
+    name: VisitorEmail
+    indexed: true
+    defaultLabel:
+      text: E-mail
+  - id: 9a1c7790-0f05-4086-9d6c-0529bd47275b
+    type: String
+    name: VisitorPhone
+    defaultLabel:
+      text: Phone
+  - id: 300c6907-7842-49c6-b292-ec5e84df9c4a
+    type: String
+    name: VisitorCompany
+    defaultLabel:
+      text: Company
+  - id: 26771edc-bb6c-4ac0-aba5-cd256c6cb544
+    type: String
+    name: Note
+    stringKind: Multiline
+    defaultLabel:
+      text: Note
+  - id: 8d8ff392-393f-4d5c-a4e5-9da692c473ce
+    type: String
+    name: Language
+    defaultLabel:
+      text: Language
+  - id: 8ef152f3-978d-4784-870b-f86d97b32aa5
+    type: String
+    name: Source
+    stringKind: Multiline
+    defaultLabel:
+      text: Source
+  - id: 13723b9b-3e48-46ee-9618-a9772a6f30ff
+    type: String
+    name: ManageTokenHash
+    indexed: true
+    defaultLabel:
+      text: Manage token (hash)
+  - id: 6e02a9e4-a0cc-41a7-ae1e-617bee8aec3b
+    type: String
+    name: CalendarEventId
+    stringKind: Plain
+    defaultLabel:
+      text: Calendar event id
+  - id: f9a72450-6c0c-49a1-a1b8-5cafb25da224
+    type: String
+    name: CalendarUid
+    stringKind: Plain
+    indexed: true
+    defaultLabel:
+      text: Calendar UID
+  - id: be0afb93-721e-4a68-b549-d38c0c3a9aa2
+    type: String
+    name: OnlineUrl
+    stringKind: Plain
+    defaultLabel:
+      text: Online meeting link
+  - id: 055850f5-82cf-4193-ac70-f967dd992447
+    type: String
+    name: CancelReason
+    stringKind: Multiline
+    defaultLabel:
+      text: Reason of the cancellation
+  - id: 17b1cb1c-f448-42e8-b451-0968e116af87
+    type: DateTime
+    name: Reminder24hSentAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: 24h reminder sent at
+references:
+  - id: b69cadec-7dc4-4253-91e3-5c1f404341b7
+    type: DirectNullable
+    name: MeetingType
+    entity: MeetingType
+    defaultLabel:
+      text: Meeting type
+  - id: 84ac92d0-6693-4c58-84ad-78953d18d201
+    type: DirectNullable
+    name: Owner
+    entity: AppUser
+    defaultLabel:
+      text: Host
+  - id: 07bf9129-476e-462a-bdf2-594d2f2fbb47
+    type: DirectNullable
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - id: 43551edc-f3ba-415f-a593-d78883029364
+    type: Codebook
+    name: Status
+    codebook: BookingStatus
+    defaultCodebookEntry: CONFIRMED
+    defaultLabel:
+      text: Status
+  - id: 74886709-b61d-41b5-872a-0e2dd38b6735
+    type: DirectNullable
+    name: Activity
+    entity: Activity
+    defaultLabel:
+      text: Activity
+  - id: f7d3b4fd-3ccc-443e-90cc-d0622ed03129
+    type: DirectNullable
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - id: 3b309958-ca06-4a37-b49f-6245cd35fb6d
+    type: DirectNullable
+    name: RescheduledFrom
+    entity: Booking
+    defaultLabel:
+      text: Rescheduled from
+  - id: 85d0b8a2-2e30-41db-a26f-5397db9ca4be
+    type: Direct
+    name: Tenant
+    entity: Tenant
+audit: {}
+indexes:
+  - members:
+      - Owner
+      - StartUtc
+  - members:
+      - Tenant
+      - StartUtc

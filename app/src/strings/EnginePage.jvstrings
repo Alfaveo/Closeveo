@@ -1,0 +1,223 @@
+translations:
+  - name: AdminsOnly
+    default: This page is for administrators (tenant role OWNER or ADMIN).
+  - name: SecRunning
+    default: Running
+  - name: SecQueue
+    default: Queue
+  - name: SecWaiting
+    default: Waiting
+  - name: SecWillRetry
+    default: Will retry
+  - name: SecNeedsPerson
+    default: Needs a person
+  - name: SecScheduled
+    default: Scheduled tasks
+  - name: SecWebhooks
+    default: Webhooks
+  - name: SecMail
+    default: Mail queue
+  - name: SecCalendar
+    default: Calendar
+  - name: SecErp
+    default: ERP
+  - name: SecIntegrations
+    default: Integrations
+  - name: SecRecent
+    default: Recent runs
+  - name: HintRunning
+    default: Work a dispatcher owns right now. Red = running longer than its threshold, the process behind it is probably gone.
+  - name: EmptyRunning
+    default: Nothing is running.
+  - name: EmptyQueue
+    default: The queue is empty.
+  - name: EmptyWaiting
+    default: Nothing is waiting for input.
+  - name: EmptyRetry
+    default: No retry is pending.
+  - name: EmptyFailures
+    default: No unresolved failures.
+  - name: EmptyMail
+    default: No mail is waiting.
+  - name: EmptyRecent
+    default: Nothing finished recently.
+  - name: EmptyReport
+    default: Nothing to report.
+  - name: EmptySubscriptions
+    default: No subscription - inbound calendar changes arrive only through the pull task.
+  - name: HintQueue
+    default: "Waiting for a dispatcher: {0} due now, {1} deferred (a backoff or a scheduled second try)."
+  - name: HintWaiting
+    default: Steps whose input is not there yet. They are re-queued when the input arrives or by the 15-minute tick; rows of activities that have been finished are cancelled by that tick.
+  - name: HintWillRetry
+    default: Failed under the attempt cap. The engine tick (every 15 min) queues the next attempt {0} min after the failure - nothing to do unless it keeps coming back.
+  - name: HintNeedsPerson
+    default: "Failed in the last {0} days with no retry on its way: the attempt cap is reached, the activity was cancelled, the failure is older than {1} days, retrying cannot help, or the engine never retries this kind (commands, sync, evidence)."
+  - name: HintScheduled
+    default: The platform scheduler as the code mirrors it, with the last recorded run of each task.
+  - name: HintWebhooks
+    default: Inbound calls of the last {0} hours by source. 'In flight' rows are still on their initial state.
+  - name: HintMail
+    default: Queued {0} · sending {1} · failed {2} · sent today {3}. Cancel, send now and retry live on the mail queue list.
+  - name: HintCalendar
+    default: "Calendar sync (Microsoft 365 and Google): open pushes, the Graph subscriptions that deliver inbound Outlook changes, and the pull task above (PullCalendars)."
+  - name: HintErp
+    default: "The ERP targets: what each can do, when data last moved each way, what is linked, and what needs a person (last {0} days)."
+  - name: HintIntegrations
+    default: "Fireflies tokens (checked against the API, cached) and the webhook signature secrets: an empty secret means the webhook is accepted unverified."
+  - name: HintRecent
+    default: Finished in the last {0} hours, newest first, scheduled tasks excluded (see above).
+  - name: ErpNoTarget
+    default: No ERP target - create one in Settings › Modules › ERP (the address and the API key).
+  - name: Never
+    default: never
+  - name: Disabled
+    default: disabled
+  - name: Can
+    default: "can: {0}"
+  - name: BackPolling
+    default: every 5 minutes
+  - name: BackInvoiceWebhook
+    default: on its invoice webhook
+  - name: BackSendToCloseveo
+    default: on Send to Closeveo
+  - name: BackPush
+    default: on push
+  - name: AutoExport
+    default: automatic export on 7WON
+  - name: On
+    default: on
+  - name: Off
+    default: off
+  - name: ChangesFrom
+    default: "changes from {0}:"
+  - name: LastMoves
+    default: last export {0} · last read from {1} {2} · last push from {1} {3}
+  - name: TargetCounts
+    default: customers {0} · open orders {1} · running subscriptions {2} · price lists {3} · invoices {4} · recurring plans {5}
+  - name: QueuedExports
+    default: "exports or API steps in the queue: {0}"
+  - name: NothingNeedsPerson
+    default: Nothing needs a person.
+  - name: Refresh
+    default: Refresh
+  - name: PartDeferred
+    default: deferred
+  - name: Idle
+    default: idle - safe to redeploy
+  - name: PlannedOn
+    default: planned {0}
+  - name: PillSourceFinished
+    default: source is finished but not evaluated
+  - name: PillActivityFinished
+    default: activity is already finished
+  - name: RunningFor
+    default: running {0}
+  - name: Stale
+    default: stale
+  - name: DueIn
+    default: due in {0} ({1})
+  - name: AfterAttempts
+    default: after {0} attempt(s)
+  - name: QueuedFor
+    default: queued {0}
+  - name: WaitingSince
+    default: waiting since {0}
+  - name: Failed
+    default: failed
+  - name: Retried
+    default: retried
+  - name: RetryDue
+    default: retry due {0}
+  - name: RetryNextTick
+    default: retry due at the next tick
+  - name: NextRun
+    default: next {0}
+  - name: Running
+    default: running
+  - name: LastRun
+    default: last {0}
+  - name: NoWebhook
+    default: No webhook arrived in the last {0} hours.
+  - name: SubInFlight
+    default: In flight
+  - name: SubLastErrors
+    default: Last errors
+  - name: Ago
+    default: "{0} ago"
+  - name: SubOpenPushes
+    default: Open pushes to Outlook
+  - name: SubGraph
+    default: Graph subscriptions (inbound changes)
+  - name: FailedRenewals
+    default: failed renewals {0}
+  - name: CadAgent
+    default: every 5 min (:00 :05 ... :55) and at startup
+  - name: CadDailyMidnight
+    default: daily at 00:00 and at startup
+  - name: CadDaily3
+    default: daily at 03:00
+  - name: CadDaily5
+    default: daily at 05:00
+  - name: Cad5Min
+    default: every 5 min
+  - name: Cad15Min
+    default: every 15 min
+  - name: Cad30MinDay
+    default: every 30 min 7:00-19:30, hourly otherwise
+  - name: CadHourlyDay
+    default: hourly 7:00-19:30
+  - name: CadErpPull
+    default: every 5 min 7:00-19:30, hourly otherwise - fallback, idle unless a target has SyncFromErp
+  - name: CadDailyBusiness
+    default: daily, in business hours
+  - name: CadHourly
+    default: hourly
+  - name: CadDailyOff
+    default: daily, outside business hours
+  - name: CadAgentJob
+    default: "agent job {0}: {1}"
+  - name: ErrWebhooks
+    default: "The webhook history could not be read: {0}"
+  - name: ErrMail
+    default: "The mail queue could not be read: {0}"
+  - name: SubNotActive
+    default: not active - inbound calendar changes for this mailbox do not arrive
+  - name: SubExpired
+    default: expired - renew or recreate the subscription
+  - name: SubExpiresSoon
+    default: expires soon - renewal is due
+  - name: ErrGraph
+    default: "The Graph subscriptions could not be read: {0}"
+  - name: ErrErp
+    default: "The FlowERP status could not be read: {0}"
+  - name: ErrIntegrations
+    default: "The integration status could not be read: {0}"
+  - name: WarnNotScheduled
+    default: not in the platform scheduler
+  - name: WarnNoRun
+    default: no recorded run in the last 2 days
+  - name: WarnLastFailed
+    default: last run failed
+  - name: WarnSilent
+    default: last run {0} ago, expected within {1}
+  - name: DaysShort
+    default: "{0} d"
+  - name: IntUnreadable
+    default: unreadable
+  - name: IntNone
+    default: none
+  - name: IntNoFirefliesToken
+    default: No user carries a Fireflies token - recordings cannot be fetched.
+  - name: IntTokenChecked
+    default: checked against the Fireflies API (cached)
+  - name: IntTokenUserOff
+    default: valid; the user has Fireflies off
+  - name: IntTokenRejected
+    default: Fireflies rejects this token (expired or revoked) - renew it on the user's detail; the other tokens are tried as a fallback
+  - name: IntSignatureChecked
+    default: "{0} is checked; a missing or wrong signature answers 401 and writes a WebhookHistory row"
+  - name: IntNoSecret
+    default: no secret configured - accepted as before, one warning row per day in WebhookHistory (Feature {0})
+  - name: Attempt
+    default: attempt {0}

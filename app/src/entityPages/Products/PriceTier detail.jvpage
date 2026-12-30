@@ -1,0 +1,107 @@
+entity: PriceTier
+entityPage: Detail
+address: pricetier-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => ProductsUi.TierSubtitle(item)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Product detail
+        entity: (priceTier, db, ctx) => priceTier.Product
+        icon: ArrowLeft
+        label:
+          text: Product
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Product detail
+        entity: (priceTier, db, ctx) => priceTier.Product
+        label:
+          text: Delete
+        icon: Delete
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: PriceTier
+        sharedView: PriceTier view
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Price Items
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: PriceItem create
+                    openTarget: Modal
+                    label:
+                      text: New price item
+                    icon: Create
+                    parameters:
+                      PriceTier: (item, db, ctx) => item
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (priceTier, db, ctx) => Scope.PriceItems(db.PriceItemSet, db, ctx).Where(x => x.PriceTier == priceTier)
+                        entity: PriceItem
+                        columns:
+                          - type: Entity
+                            name: PriceItem
+                            label:
+                              text: Price Item
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: PriceItem detail
+                            openTarget: Modal
+                          - type: Text
+                            name: PriceItemType
+                            label:
+                              text: Price Item Type
+                            value: (priceItem, model, db, ctx) => priceItem.PriceItemType.Name
+                          - type: Decimal
+                            name: Price
+                            label:
+                              text: Price
+                            value: (priceItem, model, db, ctx) => priceItem.Price
+                          - type: Text
+                            name: Recurring
+                            label:
+                              text: Recurring
+                            value: "(priceItem, model, db, ctx) => priceItem.Recurring ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                            customSort: (priceItem, model, db, ctx) => priceItem.Recurring
+                          - type: Text
+                            name: Description
+                            label:
+                              text: Description
+                            value: (priceItem, model, db, ctx) => priceItem.Description
+                          - type: Long
+                            name: Count
+                            label:
+                              text: Count
+                            value: (priceItem, model, db, ctx) => priceItem.Count
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+accessCondition: (item, db, ctx) => Scope.PriceTiers(db.PriceTierSet, db, ctx).Any(x => x == item)
+modalWindowSize: Large

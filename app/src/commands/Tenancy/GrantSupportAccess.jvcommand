@@ -1,0 +1,26 @@
+title:
+  text: Grant support access
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, TenantSupport.GrantSupportAccess(db, ctx, model.Tenant, model.Hours, model.Reason));
+  }
+model:
+  attributes:
+    - type: Long
+      name: Hours
+      defaultLabel:
+        text: Hours (1-72)
+    - type: String
+      name: Reason
+      stringKind: Plain
+      defaultLabel:
+        text: Reason (the customer sees it)
+  references:
+    - type: DirectNullable
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant
+executeCondition: (model, db, ctx) => (Operator.Is(db, ctx)) && Scope.CanUse(db, ctx, model.Tenant)

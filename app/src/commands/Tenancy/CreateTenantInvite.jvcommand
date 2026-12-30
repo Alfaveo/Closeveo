@@ -1,0 +1,32 @@
+title:
+  text: Invite a person
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, TenantInvites.Create(db, ctx, model.Email, model.Name, model.Role, model.ClaimProfile));
+  }
+model:
+  attributes:
+    - type: String
+      name: Email
+      stringKind: Plain
+      defaultLabel:
+        text: E-mail
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Name
+    - type: String
+      name: ClaimProfile
+      stringKind: Plain
+      defaultLabel:
+        text: Claim profile (for the operator)
+  references:
+    - type: Codebook
+      name: Role
+      codebook: TenantRole
+      defaultLabel:
+        text: Access
+executeCondition: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.MembersManage)

@@ -1,0 +1,20 @@
+entity: DocumentRule
+entityPage: Create
+address: documentrule-create
+elements:
+  - type: PageHeader
+    title:
+      text: New rule
+    subtitle: '(rule, db, ctx) => rule.DocumentTemplate != null ? rule.DocumentTemplate.Name : ""'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: DocumentRule detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: DocumentRule
+        sharedView: DocumentRule view
+modalWindowSize: Small
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

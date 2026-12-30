@@ -1,0 +1,22 @@
+entity: Attachment
+entityPage: Create
+address: attachment-create
+elements:
+  - type: PageHeader
+    title:
+      text: New attachment
+    subtitle: (item, db, ctx) => DocumentsUi.AttachmentSubtitle(item)
+    visual:
+      type: Icon
+      icon: BlankFile
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Attachment detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Attachment
+        sharedView: Attachment view
+modalWindowSize: Small

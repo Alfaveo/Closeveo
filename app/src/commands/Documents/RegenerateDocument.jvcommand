@@ -1,0 +1,15 @@
+title:
+  text: Regenerate with AI
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var refusal = DocumentFill.Regenerate(db, model.Entity, null);
+      return new CommandResult(refusal == null, refusal ?? App.Translations.Documents.Regenerating);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: GeneratedDocument
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

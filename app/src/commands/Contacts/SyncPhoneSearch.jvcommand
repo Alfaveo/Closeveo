@@ -1,0 +1,16 @@
+title:
+  text: Sync the searchable phone of a contact
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      PhoneUtils.SyncSearch(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Contact
+      defaultLabel:
+        text: Entity

@@ -1,0 +1,29 @@
+id: ccb5d707-4cad-47bf-a7e9-5b0624a9405f
+displayName: Video Conference
+displayNamePlural: Video Conferences
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: edb3e19c-78ad-4c7c-9ef4-571025fb8e99
+    name: Name
+entries:
+  - id: c4e0fc0d-ac4c-422b-b02c-6bac61b254a9
+    code: AUTO
+    Name:
+      text: By the calendar (Teams / Google Meet)
+  - id: 477c2fe1-24e1-4cf4-a835-ca8a4ce9cd46
+    code: TEAMS
+    Name:
+      text: Microsoft Teams
+  - id: 56ee8087-1502-4c11-988b-bcec1d5b0489
+    code: MEET
+    Name:
+      text: Google Meet
+  - id: ead9e925-4ff9-4a75-9249-d6ebd8cf1396
+    code: ZOOM
+    Name:
+      text: Zoom
+  - id: 6554197f-fa3b-43f2-9e27-62a528bdb68a
+    code: NONE
+    Name:
+      text: No video conference

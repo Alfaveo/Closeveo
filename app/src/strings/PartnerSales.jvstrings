@@ -1,0 +1,17 @@
+translations:
+  - name: NoTerritory
+    default: No territory
+  - name: Summary
+    default: "{0} orders · {1} units · {2} ({3} – {4})"
+  - name: NoUnit
+    default: No unit
+  - name: GraphRevenueByMonth
+    default: Revenue by month
+  - name: GraphRevenueByTerritory
+    default: Revenue by territory
+  - name: GraphUnitsByProduct
+    default: Units by product
+  - name: GraphRevenueByPartner
+    default: Revenue by customer
+  - name: GraphServiceByProduct
+    default: Service calls by product

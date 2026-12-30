@@ -1,0 +1,23 @@
+entity: DealStageLog
+entityPage: Detail
+address: dealstagelog-detail
+elements:
+  - type: PageHeader
+    title: "(log, db, ctx) => log.Deal != null ? log.Deal.Name : log.Name"
+    subtitle: (log, db, ctx) => ObchodUi.DealStageLogSubtitle(log)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: DealStageLog list
+        icon: ArrowLeft
+        label:
+          text: All stage changes
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: DealStageLog
+        sharedView: DealStageLog view
+        enabled: false
+accessCondition: (item, db, ctx) => item.Deal != null && Scope.CanView(db, ctx, item.Deal)
+modalWindowSize: Small

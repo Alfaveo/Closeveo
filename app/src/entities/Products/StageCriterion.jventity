@@ -1,0 +1,84 @@
+id: 27eeb9df-7cc6-4596-985f-a1f5fe0f6530
+displayName:
+  text: Stage criterion
+displayNamePlural:
+  text: Stage criteria
+display: (item) => item.Name
+icon: Tasks
+createCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item.Product, item.Tenant)
+updateCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item, item.Product, item.Tenant)
+deleteCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item) && !db.DealCriterionSet.Any(x => x.StageCriterion == item)
+inherits:
+  - TimeStamp
+attributes:
+  - id: 25db83ad-e6c5-43e9-b6bb-f7a2cb729354
+    type: String
+    name: Key
+    stringKind: Plain
+    defaultLabel:
+      text: Key
+  - id: ba3528e5-389c-4ba2-8aff-f0677183138a
+    type: String
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: What we need to know
+  - id: effe1790-5754-46fd-825d-fa668c6f0781
+    type: String
+    name: Question
+    stringKind: Multiline
+    defaultLabel:
+      text: Script question
+  - id: f94e2228-af79-4fed-af1a-e2fe452a6594
+    type: Bool
+    name: Required
+    default: false
+    defaultLabel:
+      text: Required
+  - id: 88f30545-22da-41ab-892a-2e2718b9e417
+    type: Long
+    name: Order
+    default: 0
+    defaultLabel:
+      text: Order
+  - id: 8e814dea-13ea-47d1-b1a7-7324bb7725dd
+    type: Bool
+    name: Archived
+    default: false
+    defaultLabel:
+      text: Archived
+references:
+  - id: 178848d5-3015-4846-9c96-b9a66991bc6b
+    type: Direct
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - id: 27ae4e15-43f9-41a7-b005-21092403fd63
+    type: Codebook
+    name: DealStage
+    codebook: DealStage
+    defaultCodebookEntry: 1SCREENING
+    defaultLabel:
+      text: Deal stage
+  - id: 0f650812-a400-4560-8353-7ec9dfd683b1
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+businessEvents:
+  - command: StampKeyOfStageCriterion
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: Key
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+indexes:
+  - members:
+      - Tenant
+      - Product
+      - DealStage
+audit: {}

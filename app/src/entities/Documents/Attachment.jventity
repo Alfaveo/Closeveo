@@ -1,0 +1,77 @@
+id: 1a3d22e2-06ee-465b-bc0b-ee6e27d28019
+displayName:
+  text: Attachment
+displayNamePlural:
+  text: Attachments
+display: (item) => item.Name
+icon: BlankFile
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Deal, item.Activity, item.Analysis, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 9738873a-9420-426e-ba4b-4f616d6b4fce
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 9a1eb5f7-8f23-4e8a-b99e-0ea4a5bcc281
+    name: Description
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Description
+  - type: Document
+    id: 4da9c191-fffa-4810-ac41-ec669538b4f2
+    name: File
+    documentKind: General
+    defaultLabel:
+      text: File
+  - type: String
+    id: ccddc9f0-c1e2-450f-8e2f-e76965a501f5
+    name: ReadText
+    stringKind: Multiline
+    defaultLabel:
+      text: Read Text
+  - type: Long
+    id: 8256d8f0-110b-4415-8266-63e4125f13ab
+    name: ReadRevision
+    defaultLabel:
+      text: Read Revision
+references:
+  - type: DirectNullable
+    id: e91c2695-ae91-4dd5-a7ed-aef0371fbb5d
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - type: DirectNullable
+    id: 9e60948a-fe7f-4316-bc20-2fdb9bf5e0fb
+    name: Activity
+    entity: Activity
+    defaultLabel:
+      text: Activity
+  - type: DirectNullable
+    id: ebe02ebe-3652-4746-bf4e-c08118f66f4e
+    name: DocumentType
+    entity: DocumentType
+    defaultLabel:
+      text: Document Type
+  - type: DirectNullable
+    id: 76462a09-c32b-4a33-9653-8f3961288d37
+    name: Analysis
+    entity: ProcessAnalysis
+    defaultLabel:
+      text: Analysis
+  - type: Direct
+    id: 6e2e92b8-305e-4e04-8f99-d082054d39a4
+    name: Tenant
+    entity: Tenant
+businessEvents:
+  - command: OnNewFile
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit: {}

@@ -1,0 +1,27 @@
+entity: StageCriterion
+entityPage: Detail
+address: stage-criterion-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: '(item, db, ctx) => (item.Product != null ? item.Product.Name : "") + (item.DealStage != null ? " · " + item.DealStage.Name : "")'
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Product detail
+        entity: (item, db, ctx) => item.Product
+        icon: ArrowLeft
+        label:
+          text: Product
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: StageCriterion
+        sharedView: StageCriterion view
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

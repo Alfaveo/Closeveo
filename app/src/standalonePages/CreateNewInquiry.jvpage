@@ -1,0 +1,87 @@
+command: CreateNewInquiry
+elements:
+  - type: PageHeader
+    title:
+      text: New inquiry
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Create inquiry
+  - type: ColumnLayout
+    columns:
+      - - type: SectionHeader
+          title:
+            text: Inquiry
+        - type: Field
+          property: Name
+          validators:
+            - message:
+                text: Cannot be empty
+              severity: Error
+              when: (m, db, ctx) => !string.IsNullOrWhiteSpace(m.Name)
+        - type: Field
+          property: InquirySource
+          options: (model, db, ctx) => Scope.InquirySources(db.InquirySourceSet, db, ctx).Where(x => !x.Archived).OrderBy(x => x.Name)
+        - type: Field
+          property: SourceDetail
+        - type: Field
+          property: Product
+          options: (model, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+        - type: Field
+          property: Owner
+          options: (model, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+          value: (model, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)!
+          validators:
+            - message:
+                text: Cannot be empty
+              severity: Error
+              when: (m, db, ctx) => m.Owner != null
+        - type: Field
+          property: Note
+      - - type: SectionHeader
+          title:
+            text: Customer
+        - type: Field
+          property: Company
+          tooltip:
+            text: Leave empty to create a new company.
+          options: (model, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+        - type: Field
+          property: NewCompany
+          visible: (model, db, ctx) => model.Company == null
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: ICO
+                visible: (model, db, ctx) => model.Company == null
+            - - type: Field
+                property: VAT
+                visible: (model, db, ctx) => model.Company == null
+        - type: Field
+          property: Contact
+          tooltip:
+            text: Leave empty to create a new contact.
+          options: |-
+            (model, db, ctx) => model.Company != null
+                ? Scope.Contacts(db.ContactSet, db, ctx).Where(x => x == model.Contact || x.Company == model.Company)
+                : Scope.Contacts(db.ContactSet, db, ctx)
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: NewContact
+                visible: (model, db, ctx) => model.Contact == null
+            - - type: Field
+                property: Surname
+                visible: (model, db, ctx) => model.Contact == null
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Email
+                visible: (model, db, ctx) => model.Contact == null
+            - - type: Field
+                property: Phone
+                visible: (model, db, ctx) => model.Contact == null
+modalWindowSize: Large
+accessCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Company, model.Contact, model.Product, model.Owner, model.InquirySource)

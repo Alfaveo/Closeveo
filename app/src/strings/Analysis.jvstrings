@@ -1,0 +1,67 @@
+translations:
+  - name: AutopilotRowCarriesAnalysis
+    default: The autopilot row carries no analysis.
+  - name: AnalysisLongerExists
+    default: Analysis {0} no longer exists.
+  - name: UnknownAutopilotStep
+    default: Unknown autopilot step '{0}'.
+  - name: CompanyNeedsName
+    default: The company needs a name.
+  - name: RecordingHasFile
+    default: The recording '{0}' has no file.
+  - name: QuestionsQuestionsAnswersTabAnswer
+    default: The questions are in the Questions and answers tab. Answer them there.
+  - name: AnswerHasNoneBriefS
+    default: The answer has none of the brief's sections - nothing was written.
+  - name: BriefApprovedConfigurationProposalBuilt
+    default: The brief is approved. The configuration proposal is built from it.
+  - name: AnalysisCancelled
+    default: The analysis is cancelled.
+  - name: Analysis
+    default: No analysis.
+  - name: ConfigurationGeneratedApprovedBriefAnalysis
+    default: A configuration is generated from an approved brief - this analysis is {0}.
+  - name: AnalysisHasProductConfigure
+    default: The analysis has no product to configure.
+  - name: ConfigurationAnalysisBeingGeneratedAlready
+    default: The configuration of this analysis is being generated already - see its proposal.
+  - name: GeneratorRowCarriesProposal
+    default: The generator row carries no proposal.
+  - name: ProposalLongerExists
+    default: Proposal {0} no longer exists.
+  - name: FrameCouldGenerated
+    default: "The frame could not be generated: {0}"
+  - name: UnknownGeneratorStep
+    default: Unknown generator step '{0}'.
+  - name: ProposalHasAnalysis
+    default: The proposal has no analysis.
+  - name: ContentRowNamesRecord
+    default: The content row names no record ('{0}').
+  - name: UsableAnswer
+    default: no usable answer
+  - name: Product
+    default: No product.
+  - name: ReviewStillOpenFinishCancel
+    default: The review '{0}' is still open - finish or cancel it first (Analyses tab).
+  - name: ReviewCreatedOpenAnalysesTab
+    default: The review '{0}' is created - open it on the Analyses tab, ask the questions, write the brief.
+  - name: BriefLacks
+    default: "The brief lacks: {0}"
+  - name: BriefWritten
+    default: The brief is written. Read it, correct it if needed and approve it.
+  - name: BriefWrittenLacks
+    default: The brief is written, but it lacks {0}. Correct it or generate it again.
+  - name: GeneratorStarted
+    default: "The configuration is being generated: first the frame, then the scripts, prompts and documents one by one. It takes several minutes - the proposal on the Proposal tab shows how far it got."
+  - name: GeneratorNothing
+    default: the generator wrote no record that applies.
+  - name: GeneratedHeading
+    default: "Generated:"
+  - name: GeneratedFrame
+    default: "frame: {0} record(s)"
+  - name: BriefApprovedAt
+    default: Approved
+  - name: BriefApprovedBy
+    default: by {0}
+  - name: NoBriefYet
+    default: No brief yet. Attach the documents, write your notes, ask the AI for questions, answer them, then generate the brief.

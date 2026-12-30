@@ -1,0 +1,97 @@
+translations:
+  - name: RoleOf
+    default: role {0}
+  - name: Ico
+    default: Reg. no. {0}
+  - name: Inactive
+    default: inactive
+  - name: Active
+    default: active
+  - name: Account
+    default: account {0}
+  - name: Since
+    default: since {0}
+  - name: SharedRole
+    default: shared role
+  - name: ExpiresOn
+    default: expires {0}
+  - name: On
+    default: on
+  - name: Off
+    default: off
+  - name: LastUsed
+    default: last used {0}
+  - name: NeverUsed
+    default: not used yet
+  - name: RevokedOn
+    default: revoked {0}
+  - name: Revoked
+    default: revoked
+  - name: OwnerOf
+    default: owner {0}
+  - name: InquiryCount
+    default: "inquiries: {0}"
+  - name: StageOf
+    default: stage {0}
+  - name: Archived
+    default: archived
+  - name: DefaultFor
+    default: default for {0}
+  - name: BackupOf
+    default: "backup: {0}"
+  - name: Failed
+    default: failed
+  - name: Autopilot
+    default: autopilot
+  - name: ApprovedBy
+    default: approved by {0} {1}
+  - name: DecidedBy
+    default: decided by {0} {1}
+  - name: ProposalPreview
+    default: Preview
+  - name: ProposalApplied
+    default: Applied
+  - name: ProposalRejected
+    default: Rejected
+  - name: ProposalStale
+    default: Out of date
+  - name: ProposalFailed
+    default: Failed
+  - name: VersionTitle
+    default: Version {0}
+  - name: SourceOf
+    default: source {0}
+  - name: AdapterOf
+    default: adapter {0}
+  - name: SyncedOn
+    default: synced {0}
+  - name: ReceivedOn
+    default: received {0}
+  - name: ValidUntil
+    default: valid until {0}
+  - name: RenewedOn
+    default: renewed {0}
+  - name: RenewalFailures
+    default: "failed renewals: {0}"
+  - name: DeleteUserQuestion
+    default: Delete the user {0}? They lose access to the application.
+  - name: DeleteRecordQuestion
+    default: Delete {0}?
+  - name: DeletePromptQuestion
+    default: Delete the prompt? The steps that use it lose it.
+  - name: TenantsOff
+    default: Tenants are not switched on yet.
+  - name: Tokens
+    default: tokens
+  - name: Days
+    default: days
+  - name: WorkDays
+    default: "You work: {0}."
+  - name: EveryDay
+    default: every day
+  - name: WorkNoDay
+    default: Every day is a day off – no day is left for planned activities.
+  - name: CallsAnyTime
+    default: Calls are planned at any time of the day.
+  - name: CallsBetween
+    default: Calls are planned between {0} and {1} h.

@@ -1,0 +1,17 @@
+title:
+  text: Take over
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var who = db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User);
+      AiOwnership.Release(db, model.Entity, "taken over by " + (who?.Name ?? "the rep"));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

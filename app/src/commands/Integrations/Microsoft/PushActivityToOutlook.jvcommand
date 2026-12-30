@@ -1,0 +1,24 @@
+title:
+  text: Send to calendar
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = model.Entity;
+
+      var result = EngineQueue.Track(db, EngineQueue.KindSync, EngineQueue.CmdCalendarPush, () => CalendarSync.Push(db, activity, ctx.User), activity, succeeded: r => r.Success, describe: r => r.Message);
+
+      if (!result.Success)
+          App.Log.Warning($"Send to calendar '{activity.Name}' did not happen: {result.Message}");
+      else
+          App.Log.Info($"Send to calendar '{activity.Name}': {result.Message}");
+
+      return new CommandResult(result.Success, result.Success ? "" : result.Message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

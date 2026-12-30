@@ -1,0 +1,51 @@
+address: apitoken-list
+elements:
+  - type: PageHeader
+    title:
+      text: Api Tokens
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.Tokens(db.ApiTokenSet, db, ctx)
+    entity: ApiToken
+    defaultSortColumn: Token
+    columns:
+      - type: Entity
+        name: Token
+        label:
+          text: Token
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: ApiToken detail
+      - type: Text
+        name: Tenant
+        label:
+          text: Tenant
+        value: (apiToken, model, db, ctx) => apiToken.Tenant.Code
+      - type: Text
+        name: Prefix
+        label:
+          text: Prefix
+        value: (apiToken, model, db, ctx) => apiToken.Prefix
+      - type: Text
+        name: Type
+        label:
+          text: Type
+        value: (apiToken, model, db, ctx) => apiToken.Type.Name
+      - type: Text
+        name: Active
+        label:
+          text: Active
+        value: "(apiToken, model, db, ctx) => apiToken.Active ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.Revoked"
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+accessCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage)
+modalWindowSize: Small

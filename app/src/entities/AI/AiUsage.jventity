@@ -1,0 +1,129 @@
+id: 7dd4769c-bfe0-4c6e-8653-d297c467e0ee
+displayName:
+  text: Ai Usage
+displayNamePlural:
+  text: Ai Usages
+display: (item) => item.Model + " " + item.Source
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Activity, item.Deal, item.DefaultActivity, item.Product, item.AppUser, item.Tenant, item.Document)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 6155aa4b-8bfd-4cc4-b65f-e3981fba14d3
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 2562de9e-df86-42ed-81cd-f64ae5523b8a
+    name: ActivityType
+    stringKind: Plain
+    defaultLabel:
+      text: Activity Type
+  - type: Bool
+    id: 668469e2-0fa4-43a2-91c6-a84e054f67c4
+    name: CostKnown
+    defaultLabel:
+      text: Cost Known
+  - type: Decimal
+    id: b536bc6c-1823-409e-88a5-87bda528db21
+    name: CostUsd
+    defaultLabel:
+      text: Cost Usd
+  - type: Long
+    id: 0d0c587a-48d0-4e8b-b941-f3869e3fc280
+    name: DurationMs
+    defaultLabel:
+      text: Duration Ms
+  - type: Bool
+    id: 6c852066-7be6-4c4f-b394-8577a318e6cf
+    name: Failed
+    defaultLabel:
+      text: Failed
+  - type: String
+    id: 8aead817-3b10-4be3-9c79-c5f699db1518
+    name: GatewayCallId
+    stringKind: Plain
+    defaultLabel:
+      text: Gateway Call Id
+  - type: Long
+    id: 0ec41331-1d49-4f62-b9e6-e3e8a41f04bc
+    name: InputTokens
+    defaultLabel:
+      text: Input Tokens
+  - type: String
+    id: 0c8f4651-6044-4e2c-91db-2a3188028d2b
+    name: Model
+    stringKind: Plain
+    defaultLabel:
+      text: Model
+  - type: String
+    id: d33bf2c0-5d1a-4af4-a1eb-33beb1f2c25b
+    name: Operation
+    stringKind: Plain
+    defaultLabel:
+      text: Operation
+  - type: Long
+    id: 02f318d3-6005-4948-8838-6bc2132d0145
+    name: OutputTokens
+    defaultLabel:
+      text: Output Tokens
+  - type: String
+    id: a65f95f4-3923-4fb6-952b-579b519f063d
+    name: Provider
+    stringKind: Plain
+    defaultLabel:
+      text: Provider
+  - type: Long
+    id: aa1023f9-13f1-47e8-a622-4b9e2bccd480
+    name: ReasoningTokens
+    defaultLabel:
+      text: Reasoning Tokens
+  - type: String
+    id: bbc8c7ab-a1e2-4390-b2db-909dba465a4f
+    name: Source
+    stringKind: Plain
+    defaultLabel:
+      text: Source
+references:
+  - type: DirectNullable
+    id: 44123e06-a183-4906-a6d9-9124b4bd48cc
+    name: Activity
+    entity: Activity
+    defaultLabel:
+      text: Activity
+  - type: DirectNullable
+    id: 7122b7d7-2bd1-4f57-8a99-604802d8fb6e
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - type: DirectNullable
+    id: 389144b1-178a-459c-9ee0-f7f25e2d8656
+    name: DefaultActivity
+    entity: DefaultActivity
+    defaultLabel:
+      text: Default Activity
+  - type: DirectNullable
+    id: 798d3506-9571-4b72-9a80-d265324932bd
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: DirectNullable
+    id: 9eb3f7ed-cc4c-425b-adcf-c0981bf64eeb
+    name: AppUser
+    entity: AppUser
+    defaultLabel:
+      text: App user
+  - type: Direct
+    id: 7fcc006e-ad8b-4c1f-9738-60bde88d07e0
+    name: Tenant
+    entity: Tenant
+  - id: fc537294-3787-43b1-b791-a40b9c4e605d
+    type: DirectNullable
+    name: Document
+    entity: GeneratedDocument
+    defaultLabel:
+      text: Document

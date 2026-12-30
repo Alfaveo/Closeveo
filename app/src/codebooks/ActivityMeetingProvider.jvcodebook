@@ -1,0 +1,28 @@
+id: 1a2c2930-e7d4-41fa-8764-179c578d85d0
+displayName: Activity Meeting Provider
+displayNamePlural: Activity Meeting Providers
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: d55d17df-b147-4934-9f9b-cac905231e59
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: 2013d8d4-bf43-4df2-b0f5-e2a9a9de8492
+    code: Microsoft
+    Name:
+      text: Microsoft
+  - id: 431ee762-015a-4385-8957-d37b37ca253f
+    code: Google
+    Name:
+      text: Google
+  - id: c2642742-a1d1-4594-bc7a-f4e11edd81a3
+    code: Other
+    Name:
+      text: Other
+  - id: 92c6ffab-e733-4f8f-862b-57d364f64ccc
+    code: None
+    Name:
+      text: None

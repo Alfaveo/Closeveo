@@ -1,0 +1,20 @@
+title:
+  text: Resume
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Deal == null || !model.Deal.Paused)
+          return new CommandResult(true, App.Translations.Pause.NotPaused);
+      DealPause.Resume(model.Deal);
+      db.SaveChanges();
+      return new CommandResult(true, App.Translations.Pause.Resumed);
+  }
+model:
+  references:
+    - type: Direct
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Deal
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Deal) && (model.Deal == null || Scope.CanViewDeal(db, ctx, model.Deal))

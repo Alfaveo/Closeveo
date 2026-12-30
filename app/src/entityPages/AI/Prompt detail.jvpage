@@ -1,0 +1,59 @@
+entity: PromptSetting
+entityPage: Detail
+address: prompt-detail
+elements:
+  - type: PageHeader
+    title: (promptSetting, db, ctx) => promptSetting.Name
+    subtitle: (promptSetting, db, ctx) => SettingsUi.PromptSubtitle(promptSetting)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (promptSetting, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Settings
+        label:
+          text: Delete
+        confirmationQuestion: (promptSetting, db, ctx) => App.Translations.SettingsUi.DeletePromptQuestion
+        icon: Delete
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: PromptSetting
+        sharedView: Assessment view
+      - type: SectionHeader
+        title:
+          text: Used by steps
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 15
+        dataSource: (promptSetting, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx).Where(x => x.InputPrompt == promptSetting || x.OutputPrompt == promptSetting)
+        entity: DefaultActivity
+        columns:
+          - type: Entity
+            name: DefaultActivity
+            label:
+              text: Step
+            value: (item, model, db, ctx) => item
+            display: (item, model, db, ctx) => item.Name
+            detailPage: Default Activity detail
+        filtersView:
+          elements:
+            - type: Stack
+        density: Comfortable
+        editMode: FocusToEdit
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanView(db, ctx, item)
+modalWindowSize: Large

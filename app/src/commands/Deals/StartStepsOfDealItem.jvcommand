@@ -1,0 +1,19 @@
+title:
+  text: Start the steps of a product added to a deal
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var item = model.Entity;
+      if (item == null || !Access.MayWrite(ctx, db) || !Scope.CanUse(db, ctx, item))
+          return;
+      DealSteps.OnItemAdded(db, item);
+      DealSteps.OnItemRemoved(db, item.Deal);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: DealItem
+      defaultLabel:
+        text: Entity

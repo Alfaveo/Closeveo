@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: GoogleOAuthCallback
+    endpointName: v1/google/oauth-callback
+    command: GoogleOAuthCallback
+    authentication: Custom
+    allowedUsers:
+      - Microsoft
+    customAuthentication: Google OAuth
+    modelMapping: MapBodyText
+    modelMappingAttribute: Payload

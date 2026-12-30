@@ -1,0 +1,16 @@
+entity: PriceTier
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+        - type: Field
+          property: DeliveredIn
+          visible: (tier, db, ctx) => ModulesUi.HasErp(db, ctx)
+          tooltip:
+            text: Overrides the product for deals on this tier; By parent product = the product's.
+      - - type: Field
+          property: Product
+          options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+        - type: Field
+          property: Order

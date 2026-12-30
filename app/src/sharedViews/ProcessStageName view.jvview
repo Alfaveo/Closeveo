@@ -1,0 +1,12 @@
+entity: ProcessStageName
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: DealStage
+          tooltip:
+            text: The stage of the deal (its probability, won and lost stay as they are).
+      - - type: Field
+          property: Label
+          tooltip:
+            text: How the stage is called in this process (in the kanban, the deal's header, lists and reports).

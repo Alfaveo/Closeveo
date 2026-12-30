@@ -1,0 +1,28 @@
+title:
+  text: Hourly Agent
+resultType: Any
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      HourlyAgentJobs.Run(db, ctx);
+      return new CommandResult(true, App.Translations.Engine.HourlyAgentFinished);
+  }
+scheduledTasks:
+  - technicalUser: System
+    runOnStart: true
+    scheduleType: Hourly
+    scheduledMinutes:
+      - 0
+      - 5
+      - 10
+      - 15
+      - 20
+      - 25
+      - 30
+      - 35
+      - 40
+      - 45
+      - 50
+      - 55

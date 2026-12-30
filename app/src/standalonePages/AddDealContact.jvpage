@@ -1,0 +1,23 @@
+command: AddDealContact
+elements:
+  - type: PageHeader
+    title:
+      text: Add a contact to the deal
+    subtitle: (model, db, ctx) => FormsUi.DealSubtitle(db, ctx, model.Deal)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Add
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Contact
+        tooltip:
+          text: Contacts of the deal's company that are not on the deal yet.
+        options: (model, db, ctx) => DealContacts.Addable(db, ctx, model.Deal)
+      - type: Text
+        content: "(model, db, ctx) => model.Deal != null && Scope.CanView(db, ctx, model.Deal) && model.Deal.Company == null ? App.Translations.Contacts.AddableNoCompany : App.Translations.Contacts.AddableNone"
+        visible: (model, db, ctx) => !DealContacts.Addable(db, ctx, model.Deal).Any()
+modalWindowSize: Small

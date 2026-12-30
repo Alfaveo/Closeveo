@@ -1,0 +1,91 @@
+id: 4e55e43e-e2b5-42c0-be8a-117a5fbfe331
+displayName:
+  text: Configuration proposal
+displayNamePlural:
+  text: Configuration proposals
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Product, item.Chat, item.BaseVersion, item.AppliedVersion, item.DecidedBy, item.Analysis)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: df3c58a3-331f-4434-8013-c3b3cb322b42
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 27653ddd-6b3d-463f-ac65-7e1e090b0ba2
+    name: Status
+    stringKind: Plain
+    defaultLabel:
+      text: Status
+  - type: String
+    id: 4fc39d64-3cca-4f18-86d4-bf63e9224078
+    name: BaseHash
+    stringKind: Plain
+    defaultLabel:
+      text: Base hash
+  - type: String
+    id: 2ec875a5-4837-470b-8a6b-9309bb8f9f12
+    name: Message
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Message
+  - type: String
+    id: e54a089b-f5e6-49f2-be2b-8bc6e25baeae
+    name: Changes
+    stringKind: Multiline
+    defaultLabel:
+      text: Changes
+  - type: String
+    id: 5ca90e11-9fa6-44db-8192-7b02e9bb202f
+    name: Error
+    stringKind: Multiline
+    defaultLabel:
+      text: Error
+  - type: DateTime
+    id: 9c2e06ae-202b-49ff-b2ed-dc0b0b2ad39c
+    name: DecidedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Decided at
+references:
+  - type: Direct
+    id: ff5f8125-365d-44fd-ae95-37dfcad32b36
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: DirectNullable
+    id: f5b4a1b9-ffe4-498f-8d75-c279fd6008d2
+    name: Chat
+    entity: ProductChat
+    defaultLabel:
+      text: Chat
+  - type: DirectNullable
+    id: 5a15404e-dd70-4476-8a1d-e107892e05b7
+    name: BaseVersion
+    entity: ConfigurationVersion
+    defaultLabel:
+      text: Base version
+  - type: DirectNullable
+    id: fe2a6b81-6f8f-4ff4-9b4d-edf8fa4befbd
+    name: AppliedVersion
+    entity: ConfigurationVersion
+    defaultLabel:
+      text: Applied version
+  - type: DirectNullable
+    id: f7e1a771-d51a-4d0b-a99f-721b44b4a27c
+    name: DecidedBy
+    entity: AppUser
+    defaultLabel:
+      text: Decided by
+  - type: DirectNullable
+    id: 6ac16b6b-89ab-41a1-bd2b-64d626dadafa
+    name: Analysis
+    entity: ProcessAnalysis
+    defaultLabel:
+      text: Analysis

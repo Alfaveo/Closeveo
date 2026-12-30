@@ -1,0 +1,267 @@
+model:
+  attributes:
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From
+    - type: DateTime
+      name: To
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: To
+  references:
+    - type: EntityManyToMany
+      name: Territories
+      entity: Territory
+      defaultLabel:
+        text: Territories
+    - type: EntityManyToMany
+      name: Partners
+      entity: Company
+      defaultLabel:
+        text: Customers
+    - type: EntityManyToMany
+      name: Items
+      entity: Product
+      defaultLabel:
+        text: Products
+address: standalone/sales-from-orders
+elements:
+  - type: PageHeader
+    title:
+      text: Sales from orders
+    visual:
+      type: Icon
+      icon: Analytics
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: From
+          - - type: Field
+              property: To
+          - - type: Field
+              property: Territories
+              options: (m, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: Partners
+              options: (m, db, ctx) => PartnerSales.Customers(db, ctx, null).AsQueryable().OrderBy(x => x.Name)
+          - - type: Field
+              property: Items
+              options: (m, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+      - type: TabContainer
+        margin:
+          top: Md
+        tabs:
+          - label:
+              text: Overview
+            icon: Analytics
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Revenue
+                          value: (m, db, ctx) => PartnerSales.TotalRevenue(db, ctx, m.From, m.To, m.Territories, m.Partners, m.Items)
+                          display: (m, db, ctx) => PartnerSales.TotalRevenue(db, ctx, m.From, m.To, m.Territories, m.Partners, m.Items).ToString("N0")
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Units
+                          value: (m, db, ctx) => PartnerSales.TotalUnits(db, ctx, m.From, m.To, m.Territories, m.Partners, m.Items)
+                          display: (m, db, ctx) => PartnerSales.TotalUnits(db, ctx, m.From, m.To, m.Territories, m.Partners, m.Items).ToString("#,##0.##")
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Orders
+                          value: (m, db, ctx) => PartnerSales.TotalOrders(db, ctx, m.From, m.To, m.Territories, m.Partners, m.Items)
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Customers with orders
+                          value: (m, db, ctx) => PartnerSales.ActivePartners(db, ctx, m.From, m.To, m.Territories, m.Partners, m.Items)
+              - type: HtmlBox
+                htmlContent: (m, db, ctx) => PartnerSalesHtml.Render(db, ctx, m.From, m.To, m.Territories, m.Partners, m.Items)
+                stylesheet: (m, db, ctx) => PartnerSalesHtml.Css()
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                label:
+                  text: Customer ranking
+                margin:
+                  top: Lg
+                dataSource: (m, db, ctx) => PartnerSales.Ranked(db, ctx, m.From, m.To, m.Territories, m.Partners, m.Items).ToList().AsQueryable()
+                displayMode: Compact
+                pageSize: 15
+                entity: Company
+                defaultSortColumn: Revenue
+                defaultSortDirection: Desc
+                columns:
+                  - type: Entity
+                    name: Partner
+                    label:
+                      text: Customer
+                    value: (c, m, db, ctx) => c
+                    display: (c, m, db, ctx) => c.Name
+                    detailPage: Company detail
+                  - type: Text
+                    name: Territories
+                    label:
+                      text: Territories
+                    value: (c, m, db, ctx) => string.Join(", ", c.Territories.Select(t => t.Name))
+                    sortable: false
+                  - type: Decimal
+                    name: Revenue
+                    label:
+                      text: Revenue
+                    value: (c, m, db, ctx) => PartnerSales.PartnerRevenue(db, ctx, c, m.From, m.To, m.Territories, m.Items)
+                    display: (c, m, db, ctx) => PartnerSales.PartnerRevenue(db, ctx, c, m.From, m.To, m.Territories, m.Items).ToString("N0")
+                    summaryType: Sum
+                  - type: Decimal
+                    name: Units
+                    label:
+                      text: Units
+                    value: (c, m, db, ctx) => PartnerSales.PartnerUnits(db, ctx, c, m.From, m.To, m.Territories, m.Items)
+                    display: (c, m, db, ctx) => PartnerSales.PartnerUnits(db, ctx, c, m.From, m.To, m.Territories, m.Items).ToString("#,##0.##")
+                    summaryType: Sum
+                    summaryDisplay: (value) => value.ToString("#,##0.##")
+                  - type: Long
+                    name: Orders
+                    label:
+                      text: Orders
+                    value: (c, m, db, ctx) => PartnerSales.PartnerOrders(db, ctx, c, m.From, m.To, m.Territories, m.Items)
+                    summaryType: Sum
+                  - type: Long
+                    name: Services
+                    label:
+                      text: Service calls
+                    value: (c, m, db, ctx) => PartnerSales.PartnerServices(db, ctx, c, m.From, m.To, m.Territories, m.Items)
+                    summaryType: Sum
+                density: Comfortable
+          - label:
+              text: Customers
+            icon: UserCircle
+            visible: (m, db, ctx) => Retention.Enabled(db, ctx)
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Customers gained
+                          value: (m, db, ctx) => Retention.ChangesOf(db, ctx, m.From, m.To, m.Territories, m.Partners).GainedTotal
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Customers lost
+                          value: (m, db, ctx) => Retention.ChangesOf(db, ctx, m.From, m.To, m.Territories, m.Partners).LostTotal
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      height: 7.5rem
+                      elements:
+                        - type: Statistic
+                          label: (m, db, ctx) => SalesReport.MoneyLabel("Revenue of the lost before they left", "Revenue of the lost before they left", Retention.ChangesOf(db, ctx, m.From, m.To, m.Territories, m.Partners).LostCurrency)
+                          value: (m, db, ctx) => Retention.ChangesOf(db, ctx, m.From, m.To, m.Territories, m.Partners).LostValue
+                          display: (m, db, ctx) => SalesReport.MoneyTotal(Retention.ChangesOf(db, ctx, m.From, m.To, m.Territories, m.Partners).LostValue)
+              - type: HtmlBox
+                htmlContent: (m, db, ctx) => PartnerSalesHtml.Customers(db, ctx, m.From, m.To, m.Territories, m.Partners)
+                stylesheet: (m, db, ctx) => PartnerSalesHtml.Css()
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                label:
+                  text: Lost customers
+                margin:
+                  top: Lg
+                entity: Company
+                dataSource: (m, db, ctx) => Retention.LostCompanies(db, ctx, m.From, m.To, m.Territories, m.Partners).ToList().AsQueryable()
+                visible: (m, db, ctx) => Retention.ChangesOf(db, ctx, m.From, m.To, m.Territories, m.Partners).LostTotal > 0
+                pageSize: 15
+                displayMode: Compact
+                density: Comfortable
+                columns:
+                  - type: Entity
+                    name: Company
+                    label:
+                      text: Company
+                    value: (c, m, db, ctx) => c
+                    display: (c, m, db, ctx) => c.Name
+                    detailPage: Company detail
+                  - type: Text
+                    name: LastOrder
+                    label:
+                      text: Last order
+                    value: (c, m, db, ctx) => Retention.Of(db, ctx, c.Id).LastOrder.ToString("d.M.yyyy")
+                    customSort: (c, m, db, ctx) => Retention.Of(db, ctx, c.Id).LastOrder
+                  - type: Long
+                    name: DaysSince
+                    label:
+                      text: Days without an order
+                    value: (c, m, db, ctx) => (long)(DateTime.Today - Retention.Of(db, ctx, c.Id).LastOrder).TotalDays
+                  - type: Decimal
+                    name: ValueBefore
+                    label:
+                      text: Ordered in the 12 months before stopping
+                    value: (c, m, db, ctx) => Retention.Of(db, ctx, c.Id).ValueBeforeStop
+                    display: (c, m, db, ctx) => Retention.ValueText(Retention.Of(db, ctx, c.Id))
+                    summaryType: Sum
+                  - type: Text
+                    name: Salesperson
+                    label:
+                      text: Salesperson
+                    value: (c, m, db, ctx) => Retention.Of(db, ctx, c.Id).SalespersonName
+              - type: Text
+                margin:
+                  top: Lg
+                visible: (m, db, ctx) => Retention.ChangesOf(db, ctx, m.From, m.To, m.Territories, m.Partners).LostTotal == 0
+                content:
+                  text: No customer left in the period.
+accessCondition: (model, db, ctx) => (TenantAdmin.HasTenant(db, ctx) && Access.Can(ctx, db, Permission.ReportsView) && SalesOrders.Enabled(db, ctx)) && Scope.CanUse(db, ctx, model.Territories.Cast<object>().Concat(model.Partners).Concat(model.Items).ToArray())

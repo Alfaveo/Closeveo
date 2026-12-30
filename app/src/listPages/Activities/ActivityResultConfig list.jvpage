@@ -1,0 +1,93 @@
+address: activityresultconfig-list
+elements:
+  - type: PageHeader
+    title:
+      text: Activity Rules
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.StepRules(db.ActivityRulesSet, db, ctx)
+    entity: ActivityRules
+    columns:
+      - type: Entity
+        name: ActivityState
+        label:
+          text: Activity State
+        value: (activityRules, model, db, ctx) => activityRules
+        display: (item, model, db, ctx) => item.ActivityState.Name
+        detailPage: ActivityResultConfig detail
+      - type: Entity
+        name: DefaultActivity
+        label:
+          text: Default Activity
+        value: (activityRules, model, db, ctx) => activityRules.DefaultActivity
+        display: (activityRules, model, db, ctx) => activityRules.DefaultActivity.Name
+        detailPage: Default Activity detail
+      - type: Text
+        name: MoveToNextStage
+        label:
+          text: Move To Next Stage
+        value: (activityRules, model, db, ctx) => activityRules.MoveToNextStage.Name
+      - type: Text
+        name: NextActivities
+        label:
+          text: Next Activities
+        value: (activityRules, model, db, ctx) => string.Join(", ", activityRules.NextActivities.Select((item) => item.Name))
+        customSort: (activityRules, model, db, ctx) => activityRules.NextActivities.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+      - type: Text
+        name: NextTemplates
+        label:
+          text: Next documents
+        value: (activityRules, model, db, ctx) => string.Join(", ", activityRules.NextTemplates.Select((item) => item.Name))
+        customSort: (activityRules, model, db, ctx) => activityRules.NextTemplates.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+    filters:
+      - name: ActivityState
+        label:
+          text: Activity State
+        constraint: AnyOf
+        value: (activityRules) => activityRules.ActivityState
+      - name: DefaultActivity
+        label:
+          text: Default Activity
+        constraint: AnyOf
+        value: (activityRules) => activityRules.DefaultActivity
+      - name: MoveToNextStage
+        label:
+          text: Move To Next Stage
+        constraint: AnyOf
+        value: (activityRules) => activityRules.MoveToNextStage
+      - name: NextActivities
+        label:
+          text: Next Activities
+        constraint: AnyOf
+        value: (activityRules) => activityRules.NextActivities
+      - name: NextTemplates
+        label:
+          text: Next documents
+        constraint: AnyOf
+        value: (activityRules) => activityRules.NextTemplates
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: ActivityState
+            - - type: Field
+                property: DefaultActivity
+                options: (filter, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx)
+            - - type: Field
+                property: MoveToNextStage
+            - - type: Field
+                property: NextActivities
+                options: (filter, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx)
+            - - type: Field
+                property: NextTemplates
+                options: (filter, db, ctx) => Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx)
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 100
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

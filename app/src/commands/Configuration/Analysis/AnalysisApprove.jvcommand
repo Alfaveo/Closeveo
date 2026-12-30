@@ -1,0 +1,16 @@
+title:
+  text: Approve brief
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return AnalysisUtils.Approve(db, model.Entity, ctx);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ProcessAnalysis
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

@@ -1,0 +1,31 @@
+id: 7afde876-80cf-4a93-a6bc-31b754088a65
+displayName:
+  text: Stage name in the process
+displayNamePlural:
+  text: Stage names in the process
+display: (item) => item.Label
+icon: Tag
+createCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item.Product)
+updateCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item.Product)
+deleteCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item.Product)
+attributes:
+  - id: 7f761bc4-bb97-4925-80b0-549057eb49dc
+    type: String
+    name: Label
+    defaultLabel:
+      text: Name in this process
+references:
+  - id: 7d3e787d-1ee3-4c82-98ee-3e6029f46fa6
+    type: Direct
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Process
+  - id: 30c2bdd4-548b-475f-8bd0-724d5a2c8cb7
+    type: Codebook
+    name: DealStage
+    codebook: DealStage
+    defaultCodebookEntry: 1SCREENING
+    defaultLabel:
+      text: Deal stage
+audit: {}

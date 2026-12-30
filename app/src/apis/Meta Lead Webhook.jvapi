@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Meta Lead Webhook
+    endpointName: meta-lead-webhook
+    command: MetaLeadWebhook
+    authentication: Custom
+    allowedUsers:
+      - Public
+    customAuthentication: Meta lead webhook (signed)
+    modelMapping: MapBodyText
+    modelMappingAttribute: Payload

@@ -1,0 +1,767 @@
+translations:
+  - name: FirefliesNoToken
+    default: No Fireflies token is configured
+  - name: FirefliesEmptyTranscripts
+    default: Fireflies API returned null or empty transcripts
+  - name: FirefliesApiError
+    default: "Fireflies API error: {0}"
+  - name: FirefliesAudioNotReady
+    default: Fireflies audio is not ready yet ({0}); queued for a retry in {1} s.
+  - name: FirefliesAudioError
+    default: "Fireflies audio import error: {0}"
+  - name: GoogleConnectOnlySelf
+    default: Only the user themselves or an administrator can connect the Google calendar.
+  - name: GoogleNotConfigured
+    default: "Google Calendar is not switched on or not configured on this instance (feature Google Calendar: Client ID, Client secret)."
+  - name: MicrosoftCalendarConnectedFirst
+    default: The Microsoft 365 calendar is connected. Disconnect it first - one calendar per user.
+  - name: GoogleDisconnectOnlySelf
+    default: Only the user themselves or an administrator can disconnect the Google calendar.
+  - name: GoogleDisconnected
+    default: Google calendar disconnected ({0}).
+  - name: PastedStateInvalid
+    default: The pasted address carries no valid state (it expires 10 minutes after the Connect click). Click Connect {0} again and paste the new address.
+  - name: StateUnknownUser
+    default: The state points at an unknown user.
+  - name: StartedByAnotherUser
+    default: This connection was started by another user.
+  - name: ConnectionRefused
+    default: "{0} refused the connection: {1} - {2}"
+  - name: CallbackInvalid
+    default: Invalid or expired request. Start again with the Connect {0} button in the CRM.
+  - name: CallbackUnknownUser
+    default: Unknown user. Start again with the Connect {0} button in the CRM.
+  - name: MicrosoftConnectOnlySelf
+    default: Only the user themselves or an administrator can connect the Microsoft calendar.
+  - name: MicrosoftNotConfigured
+    default: Microsoft 365 is not configured (Settings › Modules › Microsoft 365 – Azure tenant, Client ID, Client secret).
+  - name: GoogleCalendarConnectedFirst
+    default: The Google calendar is connected. Disconnect it first - one calendar per user.
+  - name: MicrosoftDisconnectOnlySelf
+    default: Only the user themselves or an administrator can disconnect the Microsoft calendar.
+  - name: MicrosoftDisconnected
+    default: Microsoft calendar disconnected ({0} subscription(s) closed).
+  - name: ZoomConnectOnlySelf
+    default: Only the user themselves or an administrator can connect Zoom.
+  - name: ZoomNotConfigured
+    default: "Zoom is not switched on or not configured on this instance (feature Zoom: Client ID, Client secret)."
+  - name: ZoomDisconnectOnlySelf
+    default: Only the user themselves or an administrator can disconnect Zoom.
+  - name: ZoomDisconnected
+    default: Zoom disconnected ({0}).
+  - name: MissingFirefliesToken
+    default: Missing Fireflies token
+  - name: ActivityFound
+    default: Activity not found
+  - name: ActivitySet
+    default: Activity is not set
+  - name: FirefliesIdSet
+    default: Fireflies id is not set
+  - name: FirefliesApiReturnedNullEmpty
+    default: Fireflies API returned null or empty transcripts
+  - name: FirefliesHasSummaryMeetingYet
+    default: Fireflies has no summary for this meeting yet
+  - name: ActivityLongerExists
+    default: Activity no longer exists
+  - name: CalendarReturnedResult
+    default: The calendar returned no result.
+  - name: UnknownUser
+    default: Unknown user.
+  - name: GoogleReturnedAuthorizationCode
+    default: Google returned no authorization code.
+  - name: GooglecalendarConfiguredClientidClientsecret
+    default: GoogleCalendar is not configured (ClientId, ClientSecret).
+  - name: GoogleRefusedAuthorizationCode
+    default: "Google refused the authorization code: {0}"
+  - name: GoogleDidGrantAccessCalendar
+    default: Google did not grant access to the calendar. Connect again and leave the calendar permission ticked.
+  - name: GoogleDidSayWhichAccount
+    default: Google did not say which account was connected (no e-mail in the answer). Connect again.
+  - name: MicrosoftReturnedAuthorizationCode
+    default: Microsoft returned no authorization code.
+  - name: MicrosoftinternalappConfiguredTenantidClientidClientsecret
+    default: Microsoft 365 is not configured (Settings › Modules › Microsoft 365 – Azure tenant, Client ID, Client secret).
+  - name: MicrosoftRefusedAuthorizationCode
+    default: "Microsoft refused the authorization code: {0}"
+  - name: MicrosoftReturnedRefreshTokenOffline
+    default: Microsoft returned no refresh token (offline_access was not granted).
+  - name: ThereCompany
+    default: There is no company.
+  - name: HasCompanyNumber
+    default: "{0} has no company with the number '{1}'."
+  - name: CandidateBelongsCompany
+    default: The candidate belongs to no company.
+  - name: HasCompanyNamed
+    default: "{0} has no company named '{1}'."
+  - name: ActivityCarriesCallsid
+    default: The activity carries no CallSid
+  - name: ZoomAccessToken
+    default: no Zoom access token
+  - name: ZoomAnswered
+    default: "Zoom answered {0}: {1}"
+  - name: ZoomCreatedMeetingButReturned
+    default: Zoom created the meeting but returned no id or join link.
+  - name: ZoomAnsweredUnreadableJson
+    default: "Zoom answered with unreadable JSON: {0}"
+  - name: ZoomMeetingId
+    default: no Zoom meeting id
+  - name: ZoomMeetingLongerExists
+    default: the Zoom meeting no longer exists
+  - name: ZoomReturnedAuthorizationCode
+    default: Zoom returned no authorization code.
+  - name: ZoomConfiguredFeatureZoomClient
+    default: "Zoom is not configured (feature Zoom: Client ID, Client secret)."
+  - name: ZoomRefusedAuthorizationCode
+    default: "Zoom refused the authorization code: {0}"
+  - name: ZoomReturnedRefreshTokenConnect
+    default: Zoom returned no refresh token. Connect again.
+  - name: ZoomDidSayWhichAccount
+    default: Zoom did not say which account was connected ({0}). Connect again.
+  - name: ErpTargetCan
+    default: "This target can: {0}. Products name it in ERP target; erp://{1}/<operation> in an API step runs an operation on it."
+  - name: ThereDeal
+    default: There is no deal.
+  - name: DealHasCompanyAgreedPrices
+    default: The deal has no company - agreed prices are the company's.
+  - name: ThereErpTarget
+    default: There is no ERP target.
+  - name: TargetHasAdapterRun
+    default: Target {0} has no adapter in this run.
+  - name: ErpTargetDisabledEnableErp
+    default: ERP target {0} is disabled - enable it on the ERP Targets page or point the product elsewhere.
+  - name: TargetMoneySAdapterPart
+    default: "Target {0}: the Money S4 adapter is not part of this release (ALMECO worktree)."
+  - name: TargetCannot
+    default: Target {0} cannot {1}.
+  - name: ApplicationCreateNeedsDeal
+    default: application.create needs a deal.
+  - name: DealHasCompanyMakejFiles
+    default: Deal '{0}' has no company - Makej files the application under the customer.
+  - name: ProjectCreateNeedsActivityDeal
+    default: project.create needs an activity on a deal.
+  - name: TaskAsksMakejProjectBut
+    default: The task asks Makej for a project, but the deal's tenant has no Makej target (an ERP target with adapter MAKEJ, or a tenant integration MAKEJ).
+  - name: ThereDealInvoice
+    default: There is no deal to invoice.
+  - name: DealHasCompanyNobodyInvoice
+    default: Deal '{0}' has no company - nobody to invoice.
+  - name: DealHasProductInvoiceNeeds
+    default: Deal '{0}' has no product - the invoice needs its currency.
+  - name: ProductHasCurrency
+    default: Product '{0}' has no currency.
+  - name: DealHasDealNumberErp
+    default: Deal '{0}' has no deal number - the ERP needs it on the business case.
+  - name: StepOptionsJson
+    default: "The step options are not JSON: {0}"
+  - name: DealExportNeedsDeal
+    default: deal.export needs a deal.
+  - name: DealCancelNeedsDeal
+    default: deal.cancel needs a deal.
+  - name: CompanySyncNeedsCompany
+    default: company.sync needs a company.
+  - name: PricelistPublishNeedsProduct
+    default: pricelist.publish needs a product.
+  - name: InvoiceOneoffNeedsDeal
+    default: invoice.oneoff needs a deal.
+  - name: InvoiceRecurringNeedsDeal
+    default: invoice.recurring needs a deal.
+  - name: ApplicationCreateNeedsDeal2
+    default: application.create needs a deal.
+  - name: ProjectCreateNeedsActivityDeal3
+    default: project.create needs an activity on a deal.
+  - name: UnknownErpOperation
+    default: Unknown ERP operation '{0}'.
+  - name: BusinessCaseBelongsCompanyCloseveo
+    default: This business case belongs to a company Closeveo does not know.
+  - name: CompanyLinkedCloseveoCompanyCompany
+    default: This {0} company is not linked to a Closeveo company - a company gets linked by the export of its first won deal.
+  - name: PriceListOneCloseveoKeeps
+    default: This price list is not one Closeveo keeps (its global lists and its customers' lists).
+  - name: UnknownKindCompanyPricelistSale
+    default: Unknown kind '{0}' - company, pricelist or sale.
+  - name: ThereDealExport
+    default: There is no deal to export.
+  - name: DealHasCompanyThereNothing
+    default: Deal '{0}' has no company - there is nothing to export.
+  - name: CountryKnownFillCountryCompany
+    default: The country of '{0}' is not known - fill in Country on the company before the export (it decides the VAT in the ERP; neither a VAT id nor an IČO with a postcode tells it).
+  - name: ThereCompanySync
+    default: There is no company to sync.
+  - name: YetGetsThereExportFirst
+    default: "'{0}' is not in {1} yet - it gets there with the export of its first won deal."
+  - name: ThereFaktappTarget
+    default: There is no FaktApp target.
+  - name: ErpTargetHasApiKey
+    default: ERP target {0} has no API key.
+  - name: ErpTargetValidAbsoluteUrl
+    default: "ERP target {0}: '{1}' is not a valid absolute URL."
+  - name: FaktappAnsweredPartnerUpsertWithout
+    default: FaktApp answered the partner upsert of '{0}' without a result.
+  - name: FaktappAnsweredInvoiceCreateWithout
+    default: FaktApp answered the invoice create of '{0}' without a result.
+  - name: InvoiceHasLine
+    default: Invoice '{0}' has no line.
+  - name: FaktappDoesKnowCurrency
+    default: FaktApp does not know the currency '{0}'.
+  - name: FaktappRefused
+    default: "FaktApp refused {0} ({1}): {2}"
+  - name: FaktappRefusedApiKeyErp
+    default: FaktApp refused the API key of ERP target {0}.
+  - name: FaktappRefused2
+    default: "FaktApp refused {0} ({1}): {2} {3}"
+  - name: FaktappCallFailed
+    default: "FaktApp call {0} ({1}) to {2} failed: {3}"
+  - name: FlowerpAddressValidAbsoluteUrl
+    default: "FlowERP: address '{0}' is not a valid absolute URL."
+  - name: FlowerpAnsweredCustomerUpsertWithout
+    default: FlowERP answered the customer upsert of '{0}' without a result.
+  - name: FlowerpAcceptedServiceButReturned
+    default: FlowERP accepted service '{0}' but returned no id.
+  - name: FlowerpCreatedOrderButReturned
+    default: FlowERP created the order for '{0}' but returned no sale or order id.
+  - name: FlowerpCreatedOfferButReturned
+    default: FlowERP created the offer for '{0}' but returned no sale or offer id.
+  - name: FlowerpAnsweredChangeRequestWithout
+    default: FlowERP answered the change request without a result.
+  - name: FlowerpDoesKnowCurrencyAdd
+    default: FlowERP does not know the currency '{0}' - add it in FlowERP or fix the product's currency.
+  - name: FlowerpRefused
+    default: "FlowERP refused {0} ({1}): {2}"
+  - name: FlowerpRefused2
+    default: "FlowERP refused {0} ({1}): {2}"
+  - name: FlowerpHasEndpointNeedsCrm
+    default: FlowERP has no endpoint for {0} - it needs the CRM integration release.
+  - name: FlowerpRefused3
+    default: "FlowERP refused {0} ({1}): {2}"
+  - name: FlowerpCallFailed
+    default: "FlowERP call {0} ({1}) to {2} failed: {3}"
+  - name: FlowerpAcceptedButReturnedId
+    default: FlowERP accepted {0} but returned no id.
+  - name: PushCarriesReadableRecordState
+    default: The push carries no readable record state.
+  - name: MakejTargetHasValidUrl
+    default: Makej target {0} has no valid Url.
+  - name: MakejTargetHasApiKey
+    default: Makej target {0} has no API key (the Makej tenant's partner token).
+  - name: MakejRefusedApiKeyTarget
+    default: Makej refused the API key of target {0} (HTTP {1}) - the key must be the partner token of the Makej tenant (Tenants > API tokens in Makej).
+  - name: MakejHasEndpointHttpCheck
+    default: Makej at {0} has no endpoint {1} (HTTP 404) - check the target's Url.
+  - name: MakejRefusedHttp
+    default: "Makej refused {0} ({1}): HTTP {2} {3}"
+  - name: MakejRefused
+    default: "Makej refused {0} ({1}): {2}"
+  - name: PullNoChange
+    default: no change
+  - name: PullInvoiceIgnored
+    default: invoice {0} ignored - not one the CRM issued
+  - name: PullInvoiceState
+    default: "invoice {0}: {1}"
+  - name: PullOnDeal
+    default: on deal '{0}'
+  - name: PullForCompany
+    default: for '{0}'
+  - name: PullInvoicePaidTitle
+    default: "{0}: invoice {1} paid"
+  - name: PullInvoicePaidText
+    default: Invoice {0} ({1}) was paid.
+  - name: PullFieldName
+    default: name
+  - name: PullFieldCity
+    default: city
+  - name: PullFieldZip
+    default: ZIP
+  - name: PullFieldCountry
+    default: country
+  - name: PullFieldPaymentTerms
+    default: payment terms
+  - name: PullFieldStreet
+    default: street
+  - name: PullCompanyChanged
+    default: "company '{0}': {1}"
+  - name: PullNewContact
+    default: new contact '{0}' from the ERP at '{1}'
+  - name: PullContactLinked
+    default: contact '{0}' linked to the ERP
+  - name: PullContactChanged
+    default: contact '{0}'
+  - name: PullContactDisabled
+    default: contact '{0}' disabled in the ERP
+  - name: PullPriceFrom
+    default: price of '{0}' ({1}) {2} from '{3}'
+  - name: PullPriceListChanged
+    default: "price list '{0}': prices changed in the ERP: {1}"
+  - name: PullSaleStarted
+    default: business case {0} '{1}' started in the ERP for '{2}'
+  - name: PullOrderCreated
+    default: order {0} created in the ERP ({1})
+  - name: PullNewOrderTitle
+    default: "{0}: new order {1}"
+  - name: PullNewOrderText
+    default: "An order was created in {0} in this business case: {1}."
+  - name: PullOrderNumbered
+    default: order {0} numbered ({1})
+  - name: PullOrderState
+    default: "order {0}: {1} -> {2}"
+  - name: PullOrderFinalTitle
+    default: "{0}: order {1} {2}"
+  - name: PullOrderFinalText
+    default: Order {0} ({1}) was {2} in {3}. Decide what it means for the deal.
+  - name: PullOfferConfirmed
+    default: "offer {0} confirmed: order {1} on deal '{2}'"
+  - name: PullOfferConfirmedTitle
+    default: "{0}: offer {1} confirmed"
+  - name: PullOfferConfirmedText
+    default: The customer confirmed offer {0} in {1}; order {2} ({3}) follows from it.
+  - name: PullOrderInvoice
+    default: "invoice of order {0}: {1}"
+  - name: PullOfferRelinked
+    default: offer {0} relinked to deal '{1}'
+  - name: PullOfferState
+    default: "offer {0}: {1} -> {2}"
+  - name: PullOfferFinalTitle
+    default: "{0}: offer {1} {2}"
+  - name: PullOfferFinalText
+    default: Offer {0} ({1}) is {2} in {3}.
+  - name: PullOfferRenew
+    default: It can be renewed there (back to NEW, a new date) and sent again.
+  - name: PullDecideForDeal
+    default: Decide what it means for the deal.
+  - name: PullOfferSentTitle
+    default: "{0}: offer {1} sent"
+  - name: PullOfferSent
+    default: Offer {0} ({1}) was sent to the customer from {2}.
+  - name: PullOfferSentUntil
+    default: Offer {0} ({1}) was sent to the customer from {2}, valid until {3}.
+  - name: PullSaleRelinked
+    default: business case {0} relinked to deal '{1}'
+  - name: PullOrderRelinked
+    default: order {0} relinked to deal '{1}' ({2})
+  - name: PullSubscriptionChanged
+    default: "subscription '{0}'{1}: {2}"
+  - name: PullSubscriptionInErp
+    default: subscription '{0}' in the ERP{1}
+  - name: PullBillingTerms
+    default: "billing terms of '{0}'{1} from the ERP: {2}"
+  - name: ErpLeftWon
+    default: The deal left 7WON while it has open orders in the ERP
+  - name: ErpLeftWonHint
+    default: "- if the deal is off, cancel them with Cancel in ERP (or in the ERP)."
+  - name: ErpOrdersStillOpen
+    default: "ERP: orders still open"
+  - name: ErpAuditNoDeal
+    default: The audit activity has no deal.
+  - name: ErpDealNoLongerWon
+    default: Deal '{0}' is no longer {1} - not exported.
+  - name: ErpSyncOff
+    default: ERP sync is off.
+  - name: ErpTargetFailed
+    default: "{0}: failed - {1}"
+  - name: ErpNothingReadOrWritten
+    default: Nothing was read or written.
+  - name: ErpPushNoRecord
+    default: The push names no record (kind '{0}', erpId '{1}').
+  - name: ErpUpToDate
+    default: Closeveo is up to date - nothing changed.
+  - name: ErpUpdated
+    default: "Closeveo updated: {0}."
+  - name: ErpPushNotJson
+    default: "The push is not JSON: {0}"
+  - name: ErpTryAgainMoment
+    default: Try again in a moment.
+  - name: ErpPushNoTenants
+    default: Closeveo has no tenants yet (the Tenancy upgrade has not run) - a push cannot be assigned to a tenant.
+  - name: ErpPushNeedsToken
+    default: The push must use the partner token of a Closeveo tenant (Tenants - API tokens), not the technical user's key.
+  - name: ErpPushNoTenant
+    default: The push names no tenant - FlowERP must send "tenant" (the Closeveo tenant code, here {0}).
+  - name: ErpPushOtherTenant
+    default: The push names tenant '{0}', but the token belongs to tenant {1} - refused.
+  - name: ErpPushTargetOtherTenant
+    default: The ERP target '{0}' belongs to another tenant than {1} - refused.
+  - name: ErpPushNoTarget
+    default: Tenant {0} has no enabled FlowERP target in Closeveo (ERP Targets) - add one with this tenant.
+  - name: ErpPushSeveralTargets
+    default: Tenant {0} has {1} FlowERP targets ({2}) - the push must name one in "system".
+  - name: ErpWebhookNoTarget
+    default: The webhook names no ERP target ('{0}').
+  - name: ErpWebhookNotInvoice
+    default: The webhook body is not an invoice.
+  - name: ErpWebhookOtherTenant
+    default: The invoice belongs to another tenant than the caller's key - refused.
+  - name: ErpWebhookNotJson
+    default: "The webhook is not JSON: {0}"
+  - name: OpHoursNegative
+    default: hours must not be negative, not {0}
+  - name: OpDocumentOrderOffer
+    default: document must be ORDER or OFFER, not '{0}'
+  - name: OpUnknownOneOf
+    default: Unknown ERP operation '{0}' - one of {1}.
+  - name: OpPlansEnded
+    default: "Recurring plans ended: {0}."
+  - name: OpNothingOpen
+    default: Deal '{0}' has nothing open in {1}.
+  - name: OpNeedsDeal
+    default: "{0} needs a deal."
+  - name: OpPreviewCancel
+    default: "Will cancel open orders: {0} and end recurring plans: {1} in {2}."
+  - name: OpPreviewCompanySync
+    default: Will send '{0}' with its approver and billing contact to {1}.
+  - name: OpPreviewPublish
+    default: Will publish the catalogue of '{0}' onto its tier price lists in {1}.
+  - name: OpCannotCreateApplications
+    default: "Cannot run: target {0} cannot create applications."
+  - name: OpCannotCreateProjects
+    default: "Cannot run: target {0} cannot create projects."
+  - name: OpUnknown
+    default: Unknown ERP operation '{0}'.
+  - name: OpCannotRun
+    default: "Cannot run: {0}"
+  - name: OpMixedTenants
+    default: "Deal '{0}' mixes products of two tenants: the deal is {1}'s, but {2}. One deal is one subject of one own company - split the deal or move the lines."
+  - name: OpMixedTargets
+    default: "Deal '{0}' mixes products of two ERP targets: the deal goes to {1}, but {2}. One deal is one subject - split the deal or move the lines."
+  - name: OpNoMakejTarget
+    default: "{0}: its tenant has no Makej target (an ERP target with adapter MAKEJ, or a tenant integration MAKEJ) - nothing was sent."
+  - name: OpNoTargetInvoiced
+    default: "{0} has no ERP target - nothing is invoiced (set the ERP target on the product, Settings › Modules › ERP)."
+  - name: OpNoTargetExported
+    default: "{0} has no ERP target - nothing is exported (set the ERP target on the product, Settings › Modules › ERP)."
+  - name: OpLabelDeal
+    default: Deal '{0}'
+  - name: OpLabelCompany
+    default: Company '{0}'
+  - name: OpLabelProduct
+    default: Product '{0}'
+  - name: OpLabelRecord
+    default: The record
+  - name: AppSoldThroughErp
+    default: Deal '{0}' is sold through the ERP {1}, which creates the Makej application when the order is confirmed - nothing was sent.
+  - name: AppDeliversNothing
+    default: "Deal '{0}' delivers nothing through Makej: the product's delivery app is {1} and no ordered line is delivered as PROJECT or SUPPORT - nothing was sent."
+  - name: AppAlreadyThere
+    default: "Deal '{0}': the application is in {1} with entitlements: {2}, nothing new to send."
+  - name: AppCreatedIn
+    default: "Deal '{0}': application '{1}' created in {2}"
+  - name: AppUpdatedIn
+    default: "Deal '{0}': application '{1}' updated in {2}"
+  - name: AppWithEntitlements
+    default: with {0}
+  - name: AppNoEntitlement
+    default: "(no entitlement: one-off lines are delivered as projects)"
+  - name: AppPreviewNoEntitlements
+    default: without entitlements (one-off lines are delivered as projects)
+  - name: AppApprovalContact
+    default: ; approval contact {0}.
+  - name: AppNoApprovalContact
+    default: ; no approval contact (no APPROVER or OWNER).
+  - name: AppNote
+    default: "Note: {0}."
+  - name: AppPreviewCreate
+    default: Will create the application '{0}' for '{1}' in {2}
+  - name: ProjAlreadyThere
+    default: The project of '{0}' is already in {1} ({2}), nothing was sent again.
+  - name: ProjAskedFor
+    default: Project '{0}' ({1}, {2} h, {3}) asked for in {4};
+  - name: ProjBillable
+    default: billable
+  - name: ProjNotBillable
+    default: not billable
+  - name: ProjClosesWhenResolved
+    default: the activity closes when Makej reports it resolved.
+  - name: ProjFollowUpWhenDone
+    default: the rep gets a follow-up when Makej reports it done.
+  - name: ProjActivityGone
+    default: The activity no longer exists.
+  - name: ProjNoLongerAsks
+    default: "'{0}' no longer asks for a project - nothing sent."
+  - name: ProjCancelledNothingSent
+    default: "'{0}' was cancelled - nothing sent."
+  - name: ProjPreviewAlready
+    default: The project is already in {0} ({1}); nothing new to send.
+  - name: ProjPreviewAsk
+    default: Will ask {0} for the project '{1}' ({2}, {3} h, {4}) for '{5}'
+  - name: ProjWithoutContact
+    default: ", without a contact"
+  - name: ProjContact
+    default: ", contact {0} <{1}>"
+  - name: ProjMakejAssigns
+    default: ; Makej assigns the developer.
+  - name: ProjDeveloper
+    default: ; developer {0}.
+  - name: ProjResolvedNotObject
+    default: project.resolved is not a JSON object.
+  - name: ProjResolvedNotJson
+    default: "project.resolved is not JSON: {0}"
+  - name: ProjResolvedNoActivity
+    default: project.resolved names no CRM activity ('{0}' is not {1}<id>).
+  - name: ProjResolvedUnknownStatus
+    default: "project.resolved: unknown status '{0}' (DONE or CANCELLED)."
+  - name: ProjResolvedNoSuchActivity
+    default: "project.resolved: there is no activity {0} in the CRM."
+  - name: ProjResolvedNoDeal
+    default: "project.resolved: the activity '{0}' has no deal."
+  - name: ProjResolvedOtherTenant
+    default: The activity belongs to another tenant than the caller's token - refused.
+  - name: ProjResolvedAlready
+    default: The project of '{0}' is already {1} in the CRM - nothing changed.
+  - name: ProjDoneNoDemo
+    default: Makej reports the project done, without a demo link.
+  - name: ProjPrototypeReady
+    default: "The prototype is ready:"
+  - name: ProjHoursSpent
+    default: "Hours spent: {0}"
+  - name: ProjMakejCancelled
+    default: Makej cancelled the project.
+  - name: ProjDoneClosed
+    default: "Project of '{0}' done: the activity closed with the outcome"
+  - name: ProjDoneKept
+    default: "Project of '{0}' done: the activity kept its state with the outcome"
+  - name: ProjCancelledClosed
+    default: "Project of '{0}' cancelled: the activity closed with the outcome"
+  - name: ProjCancelledKept
+    default: "Project of '{0}' cancelled: the activity kept its state with the outcome"
+  - name: ProjWithDemoLink
+    default: and the demo link
+  - name: ProjPrototypeReadyName
+    default: "Prototype ready: {0}"
+  - name: ProjPrototypeCancelledName
+    default: "Prototype cancelled: {0}"
+  - name: ProjDoneFollowUp
+    default: "Project of '{0}' done: follow-up '{1}' for {2}"
+  - name: ProjTheDeal
+    default: the deal
+  - name: ProjCancelledNote
+    default: "Project of '{0}' cancelled: a note on the deal."
+  - name: SyncWhatDeal
+    default: deal '{0}'
+  - name: SyncAlreadyIn
+    default: Deal '{0}' is already in {1} (documents {2}), nothing new to send.
+  - name: SyncNoCatalogue
+    default: "{0} has no service catalogue - services and price lists are not sent"
+  - name: SyncItemWithoutService
+    default: "Item '{0}' has no service in FlowERP: load the catalogue from FlowERP first."
+  - name: SyncCatalogueFromErp
+    default: The catalogue (services and standard price lists) is kept in FlowERP; it is not published from Closeveo.
+  - name: SyncNoIco
+    default: company '{0}' has neither ICO nor VAT id, {1} gets it by name only
+  - name: SyncLinkedExisting
+    default: "'{0}' was already in {1} and is now linked to it; {1} keeps its details"
+  - name: SyncOwnPriceList
+    default: "'{0}' stays on its own {1} price list"
+  - name: SyncConfirmedOrders
+    default: "confirmed orders: {0}"
+  - name: SyncOffersNew
+    default: "offers: {0} (NEW in {1} - send them to the customer there)"
+  - name: SyncNothingOrdered
+    default: "Deal '{0}': the customer, contacts, services and prices are in {1}, but no price line is ordered (optional, unpriced or unnamed lines only), so no order was created."
+  - name: SyncExported
+    default: "Deal '{0}' was exported to {1}: {2}, lines: {3}"
+  - name: SyncRatesZero
+    default: ", of them rates at quantity 0: {0}."
+  - name: SyncPreviewAlready
+    default: "Already in {0} (documents: {1}); nothing new to send."
+  - name: SyncPreviewCreateCustomer
+    default: create the customer '{0}'
+  - name: SyncPreviewReuseCustomer
+    default: reuse the customer '{0}'
+  - name: SyncPreviewUpdateCatalogue
+    default: use the services from the ERP's catalogue and update the customer's price list
+  - name: SyncPreviewCreateOrders
+    default: "create confirmed orders: {0}"
+  - name: SyncPreviewCreateOffers
+    default: "create offers (NEW): {0}"
+  - name: SyncPreviewNoOrder
+    default: create no order (no ordered line pending)
+  - name: SyncPreviewWill
+    default: "Will {0} in {1} - lines: {2}"
+  - name: SyncPreviewRates
+    default: ", of them rates at quantity 0: {0}"
+  - name: SyncCountryFromIco
+    default: the country of '{0}' was filled in as {1} from its IČO and postcode
+  - name: SyncCountryFromVat
+    default: the country of '{0}' was filled in as {1} from its VAT id
+  - name: SyncCompanyDetails
+    default: company details
+  - name: SyncNewContact
+    default: new contact {0}
+  - name: SyncContact
+    default: contact {0}
+  - name: SyncRolesRemoved
+    default: roles removed from {0}
+  - name: SyncFormerContact
+    default: a former contact
+  - name: SyncCompanyUpToDate
+    default: "'{0}' in {1} is up to date - nothing changed since the last sync."
+  - name: SyncCompanySynced
+    default: "'{0}' synced to {1}: {2}."
+  - name: SyncNothingToCancel
+    default: Deal '{0}' has no open order in {1} - nothing to cancel.
+  - name: SyncCancelledTitle
+    default: "{0}: orders cancelled from the CRM: {1}"
+  - name: SyncCancelledText
+    default: "Cancelled in {0}: {1}. Subscriptions raised by these orders are not ended by this - {0} decides."
+  - name: SyncCancelled
+    default: "Deal '{0}': orders cancelled: {1} in {2} ({3})."
+  - name: SyncNoProduct
+    default: The {0} has no product - the ERP needs the product's currency and price list.
+  - name: SyncNoCurrency
+    default: Product '{0}' of the {1} has no currency.
+  - name: MapUnpriced
+    default: "Deal '{0}': {1} has no price, so the ERP would not get it. Fill in the price, or mark the line Optional if the customer did not order it. Nothing was sent."
+  - name: MapInvoiceMixed
+    default: One ERP document is invoiced either on confirmation or on completion - {0} on completion, {1} on confirmation. Put them in different order groups or mark them alike.
+  - name: MapNextBillingPast
+    default: Next billing is in the past on {0} - the ERP would never invoice it. Set a date from today on, or clear it for the start of next month.
+  - name: ModelUnknownApp
+    default: Unknown delivery app '{0}' - one of {1}.
+  - name: ModelUnknownKind
+    default: Unknown delivery kind '{0}' - one of {1}.
+  - name: ModelNotOneOf
+    default: "'{0}' is not one of {1}."
+  - name: AdapterUnknown
+    default: "Target {0}: unknown adapter '{1}' - one of {2}."
+  - name: VerbCreateOrders
+    default: create orders
+  - name: VerbCreateOffers
+    default: create offers
+  - name: FlowErpNoKey
+    default: FlowERP is not configured - the API key is missing (Settings › Modules › ERP, or locally the variable {0}).
+  - name: FlowErpNoUrl
+    default: FlowERP is not configured - the address is missing (Settings › Modules › ERP, or locally the variable {0}). The address built into the client is deliberately not used, it points at a preview instance.
+  - name: VerbCreateCustomers
+    default: create customers
+  - name: VerbHoldCatalogue
+    default: hold a service catalogue
+  - name: VerbHoldPriceLists
+    default: hold price lists
+  - name: VerbCreateOrdersOffers
+    default: create orders or offers
+  - name: VerbCreateInvoices
+    default: create invoices
+  - name: VerbReportChanges
+    default: report its changes
+  - name: VerbPushRecords
+    default: push records to the CRM
+  - name: VerbCreateApplications
+    default: create applications
+  - name: VerbCreateProjects
+    default: create projects
+  - name: VerbDoThis
+    default: do this
+  - name: CapsNothing
+    default: nothing (no adapter)
+  - name: InvAlreadyOneOff
+    default: "Deal '{0}' already has its one-off invoice in {1}: {2} ({3})."
+  - name: InvNoOneOffLine
+    default: Deal '{0}' has no one-off ordered line - nothing to invoice (recurring lines go through Start recurring invoicing).
+  - name: InvIssued
+    default: "Deal '{0}': invoice {1} for lines: {2} ({3} {4}) issued in {5}."
+  - name: InvNoRecurringLine
+    default: Deal '{0}' has no recurring ordered line - nothing to schedule.
+  - name: InvLineFrom
+    default: "{0} from {1}"
+  - name: InvPlansRunning
+    default: "Deal '{0}': recurring plans already running: {1} in {2}."
+  - name: InvPlansStarted
+    default: "Deal '{0}': recurring plans started: {1} in {2} ({3}); the daily run issues each period's invoice."
+  - name: InvPlansAlreadyRunning
+    default: "Plans already running: {0}."
+  - name: InvNoneDue
+    default: no recurring invoice due
+  - name: InvLineGone
+    default: the deal line is gone
+  - name: InvNothingDue
+    default: nothing due
+  - name: InvIssuedCount
+    default: "invoices issued: {0} ({1})"
+  - name: InvPlansFailed
+    default: "plans failed: {0} ({1})"
+  - name: InvEndedFromCrm
+    default: ended from the CRM
+  - name: InvNoDeal
+    default: There is no deal.
+  - name: InvPreviewExists
+    default: "The one-off invoice already exists in {0}: {1} ({2})."
+  - name: InvPreviewNoOneOff
+    default: No one-off ordered line - nothing would be invoiced.
+  - name: InvPreviewOneOff
+    default: "Will issue 1 invoice in {0} for lines: {1} ({2}), {3} {4} without VAT, due in {5} days."
+  - name: InvPreviewNoRecurring
+    default: No recurring ordered line - nothing would be scheduled.
+  - name: InvPreviewRecurring
+    default: "Will start recurring plans: {0} in {1}: {2}. The daily run issues each period's invoice."
+  - name: InvEveryMonths
+    default: every {0} months
+  - name: InvMonthly
+    default: monthly
+  - name: PricesAgreedOf
+    default: "agreed prices of '{0}' ({1}):"
+  - name: PricesNew
+    default: "new: {0}"
+  - name: PricesChanged
+    default: "changed: {0}"
+  - name: PricesRemoved
+    default: "removed: {0}"
+  - name: PricesNoneYet
+    default: "'{0}' has no agreed prices in {1} yet - they come from the ERP after the first won deal."
+  - name: PricesThisCurrency
+    default: this currency
+  - name: PricesAllAgreed
+    default: Every line already has the agreed price.
+  - name: PricesUsed
+    default: "Agreed prices used on lines: {0}: {1}."
+  - name: StatusCallFailed
+    default: "{0} call {1} failed"
+  - name: StatusNotUpdated
+    default: "{0}: {1} {2} could not be updated"
+  - name: StatusNotConfigured
+    default: "{0} is enabled but not configured"
+  - name: StatusUrlKeyMissing
+    default: Url and API key are missing on the ERP Targets page.
+  - name: StatusDealAudit
+    default: "Deal {0} {1}: {2}"
+  - name: StatusApiStepGaveUp
+    default: API step gave up
+  - name: StatusProjectRefused
+    default: Project for Makej refused
+  - name: StatusExportGaveUp
+    default: Automatic export gave up
+  - name: StatusDealNote
+    default: "Deal {0}: {1}"
+  - name: StatusOpenNote
+    default: open note for the salesperson
+  - name: GoogleNoRefreshToken
+    default: Google returned no refresh token. Remove the CRM's access in your Google account (myaccount.google.com, Security, Third-party access) and connect again.
+  - name: InvReverseCharge
+    default: VAT reverse charge - the customer accounts for the VAT (EU company with a VAT id).
+  - name: AresRefused
+    default: "ARES refused the search - most often the name matches over 1 000 companies: type more of it, with the legal form if you know it. (If it keeps failing, ARES is down - see the log.)"
+  - name: RegCountryUnknown
+    default: The company's country is unknown - fill in Country to search a register by name.
+  - name: RegNoRegister
+    default: "There is no business register for country {0} (supported: {1})."
+  - name: RegGermanById
+    default: A German company is looked up by its register id (DE-HRB-…) - search it by name first.
+  - name: AresTooMany
+    default: ARES finds too many companies with this name - type more of it, with the legal form if you know it.
+  - name: AresNoAnswer
+    default: "ARES did not answer: {0}"
+  - name: GoogleConnectedAs
+    default: Google calendar connected as {0}.
+  - name: MicrosoftConnectedAs
+    default: Microsoft calendar connected as {0}.
+  - name: ZoomConnectedAs
+    default: Zoom connected as {0}.
+  - name: NoDealToExport
+    default: There is no deal to export.
+  - name: NotWonStage
+    default: Deal '{0}' is in stage '{1}', not {2} - only a won deal goes to the ERP.
+  - name: NoCompanyToSync
+    default: There is no company to sync.
+  - name: NoDealToCancel
+    default: There is no deal to cancel.
+  - name: NoDealToInvoice
+    default: There is no deal to invoice.
+  - name: ExportedByPrevious
+    default: Deal '{0}' was already exported by the previous integration (see '{1}'), nothing was sent again.

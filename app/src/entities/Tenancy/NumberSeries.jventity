@@ -1,0 +1,47 @@
+id: ff6645e9-1579-400e-9e5c-8a83e82c8069
+displayName:
+  text: Number Series
+displayNamePlural:
+  text: Number Series
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Tenant)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: aea71282-8beb-4b41-8868-97687cc4b223
+    name: Name
+  - type: String
+    id: fb5387c0-ee27-497c-b8c9-7f92172bf90d
+    name: DocType
+    stringKind: Plain
+    defaultLabel:
+      text: Document type
+  - type: String
+    id: 02cb04f3-d9e0-4c6e-a47b-0b8d5ed2ebc3
+    name: Prefix
+    stringKind: Plain
+  - type: String
+    id: 100970a2-5644-4a68-8326-4394a2d6b121
+    name: Pattern
+    stringKind: Plain
+  - type: Long
+    id: 96ac4b30-fc41-41f3-a60c-017aeda5c233
+    name: Counter
+  - type: Bool
+    id: 0f4a00f5-7cbb-4296-840c-21b26b5d6493
+    name: YearReset
+    defaultLabel:
+      text: Yearly reset
+  - type: Long
+    id: 04b98354-2e42-4acf-8fb7-44491c44c134
+    name: LastYear
+    defaultLabel:
+      text: Last Year
+references:
+  - type: Direct
+    id: 2d5acd43-075c-494a-b7d9-deb565602968
+    name: Tenant
+    entity: Tenant

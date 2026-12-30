@@ -1,0 +1,17 @@
+entity: ActivityMetric
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+        - type: Field
+          property: Value
+      - - type: Field
+          property: Code
+          enabled: false
+        - type: Field
+          property: Source
+          enabled: false
+        - type: Field
+          property: CapturedAt
+          enabled: false

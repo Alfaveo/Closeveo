@@ -1,0 +1,32 @@
+address: deals-list
+elements:
+  - type: PageHeader
+    title:
+      text: Deals
+    visual:
+      type: Icon
+      icon: Fax
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    pageSize: 15
+    dataSource: (_, db, ctx) => Scope.DealsOfTenant(db.DealSet, db, ctx).Where(x => x.Owner == null)
+    entity: Deal
+    columns:
+      - type: Entity
+        name: Deal
+        label:
+          text: Deal
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Deal detail
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

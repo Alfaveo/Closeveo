@@ -1,0 +1,59 @@
+id: d74b1957-b616-46b2-a2ca-cd05ea05f6f8
+displayName: Step Input Source
+displayNamePlural: Step Input Sources
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 0c03bc4a-4123-499b-9006-f795dd341e1f
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 99ca7990-246c-4579-a07e-0576399aae1c
+    name: Description
+    stringKind: Plain
+    defaultLabel:
+      text: Description
+entries:
+  - id: 23ce7063-f1cd-4386-ab84-6760014ae969
+    code: NONE
+    Name:
+      text: None
+    Description:
+      text: No input.
+  - id: 4f480d37-018c-453d-8e94-d19d6b7b3992
+    code: PREVIOUS_OUTPUT
+    Name:
+      text: Previous step output
+    Description:
+      text: " Output of the previous step in the chain (e.g. the transcript for the call summary). "
+  - id: 75dc5166-9754-45ff-a521-fc8635a234ba
+    code: ATTACHMENTS
+    Name:
+      text: Attachments
+    Description:
+      text: Text extracted from the attachments on the deal (docx, txt, md, csv, html).
+  - id: cde5d4ed-6b42-4923-a676-c2a6c0915609
+    code: DELETE
+    Name:
+      text: DELETE
+    Description:
+      text: DELETE
+  - id: f75a9018-6d22-4fad-ad46-96b4120a90e8
+    code: DELETE1
+    Name:
+      text: DELETE
+    Description:
+      text: DELTE
+  - id: bf2ad82f-c81d-4a11-9b1b-e2340488e650
+    code: DELETE2
+    Name:
+      text: DELETE
+    Description:
+      text: "The activity's own recording - used by Audio transcript only. "
+  - id: d8caa319-d85c-4d33-a12d-6ed30a5ac9df
+    code: DEAL_EVIDENCE
+    Name:
+      text: Deal evidence
+    Description:
+      text: "Everything known about the deal: description, transcripts, summaries, assessments, documents."

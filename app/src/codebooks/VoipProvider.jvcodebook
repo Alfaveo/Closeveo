@@ -1,0 +1,20 @@
+id: abdb741b-ff76-4fa0-a657-7a32f7fdbb28
+displayName: Voip provider
+displayNamePlural: Voiproviders
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 8d310317-0e80-4b52-afd7-9fb390ca2827
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: d1f5b167-8910-4315-9dfe-5334e530dde1
+    code: Twilio
+    Name:
+      text: Twilio
+  - id: b8b2671b-1b14-4a69-9e0d-918f4460a41b
+    code: Odorik
+    Name:
+      text: Odorik

@@ -1,0 +1,36 @@
+command: MergeDeals
+elements:
+  - type: PageHeader
+    title:
+      text: Merge deal
+    subtitle: (model, db, ctx) => FormsUi.DealSubtitle(db, ctx, model.Deal)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Merge
+  - type: PageContent
+    elements:
+      - type: Field
+        property: OtherDeal
+        tooltip:
+          text: Choose another open deal to merge with this deal.
+        options: (model, db, ctx) => DealSplitMerge.MergeCandidateOptions(db, ctx, model.Deal)
+        validators:
+          - message:
+              text: Select another open deal to merge with.
+            severity: Error
+            when: (model, db, ctx) => model.OtherDeal != null && (model.Deal == null || model.OtherDeal.Id != model.Deal.Id)
+      - type: Field
+        property: LeadingDeal
+        visible: (model, db, ctx) => DealSplitMerge.CanShowLeadingChoice(db, ctx, model.Deal, model.OtherDeal)
+        tooltip:
+          text: The deal whose process leads after merging. Leave empty to keep this deal as the leader; the other deal will be closed as Merged.
+        options: (model, db, ctx) => DealSplitMerge.LeadingDealOptions(db, ctx, model.Deal, model.OtherDeal)
+      - type: NotificationBox
+        notificationBoxType: Info
+        visible: (model, db, ctx) => DealSplitMerge.MergePreviewNote(db, ctx, model.Deal, model.OtherDeal) != ""
+        content: (model, db, ctx) => DealSplitMerge.MergePreviewNote(db, ctx, model.Deal, model.OtherDeal)
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Deal, model.OtherDeal, model.LeadingDeal) && (model.Deal == null || (Scope.CanViewDeal(db, ctx, model.Deal) && DealSplitMerge.IsOpen(model.Deal))) && (model.OtherDeal == null || (Scope.CanViewDeal(db, ctx, model.OtherDeal) && DealSplitMerge.IsOpen(model.OtherDeal))) && (model.LeadingDeal == null || (Scope.CanViewDeal(db, ctx, model.LeadingDeal) && DealSplitMerge.IsOpen(model.LeadingDeal)))

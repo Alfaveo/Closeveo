@@ -1,0 +1,31 @@
+title:
+  text: Export Product
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var product = model.Entity;
+
+      var productId = product.Id;
+      var export = YamlExportUtils.BuildExportForProduct(db, productId);
+      if (export == null)
+          return new CommandResult(false, App.Translations.ExportImport.ProductNotLoaded);
+
+      var yaml = YamlExportUtils.SerializeToYaml(export);
+      var content = System.Text.Encoding.UTF8.GetBytes(yaml);
+
+      var root = product.ParentProduct ?? product;
+      var label = System.Text.RegularExpressions.Regex.Replace(
+          root.Name ?? "product", @"[^\w\-.]+", "-").Trim('-');
+      if (string.IsNullOrEmpty(label))
+          label = "product";
+
+      return new DocumentResult($"product-{label}.yaml", content, "Product export finished.", null);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Product
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

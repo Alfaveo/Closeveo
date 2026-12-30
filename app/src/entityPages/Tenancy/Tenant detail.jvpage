@@ -1,0 +1,130 @@
+entity: Tenant
+entityPage: Detail
+address: tenant-detail
+elements:
+  - type: PageHeader
+    title: (tenant, db, ctx) => tenant.Name
+    subtitle: (tenant, db, ctx) => SettingsUi.TenantSubtitle(tenant)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Tenant list
+        icon: ArrowLeft
+        label:
+          text: All tenants
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Danger
+        page: PurgeTenant
+        openTarget: Modal
+        label:
+          text: Purge the tenant's data
+        icon: Delete
+        visible: (model, db, ctx) => Operator.Is(db, ctx) && !model.Active
+        parameters:
+          Tenant: (tenant, db, ctx) => tenant
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: PurgeTenantDryRun
+        openTarget: Modal
+        label:
+          text: Purge - dry run
+        icon: Search
+        visible: (model, db, ctx) => Operator.Is(db, ctx)
+        parameters:
+          Tenant: (tenant, db, ctx) => tenant
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: GrantSupportAccess
+        openTarget: Modal
+        label:
+          text: Grant support access
+        icon: UserCircle
+        visible: (model, db, ctx) => Operator.Is(db, ctx)
+        parameters:
+          Tenant: (tenant, db, ctx) => tenant
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: SwitchTenant
+        openTarget: Modal
+        label:
+          text: Switch to this tenant
+        icon: Building
+        visible: (tenant, db, ctx) => TenantContext.IsMemberOf(db, ctx, tenant) && TenantContext.Current(db, ctx) != null && TenantContext.Current(db, ctx).Id != tenant.Id
+        parameters:
+          FromTenant: true
+          Tenant: (tenant, db, ctx) => tenant
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Tenant
+        sharedView: Tenant view
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Members
+            icon: UserCircle
+            visible: (tenant, db, ctx) => Operator.Is(db, ctx) || Access.CanOn(ctx, db, Permission.MembersManage, tenant)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: TenantMembership create
+                    openTarget: Modal
+                    label:
+                      text: Add member
+                    icon: Create
+                    parameters:
+                      Tenant: (tenant, db, ctx) => tenant
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                dataSource: (tenant, db, ctx) => TenantAdmin.MembersOf(db.TenantMembershipSet, db, ctx, tenant)
+                entity: TenantMembership
+                pageSize: 50
+                columns:
+                  - type: Entity
+                    name: Member
+                    label:
+                      text: Member
+                    value: (membership, tenant, db, ctx) => membership
+                    display: (membership, tenant, db, ctx) => membership.User.Name
+                    detailPage: TenantMembership detail
+                    openTarget: Modal
+                  - type: Text
+                    name: E_mail
+                    label:
+                      text: E-mail
+                    value: (membership, tenant, db, ctx) => membership.User.Email
+                  - type: Text
+                    name: Access
+                    label:
+                      text: Access level
+                    value: (membership, tenant, db, ctx) => membership.Role.Name
+                  - type: Text
+                    name: Active
+                    label:
+                      text: Active
+                    value: "(membership, tenant, db, ctx) => membership.Active ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+accessCondition: (item, db, ctx) => Scope.Tenants(db.TenantSet, db, ctx).Any(x => x == item)
+modalWindowSize: Medium

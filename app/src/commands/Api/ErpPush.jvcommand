@@ -1,0 +1,15 @@
+title:
+  text: ERP push
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = FlowErpExporter.HandlePush(db, model.Data, ctx);
+      return DataResult.CommandJson(null!, result.Success, result.Message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      stringKind: Plain

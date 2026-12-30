@@ -1,0 +1,39 @@
+command: CreateTenantFromYaml
+elements:
+  - type: PageHeader
+    title:
+      text: Create tenant
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Create
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Code
+              label:
+                text: Code
+              tooltip:
+                text: For example ACME.
+            - type: Field
+              property: Plan
+          - - type: Field
+              property: Name
+            - type: Field
+              property: SeatLimit
+              rightAddon: (model, db, ctx) => FieldAddon.OfString(App.Translations.FormsUi.Seats)
+      - type: Field
+        property: OwnerEmail
+      - type: Field
+        property: Settings
+        label:
+          text: Settings yaml
+        tooltip:
+          text: Optional.
+      - type: Field
+        property: DryRun
+modalWindowSize: Medium

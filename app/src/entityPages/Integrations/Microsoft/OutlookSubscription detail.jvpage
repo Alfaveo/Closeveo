@@ -1,0 +1,33 @@
+entity: OutlookSubscription
+entityPage: Detail
+address: outlooksubscription-detail
+elements:
+  - type: PageHeader
+    title: (subscription, db, ctx) => SettingsUi.OutlookTitle(subscription)
+    subtitle: (subscription, db, ctx) => SettingsUi.OutlookSubtitle(subscription)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: OutlookSubscription list
+        icon: ArrowLeft
+        label:
+          text: All subscriptions
+  - type: PageContent
+    elements:
+      - type: PageView
+        enabled: false
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: User
+                  options: (subscription, db, ctx) => Scope.People(db.AppUserSet, db, ctx)
+                - type: Field
+                  property: Resource
+              - - type: Field
+                  property: SubscriptionId
+                - type: Field
+                  property: RenewalFailureCount
+accessCondition: (item, db, ctx) => Operator.Is(db, ctx)
+modalWindowSize: Medium

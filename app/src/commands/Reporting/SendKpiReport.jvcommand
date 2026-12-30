@@ -1,0 +1,74 @@
+title:
+  text: Send weekly sales overview
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      if (!model.SendNow && System.DateTime.Now.DayOfWeek != System.DayOfWeek.Monday)
+          return new CommandResult(true, App.Translations.Reporting.NotMonday);
+
+      var to = System.DateTime.Now;
+      var days = model.Days > 0 ? (int)model.Days : 7;
+
+      var filter = new KpiUtils.KpiFilter { From = to.Date.AddDays(-days + 1), To = to.Date, Tenant = TenantContext.Current(db, ctx) };
+
+      var kpi = KpiUtils.Compute(db, filter);
+      var html = KpiHtmlUtils.Render(kpi);
+
+      var recipient = !string.IsNullOrWhiteSpace(model.Recipient)
+          ? model.Recipient
+          : TenantConfig.AmbientSmtp(ctx).Email;
+
+      if (string.IsNullOrWhiteSpace(recipient))
+          return new CommandResult(false, App.Translations.Reporting.NoRecipient);
+
+      var subject = $"{App.Translations.Kpi.SalesReport} {to:d.M.yyyy}"
+          + (kpi.Now.Red.Count > 0 ? $" ({kpi.Now.Red.Count} red deals)" : "");
+
+      MailQueue queued;
+      try
+      {
+
+          queued = MailQueueUtils.EnqueueNotification(db, recipient, subject, html);
+      }
+      catch (System.Exception ex)
+      {
+          App.Log.Error($"SendKpiReport: queueing failed for {recipient}", ex);
+          return new CommandResult(false, Texts.Format(App.Translations.Reporting.SendingFailed, ex.Message));
+      }
+
+      var pipeline = string.Join(" + ", kpi.Now.WeightedPipelineByCurrency
+          .OrderByDescending(x => x.Value)
+          .Select(x => $"{System.Math.Round(x.Value)} {x.Key}"));
+
+      var summary = $"{kpi.Period.StageMovesForward} stage moves in {kpi.Period.Label} · {kpi.Now.Red.Count} red · "
+          + $"transcripts {kpi.Period.EvidenceShare} % · weighted pipeline {pipeline}";
+
+      if (queued == null)
+      {
+          App.Log.Warning($"SendKpiReport: nothing was queued for {recipient}, the Emails feature is disabled. {summary}");
+          return new CommandResult(false, Texts.Format(App.Translations.Reporting.EmailsDisabled, summary));
+      }
+
+      App.Log.Info($"SendKpiReport: queued for {recipient} — {summary}");
+
+      return new CommandResult(true, Texts.Format(App.Translations.Reporting.ReportQueued, recipient, summary));
+  }
+model:
+  attributes:
+    - type: String
+      name: Recipient
+      stringKind: Plain
+      defaultLabel:
+        text: Recipient
+    - type: Long
+      name: Days
+      defaultLabel:
+        text: Days
+    - type: Bool
+      name: SendNow
+      defaultLabel:
+        text: SendNow
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ReportsView)

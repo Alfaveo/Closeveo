@@ -1,0 +1,23 @@
+entity: DocumentTemplate
+entityPage: Create
+address: documenttemplate-create
+elements:
+  - type: PageHeader
+    title:
+      text: New document template
+    subtitle: '(item, db, ctx) => item.DocumentType != null ? DocumentTypeLabels.Of(item.DocumentType.Name) : ""'
+    visual:
+      type: Icon
+      icon: FileCode
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: DocumentTemplate detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: DocumentTemplate
+        sharedView: DocumentTemplate create view
+modalWindowSize: Medium
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

@@ -1,0 +1,16 @@
+title:
+  text: Research the company
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return CompanyResearch.RequestForAnalysis(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ProcessAnalysis
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

@@ -1,0 +1,19 @@
+title:
+  text: Confirm API step
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var activity = model.Entity;
+
+      var result = GuardedActions.ConfirmApiStep(db, ctx, activity);
+      return new CommandResult(result.Success, result.Message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => (GuardedActions.CanOn(db, ctx, Permission.ApiStepConfirm, model.Entity)) && Scope.CanUse(db, ctx, model.Entity)

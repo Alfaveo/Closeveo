@@ -1,0 +1,54 @@
+entity: Attachment
+entityPage: Detail
+address: attachment-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => DocumentsUi.AttachmentSubtitle(item)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Deal detail
+        entity: (item, db, ctx) => item.Deal
+        icon: ArrowLeft
+        label:
+          text: Deal
+        visible: (item, db, ctx) => item.Deal != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: DocumentType detail
+        entity: (item, db, ctx) => item.DocumentType
+        icon: ArrowLeft
+        label:
+          text: Document type
+        visible: (item, db, ctx) => item.Deal == null && item.DocumentType != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Attachment list
+        icon: ArrowLeft
+        label:
+          text: All attachments
+        visible: (item, db, ctx) => item.Deal == null && item.DocumentType == null
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Attachment
+        sharedView: Attachment view
+      - type: Field
+        property: Description
+        height: 20vh
+      - type: DocumentViewer
+        documentAttribute: File
+        label:
+          text: Preview
+        height: 60vh
+        visible: (item, db, ctx) => item.File.HasAnyRevision()
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Large

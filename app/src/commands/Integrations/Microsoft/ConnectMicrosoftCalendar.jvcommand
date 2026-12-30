@@ -1,0 +1,31 @@
+title:
+  text: Connect Microsoft 365
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var appUser = model.Entity;
+
+      if (appUser.Account?.Id != ctx.User.Id && !Access.CanManageConfig(ctx, db))
+          return new CommandResult(false, App.Translations.Integrations.MicrosoftConnectOnlySelf);
+
+      var tenant = TenantContext.Current(db, ctx);
+      using var tenantScope = tenant != null ? TenantRun.Enter(tenant) : TenantRun.ForUser(db, appUser);
+
+      if (!MicrosoftOAuthService.IsConfigured())
+          return new CommandResult(false, App.Translations.Integrations.MicrosoftNotConfigured);
+
+      if (GoogleOAuthService.IsConnected(appUser))
+          return new CommandResult(false, App.Translations.Integrations.GoogleCalendarConnectedFirst);
+      var url = MicrosoftOAuthService.BuildAuthorizeUrl(appUser, MailboxUtils.UsesOutlook(db, appUser));
+      App.Log.Info($"ConnectMicrosoftCalendar: '{appUser.Name}' is sent to Microsoft consent (redirect_uri={MicrosoftOAuthService.RedirectUri()}, authority={MicrosoftOAuthService.Authority()}).");
+
+      return new RedirectResult(url, RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: AppUser
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

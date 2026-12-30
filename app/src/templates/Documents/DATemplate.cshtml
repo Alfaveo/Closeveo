@@ -1,0 +1,813 @@
+@namespace AppTemplates
+@model System.Object
+
+@{
+
+  var model = (TemplateObject.ActivityMapTemplateModel)Model;
+    var db = model?.db;
+
+    var firstProduct = model?.Product;
+
+
+
+    var productActivities = (firstProduct == null || db == null)
+        ? new List<DefaultActivity>()
+        : db.DefaultActivitySet
+            .Where(activity =>
+                activity.Product != null &&
+                activity.Product.Id == firstProduct.Id)
+            .ToList()
+            .Where(activity => !(activity.Archived && StepRunner.IsDocumentStep(activity)))
+            .ToList();
+
+
+
+
+
+    var sharedPool = db == null
+        ? new List<DefaultActivity>()
+        : db.DefaultActivitySet.Where(activity => activity.Product == null).ToList();
+    var sharedById = new Dictionary<Guid, DefaultActivity>();
+    foreach (var a in sharedPool) { sharedById[a.Id] = a; }
+
+    var activities = new List<DefaultActivity>(productActivities);
+    var byId = new Dictionary<Guid, DefaultActivity>();
+    foreach (var a in activities) { byId[a.Id] = a; }
+    var sharedIds = new HashSet<Guid>();
+    var pending = new List<DefaultActivity>(productActivities);
+    while (pending.Count > 0)
+    {
+        var current = pending;
+        pending = new List<DefaultActivity>();
+        foreach (var a in current)
+        {
+            var rs = a.ActivityRules;
+            if (rs == null) { continue; }
+            foreach (var r in rs)
+            {
+                var targets = r?.NextActivities;
+                if (targets == null) { continue; }
+                foreach (var t in targets)
+                {
+                    if (t == null || byId.ContainsKey(t.Id) || !sharedById.ContainsKey(t.Id)) { continue; }
+                    var shared = sharedById[t.Id];
+                    byId[shared.Id] = shared;
+                    sharedIds.Add(shared.Id);
+                    activities.Add(shared);
+                    pending.Add(shared);
+                }
+            }
+        }
+    }
+
+
+    var inquirySources = (firstProduct == null || db == null)
+        ? new List<InquirySource>()
+        : db.InquirySourceSet
+            .Where(x => x.Product != null && x.Product.Id == firstProduct.Id)
+            .ToList();
+    var sourceNames = new Dictionary<Guid, List<string>>();
+
+
+    foreach (var ls in inquirySources)
+    {
+        if (ls.Archived) { continue; }
+        foreach (var la in InquiryUtils.EntryTemplatesOf(ls))
+        {
+            if (!byId.ContainsKey(la.Id)) { continue; }
+            if (!sourceNames.ContainsKey(la.Id)) { sourceNames[la.Id] = new List<string>(); }
+            sourceNames[la.Id].Add(ls.Name);
+        }
+    }
+
+    var stageLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["0NONE"] = App.Translations.ActivityMap.StageNone,
+
+        ["1SCREENING"] = "1 · " + StageNames.For(firstProduct, DealStage._1SCREENING),
+        ["2DEMO"] = "2 · " + StageNames.For(firstProduct, DealStage._2DEMO),
+        ["3TRIAL"] = "3 · " + StageNames.For(firstProduct, DealStage._3TRIAL),
+        ["4SALES"] = "4 · " + StageNames.For(firstProduct, DealStage._4SALES),
+        ["5FOLLOWUP"] = "5 · " + StageNames.For(firstProduct, DealStage._5FOLLOWUP),
+        ["6CONTRACT"] = "6 · " + StageNames.For(firstProduct, DealStage._6CONTRACT),
+        ["7WON"] = App.Translations.ActivityMap.StageWon,
+        ["9LOST"] = App.Translations.ActivityMap.StageLost,
+        ["ANYTIME"] = App.Translations.ActivityMap.StageAnytime
+    };
+
+    var typeLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Meeting"] = App.Translations.ActivityMap.TypeMeeting,
+        ["PhoneCall"] = App.Translations.ActivityMap.TypePhoneCall,
+        ["Task"] = App.Translations.ActivityMap.TypeTask,
+        ["OutgoingEmail"] = App.Translations.ActivityMap.TypeOutgoingEmail,
+        ["IncomingEmail"] = App.Translations.ActivityMap.TypeIncomingEmail,
+        ["Offer"] = App.Translations.ActivityMap.TypeOffer,
+        ["Note"] = App.Translations.ActivityMap.TypeNote,
+        ["API"] = "API",
+        ["Generic"] = App.Translations.ActivityMap.TypeGeneric
+    };
+
+    var typeClasses = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Meeting"] = "t-meeting",
+        ["PhoneCall"] = "t-call",
+        ["Task"] = "t-task",
+        ["OutgoingEmail"] = "t-email",
+        ["IncomingEmail"] = "t-email",
+        ["Offer"] = "t-offer",
+        ["Note"] = "t-note",
+        ["API"] = "t-api",
+        ["Generic"] = "t-other"
+    };
+
+
+
+
+    var stateLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["NEW"] = "Todo",
+        ["NEXT"] = "Next",
+        ["STAY"] = "Repeat",
+        ["CLOSE"] = "Done",
+        ["NORESPONSE"] = App.Translations.ActivityMap.StateNoResponse,
+        ["LOST"] = App.Translations.ActivityMap.StateLost,
+        ["WON"] = App.Translations.ActivityMap.StateWon,
+        ["CANCEL"] = App.Translations.ActivityMap.StateCancel,
+        ["DUPLICATE"] = App.Translations.ActivityMap.StateDuplicate,
+        ["SEND"] = App.Translations.ActivityMap.StateSend
+    };
+
+    var stateColors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["NEXT"] = "#4ade80",
+        ["STAY"] = "#b07bff",
+        ["NORESPONSE"] = "#f0c977",
+        ["CLOSE"] = "#a8e0c3",
+        ["WON"] = "#e9a23b",
+        ["LOST"] = "#e0705f",
+        ["CANCEL"] = "#7a868b",
+        ["SEND"] = "#5aa0ff",
+        ["NEW"] = "#93a1b3",
+        ["DUPLICATE"] = "#e2685c"
+    };
+
+    var stateDashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["STAY"] = "6 5",
+        ["NORESPONSE"] = "2 4",
+        ["CANCEL"] = "1 4",
+        ["DUPLICATE"] = "3 3"
+    };
+
+    var stateRank = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["NEXT"] = 1,
+        ["STAY"] = 2,
+        ["NORESPONSE"] = 3,
+        ["CLOSE"] = 4,
+        ["WON"] = 5,
+        ["LOST"] = 6,
+        ["CANCEL"] = 7,
+        ["SEND"] = 8,
+        ["NEW"] = 9,
+        ["DUPLICATE"] = 10
+    };
+
+    var productName = firstProduct?.Name ?? App.Translations.ActivityMap.NoProduct;
+    var accent = "#e9a23b";
+    if (productName.IndexOf("Catero", StringComparison.OrdinalIgnoreCase) >= 0) { accent = "#ff8a4c"; }
+    else if (productName.IndexOf("Fakt", StringComparison.OrdinalIgnoreCase) >= 0) { accent = "#5aa0ff"; }
+    else if (productName.IndexOf("Flow", StringComparison.OrdinalIgnoreCase) >= 0) { accent = "#e06aa6"; }
+    else if (productName.IndexOf("Document", StringComparison.OrdinalIgnoreCase) >= 0) { accent = "#3fc7b4"; }
+    else if (productName.IndexOf("CRM", StringComparison.OrdinalIgnoreCase) >= 0) { accent = "#a78bfa"; }
+
+
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    Func<string, string> enc = s => System.Net.WebUtility.HtmlEncode(s ?? "");
+    Func<double, string> nfmt = v => v.ToString("0.##", inv);
+    Func<Guid, string> tok = id => "a" + id.ToString("N");
+    Func<string, string> stageLabel = stage =>
+        stageLabels.TryGetValue(stage ?? "", out var label) ? label : (stage ?? App.Translations.ActivityMap.StageUnknown);
+    Func<string, string> typeLabel = type =>
+        typeLabels.TryGetValue(type ?? "", out var label) ? label : (type ?? App.Translations.ActivityMap.ActivityFallback);
+    Func<string, string> typeClass = type =>
+        typeClasses.TryGetValue(type ?? "", out var cssClass) ? cssClass : "t-other";
+    Func<string, int> stageOrder = stage =>
+        !string.IsNullOrWhiteSpace(stage) && char.IsDigit(stage[0]) ? stage[0] - '0' : 99;
+
+    Func<int, string, string, string, string> plural = (n, one, few, many) =>
+        n == 1 ? one : (n >= 2 && n <= 4 ? few : many);
+
+    Func<string, string> stateKey = state =>
+    {
+        if (string.IsNullOrWhiteSpace(state)) { return "OTHER"; }
+        var chars = state.ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray();
+        return chars.Length == 0 ? "OTHER" : new string(chars);
+    };
+    Func<string, string> stateLabelOf = state =>
+        stateLabels.TryGetValue(state ?? "", out var label) ? label : (string.IsNullOrWhiteSpace(state) ? App.Translations.ActivityMap.NoOutcome : state);
+    Func<string, string> stateColor = state =>
+        stateColors.TryGetValue(state ?? "", out var color) ? color : "#7d8aa0";
+    Func<string, int> stateOrder = state =>
+        stateRank.TryGetValue(state ?? "", out var rank) ? rank : 50;
+
+
+
+
+    var rulesOf = new Dictionary<Guid, List<ActivityRules>>();
+    foreach (var a in activities)
+    {
+        var list = new List<ActivityRules>();
+        var raw = a.ActivityRules;
+        if (raw != null)
+        {
+            foreach (var r in raw) { if (r != null) { list.Add(r); } }
+        }
+        rulesOf[a.Id] = list
+            .OrderBy(r => stateOrder(r.ActivityState?.Code))
+            .ThenBy(r => r.ActivityState?.Code ?? "")
+            .ToList();
+    }
+
+
+
+    Func<ActivityRules, List<DefaultActivity>> localTargets = r =>
+    {
+        var res = new List<DefaultActivity>();
+        var targets = r.NextActivities;
+        if (targets == null) { return res; }
+        foreach (var t in targets)
+        {
+            if (t != null && byId.ContainsKey(t.Id)) { res.Add(byId[t.Id]); }
+        }
+        return res;
+    };
+
+
+
+    Func<ActivityRules, List<string>> ruleDocuments = r =>
+    {
+        var res = new List<string>();
+        var documents = r.NextTemplates;
+        if (documents == null) { return res; }
+        foreach (var d in documents)
+        {
+            if (d == null) { continue; }
+            res.Add(Texts.Format(App.Translations.Chain.Document, d.Name)
+                + (d.Archived ? " (" + App.Translations.ActivityMap.BadgeArchive + ")" : ""));
+        }
+        return res;
+    };
+
+    var edgeFrom = new List<Guid>();
+    var edgeTo = new List<Guid>();
+    var edgeState = new List<string>();
+    var edgeStage = new List<string>();
+    var externalTargetCount = 0;
+    foreach (var a in activities)
+    {
+        foreach (var r in rulesOf[a.Id])
+        {
+            var state = r.ActivityState?.Code ?? "";
+            var stage = r.MoveToNextStage?.Code ?? "0NONE";
+            var targets = r.NextActivities;
+            if (targets == null) { continue; }
+            foreach (var t in targets)
+            {
+                if (t == null || !byId.ContainsKey(t.Id)) { externalTargetCount++; continue; }
+                edgeFrom.Add(a.Id);
+                edgeTo.Add(t.Id);
+                edgeState.Add(state);
+                edgeStage.Add(stage);
+            }
+        }
+    }
+    var edgeCount = edgeFrom.Count;
+
+    var outEdges = new Dictionary<Guid, List<int>>();
+    var inEdges = new Dictionary<Guid, List<int>>();
+    foreach (var a in activities) { outEdges[a.Id] = new List<int>(); inEdges[a.Id] = new List<int>(); }
+    for (int i = 0; i < edgeCount; i++)
+    {
+        outEdges[edgeFrom[i]].Add(i);
+        inEdges[edgeTo[i]].Add(i);
+    }
+
+
+
+
+
+
+
+
+
+    Func<Guid, HashSet<Guid>, string> placement = null;
+    placement = (id, seen) =>
+    {
+        if (!seen.Add(id)) { return "0NONE"; }
+        var explicitStages = new List<string>();
+        var inheritedStages = new List<string>();
+        foreach (var i in inEdges[id])
+        {
+            if (edgeFrom[i] == id) { continue; }
+            if (edgeStage[i] != "0NONE") { explicitStages.Add(edgeStage[i]); }
+            else { inheritedStages.Add(placement(edgeFrom[i], new HashSet<Guid>(seen))); }
+        }
+        var usableExplicit = explicitStages.Where(c => c != "ANYTIME").ToList();
+        if (usableExplicit.Count > 0)
+        {
+            return usableExplicit
+                .GroupBy(c => c)
+                .OrderByDescending(g => g.Count())
+                .ThenBy(g => stageOrder(g.Key))
+                .ThenBy(g => g.Key)
+                .First().Key;
+        }
+        var usableInherited = inheritedStages.Where(c => c != "0NONE" && c != "ANYTIME").ToList();
+        if (usableInherited.Count > 0) { return usableInherited.OrderBy(stageOrder).ThenBy(c => c).First(); }
+        if (sourceNames.ContainsKey(id)) { return "1SCREENING"; }
+        return "ANYTIME";
+    };
+    var effStage = new Dictionary<Guid, string>();
+    foreach (var a in activities)
+    {
+        var p = placement(a.Id, new HashSet<Guid>());
+        effStage[a.Id] = p == "0NONE" ? "ANYTIME" : p;
+    }
+
+    var stageGroups = activities
+        .GroupBy(activity => effStage[activity.Id])
+        .OrderBy(group => stageOrder(group.Key))
+        .ThenBy(group => group.Key)
+        .ToList();
+
+    var ruleCount = activities.Sum(a => rulesOf[a.Id].Count);
+    var stageMoveCount = activities.Sum(a => rulesOf[a.Id].Count(r => (r.MoveToNextStage?.Code ?? "0NONE") != "0NONE"));
+
+
+
+    var terminalActivities = activities
+        .Where(a => rulesOf[a.Id].Count == 0)
+        .OrderBy(a => a.Name)
+        .ToList();
+
+    var emptyRules = new List<string>();
+
+    var duplicateRules = new List<string>();
+    foreach (var a in activities)
+    {
+        foreach (var r in rulesOf[a.Id])
+        {
+            var noStage = (r.MoveToNextStage?.Code ?? "0NONE") == "0NONE";
+            var noTargets = localTargets(r).Count == 0 && (r.NextActivities == null || r.NextActivities.Count == 0)
+                && ruleDocuments(r).Count == 0;
+            if (noStage && noTargets)
+            {
+                emptyRules.Add(a.Name + " · " + stateLabelOf(r.ActivityState?.Code));
+            }
+        }
+        foreach (var grp in rulesOf[a.Id].GroupBy(r => r.ActivityState?.Code ?? "").Where(g => g.Count() > 1))
+        {
+            duplicateRules.Add(a.Name + " · " + stateLabelOf(grp.Key) + " (" + grp.Count() + "×)");
+        }
+    }
+
+
+    const int GUT = 150, MT = 54, W = 210, H = 86, GX = 42, GY = 112, RH = H + GY, MR = 90, MB = 40;
+    var px = new Dictionary<Guid, double>();
+    var py = new Dictionary<Guid, double>();
+    var nodeList = new List<DefaultActivity>();
+    var rowLabels = new List<Tuple<double, string, int>>();
+    var maxCols = stageGroups.Count == 0 ? 1 : Math.Max(1, stageGroups.Max(g => g.Count()));
+    for (int r = 0; r < stageGroups.Count; r++)
+    {
+        var grp = stageGroups[r].OrderBy(a => a.Name).ToList();
+        double y = MT + r * RH;
+        rowLabels.Add(Tuple.Create(y, stageLabel(stageGroups[r].Key), grp.Count));
+        for (int c = 0; c < grp.Count; c++)
+        {
+            px[grp[c].Id] = GUT + c * (W + GX);
+            py[grp[c].Id] = y;
+            nodeList.Add(grp[c]);
+        }
+    }
+    double CW = GUT + maxCols * W + (maxCols - 1) * GX + MR;
+    double CH = stageGroups.Count == 0 ? 200 : MT + (stageGroups.Count - 1) * RH + H + MB;
+
+
+
+
+    var pairTotal = new Dictionary<string, int>();
+    var pairSeen = new Dictionary<string, int>();
+    var edgeSlot = new int[edgeCount];
+    var edgeSlots = new int[edgeCount];
+    for (int i = 0; i < edgeCount; i++)
+    {
+        var key = edgeFrom[i].ToString("N") + "|" + edgeTo[i].ToString("N");
+        pairTotal[key] = (pairTotal.TryGetValue(key, out var n) ? n : 0) + 1;
+    }
+    for (int i = 0; i < edgeCount; i++)
+    {
+        var key = edgeFrom[i].ToString("N") + "|" + edgeTo[i].ToString("N");
+        var k = pairSeen.TryGetValue(key, out var seenN) ? seenN : 0;
+        pairSeen[key] = k + 1;
+        edgeSlot[i] = k;
+        edgeSlots[i] = pairTotal[key];
+    }
+
+
+    var css = new System.Text.StringBuilder();
+    var usedStates = new List<string>();
+    foreach (var i in Enumerable.Range(0, edgeCount))
+    {
+        var sk = stateKey(edgeState[i]);
+        if (!usedStates.Contains(sk)) { usedStates.Add(sk); }
+    }
+    foreach (var a in activities)
+    {
+        foreach (var r in rulesOf[a.Id])
+        {
+            var sk = stateKey(r.ActivityState?.Code);
+            if (!usedStates.Contains(sk)) { usedStates.Add(sk); }
+        }
+    }
+    foreach (var sk in usedStates)
+    {
+
+        var color = stateColors.FirstOrDefault(kv => stateKey(kv.Key) == sk).Value ?? "#7d8aa0";
+        var dash = stateDashes.FirstOrDefault(kv => stateKey(kv.Key) == sk).Value;
+        css.Append(".stage-flow .e-").Append(sk).Append("{stroke:").Append(color).Append(";--ec:").Append(color).Append(";}");
+        if (!string.IsNullOrEmpty(dash))
+        {
+            css.Append(".stage-flow .e-").Append(sk).Append("{stroke-dasharray:").Append(dash).Append(";}");
+
+            css.Append(".stage-flow .eline.e-").Append(sk).Append("{background:repeating-linear-gradient(90deg,").Append(color).Append(" 0 6px,transparent 6px 10px)}");
+        }
+        css.Append(".stage-flow .s-").Append(sk).Append("{color:").Append(color)
+           .Append(";border:1px solid ").Append(color).Append(";background:rgba(255,255,255,.04)}");
+        css.Append(".stage-flow .dot-").Append(sk).Append("{background:").Append(color).Append("}");
+    }
+    foreach (var a in activities)
+    {
+        var i = tok(a.Id);
+        var conn = new HashSet<Guid> { a.Id };
+        foreach (var e in outEdges[a.Id]) { conn.Add(edgeTo[e]); }
+        foreach (var e in inEdges[a.Id]) { conn.Add(edgeFrom[e]); }
+        var sel = "#hl-" + i + ":checked";
+        css.Append(sel).Append(" ~ .fm-wrap .node{opacity:.22;filter:saturate(.4)}");
+        css.Append(sel).Append(" ~ .fm-wrap .edge{opacity:.05}");
+        css.Append(sel).Append(" ~ .fm-wrap .stagesep{opacity:.4}");
+        css.Append(string.Join(",", conn.Select(c => sel + " ~ .fm-wrap .node-" + tok(c))))
+           .Append("{opacity:1;filter:none}");
+        css.Append(sel).Append(" ~ .fm-wrap .node-").Append(i)
+           .Append("{outline:2px solid var(--acc);outline-offset:2px;box-shadow:0 0 0 4px rgba(56,180,255,.20)}");
+        css.Append(sel).Append(" ~ .fm-wrap .edge.from-").Append(i).Append(",")
+           .Append(sel).Append(" ~ .fm-wrap .edge.to-").Append(i).Append("{opacity:1;stroke-width:3}");
+        css.Append(sel).Append(" ~ .infobar .info-hint{display:none}");
+        css.Append(sel).Append(" ~ .infobar .info-").Append(i).Append("{display:flex}");
+        css.Append(sel).Append(" ~ .rules-table .rt-row{opacity:.3}");
+        css.Append(sel).Append(" ~ .rules-table .rt-").Append(i).Append("{opacity:1}");
+    }
+
+    var staticCss = @"
+.stage-flow{--acc:" + accent + @";--edge:#7d8aa0;--bg:#131b1f;--panel:#1a2328;--ink:#e6ebea;--muted:#9aa7ac;box-sizing:border-box;background:var(--bg);color:var(--ink);font-family:""Segoe UI"",Arial,sans-serif;padding:20px;border-radius:12px}
+.stage-flow *{box-sizing:border-box}
+.hlr{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.sf-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+.sf-head h1{margin:0;font-size:24px}.sf-eyebrow{margin:0;color:var(--acc);font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.sf-metrics{display:flex;gap:8px;flex-wrap:wrap}.sf-metrics span{background:var(--panel);border:1px solid #2a3340;border-radius:8px;padding:6px 10px;font-size:12px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12px;margin:6px 0 10px;color:var(--muted)}
+.legend-sep{width:1px;height:16px;background:#2a3340}
+.tb{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.t-meeting{background:#173a63;color:#8cc2ff}.t-call{background:#0f4a44;color:#6fe0d2}.t-task{background:#4a3a12;color:#f0c977}.t-email{background:#3a2a5e;color:#c3a8ff}.t-offer{background:#5a2320;color:#ff9d92}.t-note{background:#2c3a2a;color:#a8d9a0}.t-api{background:#123049;color:#7cc4f0}.t-other{background:#2a323d;color:#aab6c4}
+.st{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+.leg-line{width:22px;height:0;border-top:2px solid var(--edge);display:inline-block}
+.warnbox{margin:0 0 12px;border:1px solid #4a2f2c;background:#2a1c1a;border-radius:10px;padding:10px 12px;font-size:12px;color:#ffb4a8}
+.warnbox b{color:#ff9d92}.warnbox ul{margin:6px 0 0;padding-left:18px}.warnbox li{margin:2px 0}
+.notebox{margin:0 0 12px;border:1px solid #2a3340;background:var(--panel);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted)}
+.notebox b{color:var(--ink)}
+.infobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px;min-height:34px}
+.info{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid #2a3340;border-radius:8px;padding:8px 12px;font-size:12px}
+.info strong{font-size:13px}.info span{color:var(--muted)}.info-none{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.info .rr{display:inline-flex;align-items:center;gap:6px;background:#131b1f;border:1px solid #2a3340;border-radius:6px;padding:2px 6px;color:var(--ink)}
+.showall{cursor:pointer;color:var(--acc);border:1px solid #2a3340;border-radius:6px;padding:3px 8px}
+.fm-wrap{overflow:auto;border:1px solid #222b36;border-radius:10px;background:#131b1f}
+.canvas{position:relative}
+.edges{position:absolute;inset:0;pointer-events:none}
+.edge{fill:none;stroke:var(--edge);stroke-width:1.6;opacity:.6;transition:opacity .15s}
+.stagesep{stroke:#232c38;stroke-width:1}
+.eline{position:absolute;height:2px;margin-top:-1px;transform-origin:0 50%;background:var(--ec,#7d8aa0);pointer-events:none}
+.eline::after{content:'';position:absolute;right:-1px;top:-4px;border-left:9px solid var(--ec,#7d8aa0);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.eloop{position:absolute;width:44px;height:44px;border:2px solid var(--ec,#7d8aa0);border-left-color:transparent;border-radius:50%;pointer-events:none}
+.sline{position:absolute;left:10px;height:1px;background:#232c38;pointer-events:none}
+.stagelabel{position:absolute;left:0;width:130px;padding-right:10px;text-align:right;color:var(--muted);font-size:13px;font-weight:600;transform:translateY(22px)}
+.stagelabel em{display:block;font-style:normal;font-size:11px;color:#5f6d7e;font-weight:500}
+.node{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 12px;background:var(--panel);border:1px solid #2c3644;border-radius:10px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .15s,box-shadow .15s;overflow:visible}
+.node:hover{border-color:var(--acc)}
+.node .ntype{font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.node .nname{font-size:12.5px;line-height:1.25;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.node .nrules{display:flex;gap:4px;align-items:center;margin-top:2px;flex-wrap:nowrap;overflow:hidden}
+.node .nrules i{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.node .nrules u{text-decoration:none;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .nnorule{font-size:9px;color:var(--muted);font-weight:700}
+.node.t-meeting{border-left:4px solid #4a90e2}.node.t-call{border-left:4px solid #2bb3a3}.node.t-task{border-left:4px solid #d9a63c}.node.t-email{border-left:4px solid #9b6ff0}.node.t-offer{border-left:4px solid #e2685c}.node.t-note{border-left:4px solid #6aa05e}.node.t-api{border-left:4px solid #4a90e2}
+.node.is-entry{border-top:2px solid var(--acc)}
+.node.is-archived{border-style:dashed}
+.nbadge{position:absolute;top:-9px;left:10px;right:10px;display:flex;gap:4px;pointer-events:none}
+.nbadge .bg{font-size:9px;font-weight:800;letter-spacing:.03em;padding:2px 7px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.b-inquiry{background:#123a2e;color:#67e0b0;border:1px solid #1c5a46}
+.b-manual{background:#2a2140;color:#c3a8ff;border:1px solid #3c2f5e}
+.b-arch{background:#2a2f36;color:#93a1b3;border:1px solid #3a424c}
+.b-shared{background:#12303a;color:#7cd4e8;border:1px solid #1c4c5a}
+.rules-table{margin-top:16px}
+.rules-table summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--acc);padding:6px 0}
+.rt{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.rt th{text-align:left;padding:7px 10px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #2a3340;font-weight:700}
+.rt td{padding:7px 10px;border-bottom:1px solid #1e2631;vertical-align:top}
+.rt .rt-act{font-weight:600;white-space:nowrap}
+.rt .rt-none{color:#5f6d7e}
+.rt .rt-row{transition:opacity .15s}
+.rt .rt-first td{border-top:1px solid #2a3340}
+.rt .rt-tgt{display:inline-block;background:#131b1f;border:1px solid #2a3340;border-radius:6px;padding:1px 6px;margin:0 4px 2px 0}
+.rt .rt-doc{border-color:#5a2320;color:#ff9d92}
+";
+
+
+    var sb = new System.Text.StringBuilder();
+    sb.Append("<section class=\"stage-flow\">");
+    sb.Append("<div class=\"sf-head\"><div><p class=\"sf-eyebrow\">").Append(enc(App.Translations.ActivityMap.Eyebrow)).Append("</p><h1>")
+      .Append(enc(productName)).Append("</h1></div>");
+    sb.Append("<div class=\"sf-metrics\"><span><strong>").Append(productActivities.Count).Append("</strong> ")
+      .Append(plural(productActivities.Count, App.Translations.ActivityMap.ActivityOne, App.Translations.ActivityMap.ActivityFew, App.Translations.ActivityMap.ActivityMany)).Append("</span>");
+    if (sharedIds.Count > 0)
+    {
+        sb.Append("<span><strong>").Append(sharedIds.Count).Append("</strong> ")
+          .Append(plural(sharedIds.Count, App.Translations.ActivityMap.SharedOne, App.Translations.ActivityMap.SharedFew, App.Translations.ActivityMap.SharedMany)).Append("</span>");
+    }
+    sb.Append("<span><strong>").Append(ruleCount).Append("</strong> ")
+      .Append(plural(ruleCount, App.Translations.ActivityMap.RuleOne, App.Translations.ActivityMap.RuleFew, App.Translations.ActivityMap.RuleMany)).Append("</span>")
+      .Append("<span><strong>").Append(edgeCount).Append("</strong> ")
+      .Append(plural(edgeCount, App.Translations.ActivityMap.LinkOne, App.Translations.ActivityMap.LinkFew, App.Translations.ActivityMap.LinkMany)).Append("</span>")
+      .Append("<span><strong>").Append(stageMoveCount).Append("</strong> ")
+      .Append(plural(stageMoveCount, App.Translations.ActivityMap.StageMoveOne, App.Translations.ActivityMap.StageMoveFew, App.Translations.ActivityMap.StageMoveMany)).Append("</span></div></div>");
+
+
+
+    if (activities.Count == 0)
+    {
+        sb.Append("<div class=\"notebox\">")
+          .Append(firstProduct == null
+              ? App.Translations.ActivityMap.NoProductSelected
+              : App.Translations.ActivityMap.NoActivities)
+          .Append("</div></section>");
+        <text>
+
+@(Html.Raw("<style>" + staticCss + "</style>" + sb.ToString()))</text>
+        return;
+    }
+
+
+    sb.Append("<div class=\"legend\">");
+    foreach (var tc in new[] { "Meeting", "PhoneCall", "Task", "OutgoingEmail", "Offer" })
+    {
+        sb.Append("<span class=\"tb ").Append(typeClass(tc)).Append("\">").Append(enc(typeLabel(tc))).Append("</span>");
+    }
+    sb.Append("<span class=\"legend-sep\"></span>");
+    foreach (var sk in usedStates.OrderBy(k => stateOrder(k)))
+    {
+        var origin = stateLabels.Keys.FirstOrDefault(k => stateKey(k) == sk);
+        sb.Append("<span><span class=\"leg-line\" style=\"border-top-color:")
+          .Append(stateColors.FirstOrDefault(kv => stateKey(kv.Key) == sk).Value ?? "#7d8aa0")
+          .Append("\"></span> ").Append(enc(stateLabelOf(origin ?? sk))).Append("</span>");
+    }
+    sb.Append("<span class=\"legend-sep\"></span>")
+      .Append("<span><span class=\"tb b-inquiry\">").Append(enc(App.Translations.MyDay.KindInquiry)).Append("</span> ").Append(enc(App.Translations.ActivityMap.LegendInquiry)).Append("</span>")
+      .Append("<span><span class=\"tb b-manual\">").Append(enc(App.Translations.ActivityMap.BadgeManual)).Append("</span> ").Append(enc(App.Translations.ActivityMap.LegendManual)).Append("</span>")
+      .Append("<span><span class=\"tb b-shared\">").Append(enc(App.Translations.ActivityMap.BadgeShared)).Append("</span> ").Append(enc(App.Translations.ActivityMap.LegendShared)).Append("</span>")
+      .Append("<span><span class=\"tb b-arch\">").Append(enc(App.Translations.ActivityMap.BadgeArchive)).Append("</span> ").Append(enc(App.Translations.ActivityMap.LegendArchive)).Append("</span></div>");
+
+    if (emptyRules.Count > 0 || duplicateRules.Count > 0 || externalTargetCount > 0)
+    {
+        sb.Append("<div class=\"warnbox\"><b>").Append(enc(App.Translations.ActivityMap.CheckSettings)).Append("</b><ul>");
+        if (emptyRules.Count > 0)
+        {
+            sb.Append("<li>").Append(emptyRules.Count)
+              .Append(" ").Append(enc(App.Translations.ActivityMap.EmptyRules)).Append(" ")
+              .Append(enc(string.Join("; ", emptyRules.Take(8))))
+              .Append(emptyRules.Count > 8 ? " …" : "").Append("</li>");
+        }
+        if (duplicateRules.Count > 0)
+        {
+            sb.Append("<li>").Append(duplicateRules.Count)
+              .Append(" ").Append(enc(App.Translations.ActivityMap.DuplicateRules)).Append(" ")
+              .Append(enc(string.Join("; ", duplicateRules.Take(8))))
+              .Append(duplicateRules.Count > 8 ? " …" : "").Append("</li>");
+        }
+        if (externalTargetCount > 0)
+        {
+            sb.Append("<li>").Append(externalTargetCount).Append(" ")
+              .Append(plural(externalTargetCount, App.Translations.ActivityMap.LinkPointsOne, App.Translations.ActivityMap.LinkPointsFew, App.Translations.ActivityMap.LinkPointsMany))
+              .Append(" ").Append(enc(App.Translations.ActivityMap.ExternalTargets)).Append("</li>");
+        }
+        sb.Append("</ul></div>");
+    }
+
+
+    if (terminalActivities.Count > 0)
+    {
+        sb.Append("<div class=\"notebox\"><b>").Append(enc(App.Translations.ActivityMap.TerminalTitle)).Append("</b> ").Append(enc(App.Translations.ActivityMap.TerminalText)).Append(" ")
+          .Append(enc(string.Join(", ", terminalActivities.Select(a => a.Name))))
+          .Append("</div>");
+    }
+
+
+    sb.Append("<input class=\"hlr\" type=\"radio\" name=\"hl\" id=\"hl-none\" checked>");
+    foreach (var a in activities)
+    {
+        sb.Append("<input class=\"hlr\" type=\"radio\" name=\"hl\" id=\"hl-").Append(tok(a.Id)).Append("\">");
+    }
+
+    sb.Append("<div class=\"infobar\"><label for=\"hl-none\" class=\"showall\">").Append(enc(App.Translations.ActivityMap.ShowAll)).Append("</label>")
+      .Append("<div class=\"info info-none info-hint\">").Append(enc(App.Translations.ActivityMap.ClickHint)).Append("</div>");
+    foreach (var a in activities)
+    {
+        var typeCode = a.Type?.Code ?? "Generic";
+        var infoInquiry = sourceNames.ContainsKey(a.Id);
+        var infoManual = !infoInquiry && inEdges[a.Id].Count(e => edgeFrom[e] != a.Id) == 0;
+        sb.Append("<div class=\"info info-").Append(tok(a.Id)).Append("\"><strong>").Append(enc(a.Name)).Append("</strong>")
+          .Append("<span>").Append(enc(typeLabel(typeCode))).Append("</span>")
+          .Append("<span>").Append(enc(stageLabel(effStage[a.Id]))).Append("</span>");
+        if (sharedIds.Contains(a.Id)) { sb.Append("<span class=\"tb b-shared\">").Append(enc(App.Translations.ActivityMap.BadgeShared)).Append("</span>"); }
+        if (infoInquiry) { sb.Append("<span>").Append(enc(App.Translations.ActivityMap.EntryPrefix)).Append(" ").Append(enc(string.Join(", ", sourceNames[a.Id]))).Append("</span>"); }
+        else if (infoManual) { sb.Append("<span>").Append(enc(App.Translations.ActivityMap.EntryPrefix)).Append(" ").Append(enc(App.Translations.ActivityMap.BadgeManual)).Append("</span>"); }
+        if (a.DaysOffset != 0) { sb.Append("<span>").Append(enc(Texts.Format(App.Translations.ActivityMap.PlanDays, a.DaysOffset))).Append("</span>"); }
+        if (rulesOf[a.Id].Count == 0)
+        {
+            sb.Append("<span>").Append(enc(App.Translations.ActivityMap.TerminalActivity)).Append("</span>");
+        }
+        foreach (var r in rulesOf[a.Id])
+        {
+            var code = r.ActivityState?.Code ?? "";
+            var stage = r.MoveToNextStage?.Code ?? "0NONE";
+            var tgts = localTargets(r);
+            var docs = ruleDocuments(r);
+            sb.Append("<span class=\"rr\"><span class=\"st s-").Append(stateKey(code)).Append("\">")
+              .Append(enc(stateLabelOf(code))).Append("</span>");
+            if (stage != "0NONE") { sb.Append("→ ").Append(enc(stageLabel(stage))); }
+            if (tgts.Count > 0) { sb.Append("· ").Append(enc(string.Join(", ", tgts.Select(t => t.Name)))); }
+            if (docs.Count > 0) { sb.Append("· ").Append(enc(string.Join(", ", docs))); }
+            if (stage == "0NONE" && tgts.Count == 0 && docs.Count == 0) { sb.Append("· ").Append(enc(App.Translations.ActivityMap.End)); }
+            sb.Append("</span>");
+        }
+        sb.Append("</div>");
+    }
+    sb.Append("</div>");
+
+    sb.Append("<div class=\"fm-wrap\"><div class=\"canvas\" style=\"width:").Append(nfmt(CW)).Append("px;height:").Append(nfmt(CH)).Append("px\">");
+
+
+
+
+    for (int r = 0; r < stageGroups.Count; r++)
+    {
+        double ysep = MT + r * RH + H + 18;
+        sb.Append("<div class=\"sline stagesep\" style=\"top:").Append(nfmt(ysep)).Append("px;width:").Append(nfmt(CW - 20)).Append("px\"></div>");
+    }
+    for (int i = 0; i < edgeCount; i++)
+    {
+        var sk = stateKey(edgeState[i]);
+        double off = (edgeSlot[i] - (edgeSlots[i] - 1) / 2.0) * 16;
+        var cls = "edge from-" + tok(edgeFrom[i]) + " to-" + tok(edgeTo[i]) + " e-" + sk;
+        Guid s0 = edgeFrom[i], t0 = edgeTo[i];
+        if (s0 == t0)
+        {
+            sb.Append("<div class=\"eloop ").Append(cls).Append("\" style=\"left:").Append(nfmt(px[s0] + W - 22 + off))
+              .Append("px;top:").Append(nfmt(py[s0] + H / 2.0 - 22)).Append("px\"></div>");
+            continue;
+        }
+        double x1 = px[s0] + W / 2.0 + off, x2 = px[t0] + W / 2.0 + off;
+        double y1, y2;
+        if (py[t0] >= py[s0] + H) { y1 = py[s0] + H; y2 = py[t0]; }            // down: bottom -> top
+        else if (py[t0] + H <= py[s0]) { y1 = py[s0]; y2 = py[t0] + H; }       // up: top -> bottom
+        else                                                                    // same row: side -> side
+        {
+            y1 = py[s0] + H / 2.0 + off / 2; y2 = py[t0] + H / 2.0 + off / 2;
+            if (px[t0] > px[s0]) { x1 = px[s0] + W; x2 = px[t0]; } else { x1 = px[s0]; x2 = px[t0] + W; }
+        }
+        double dx = x2 - x1, dy = y2 - y1;
+        double len = Math.Sqrt(dx * dx + dy * dy);
+        double deg = Math.Atan2(dy, dx) * 180.0 / Math.PI;
+        sb.Append("<div class=\"eline ").Append(cls).Append("\" style=\"left:").Append(nfmt(x1)).Append("px;top:").Append(nfmt(y1))
+          .Append("px;width:").Append(nfmt(Math.Max(0, len - 2))).Append("px;transform:rotate(").Append(nfmt(deg)).Append("deg)\"></div>");
+    }
+    foreach (var rl in rowLabels)
+    {
+        sb.Append("<div class=\"stagelabel\" style=\"top:").Append(nfmt(rl.Item1)).Append("px\">")
+          .Append(enc(rl.Item2)).Append("<em>").Append(rl.Item3).Append(" ")
+          .Append(plural(rl.Item3, App.Translations.ActivityMap.ActivityOne, App.Translations.ActivityMap.ActivityFew, App.Translations.ActivityMap.ActivityMany)).Append("</em></div>");
+    }
+    foreach (var a in nodeList)
+    {
+        var typeCode = a.Type?.Code ?? "Generic";
+        var isInquiry = sourceNames.ContainsKey(a.Id);
+        var isManual = !isInquiry && inEdges[a.Id].Count(e => edgeFrom[e] != a.Id) == 0;
+        var nodeCls = "node node-" + tok(a.Id) + " " + typeClass(typeCode)
+            + ((isInquiry || isManual) ? " is-entry" : "") + (a.Archived ? " is-archived" : "");
+        sb.Append("<label class=\"").Append(nodeCls).Append("\" for=\"hl-").Append(tok(a.Id))
+          .Append("\" style=\"left:").Append(nfmt(px[a.Id])).Append("px;top:").Append(nfmt(py[a.Id])).Append("px;width:").Append(W).Append("px;height:").Append(H).Append("px\">");
+        sb.Append("<span class=\"nbadge\">");
+        if (isInquiry)
+        {
+            var lns = sourceNames[a.Id];
+            var txt = lns[0] + (lns.Count > 1 ? " +" + (lns.Count - 1) : "");
+            sb.Append("<span class=\"bg b-inquiry\">").Append(enc(txt)).Append("</span>");
+        }
+        else if (isManual)
+        {
+            sb.Append("<span class=\"bg b-manual\">").Append(enc(App.Translations.ActivityMap.BadgeManual)).Append("</span>");
+        }
+        if (sharedIds.Contains(a.Id)) { sb.Append("<span class=\"bg b-shared\">").Append(enc(App.Translations.ActivityMap.BadgeShared)).Append("</span>"); }
+        if (a.Archived) { sb.Append("<span class=\"bg b-arch\">").Append(enc(App.Translations.ActivityMap.BadgeArchive)).Append("</span>"); }
+        sb.Append("</span>");
+        sb.Append("<span class=\"ntype\">").Append(enc(typeLabel(typeCode))).Append("</span>")
+          .Append("<span class=\"nname\">").Append(enc(a.Name)).Append("</span>");
+
+        if (rulesOf[a.Id].Count == 0)
+        {
+            sb.Append("<span class=\"nnorule\">").Append(enc(App.Translations.ActivityMap.TerminalShort)).Append("</span>");
+        }
+        else
+        {
+            sb.Append("<span class=\"nrules\">");
+            foreach (var r in rulesOf[a.Id])
+            {
+                sb.Append("<i class=\"dot-").Append(stateKey(r.ActivityState?.Code)).Append("\"></i>");
+            }
+            sb.Append("<u>").Append(rulesOf[a.Id].Count).Append(" ")
+              .Append(plural(rulesOf[a.Id].Count, App.Translations.ActivityMap.RuleOne, App.Translations.ActivityMap.RuleFew, App.Translations.ActivityMap.RuleMany)).Append("</u></span>");
+        }
+        sb.Append("</label>");
+    }
+    sb.Append("</div></div>"); // canvas + fm-wrap
+
+
+
+
+    sb.Append("<details class=\"rules-table\" open><summary>").Append(enc(App.Translations.ActivityMap.RulesByActivity)).Append(" (")
+      .Append(ruleCount).Append(")</summary><table class=\"rt\">")
+      .Append("<thead><tr><th>").Append(enc(App.Translations.ActivityMap.ColActivity)).Append("</th><th>").Append(enc(App.Translations.ActivityMap.ColOutcome)).Append("</th><th>").Append(enc(App.Translations.ActivityMap.ColStageMove)).Append("</th><th>").Append(enc(App.Translations.ActivityMap.ColCreates)).Append("</th></tr></thead><tbody>");
+    foreach (var a in activities.OrderBy(x => stageOrder(effStage[x.Id])).ThenBy(x => x.Name))
+    {
+        var rs = rulesOf[a.Id];
+        if (rs.Count == 0)
+        {
+            sb.Append("<tr class=\"rt-row rt-first rt-").Append(tok(a.Id)).Append("\"><td class=\"rt-act\">")
+              .Append(enc(a.Name)).Append("</td><td colspan=\"3\" class=\"rt-none\">").Append(enc(App.Translations.ActivityMap.NoRules)).Append("</td></tr>");
+            continue;
+        }
+        for (int i = 0; i < rs.Count; i++)
+        {
+            var r = rs[i];
+            var code = r.ActivityState?.Code ?? "";
+            var stage = r.MoveToNextStage?.Code ?? "0NONE";
+            var tgts = localTargets(r);
+            var docs = ruleDocuments(r);
+            sb.Append("<tr class=\"rt-row rt-").Append(tok(a.Id)).Append(i == 0 ? " rt-first" : "").Append("\">");
+            sb.Append("<td class=\"rt-act\">").Append(i == 0 ? enc(a.Name) : "").Append("</td>");
+            sb.Append("<td><span class=\"st s-").Append(stateKey(code)).Append("\">").Append(enc(stateLabelOf(code))).Append("</span></td>");
+            sb.Append("<td").Append(stage == "0NONE" ? " class=\"rt-none\"" : "").Append(">")
+              .Append(enc(stageLabel(stage))).Append("</td>");
+            sb.Append("<td");
+            if (tgts.Count == 0 && docs.Count == 0) { sb.Append(" class=\"rt-none\""); }
+            sb.Append(">");
+            if (tgts.Count == 0 && docs.Count == 0)
+            {
+                sb.Append("–");
+            }
+            else
+            {
+                foreach (var t in tgts)
+                {
+                    sb.Append("<span class=\"rt-tgt\">").Append(enc(t.Name)).Append("</span>");
+                }
+                foreach (var d in docs)
+                {
+                    sb.Append("<span class=\"rt-tgt rt-doc\">").Append(enc(d)).Append("</span>");
+                }
+            }
+            sb.Append("</td></tr>");
+        }
+    }
+    sb.Append("</tbody></table></details>");
+    sb.Append("</section>");
+
+    var output = "<style>" + staticCss + css.ToString() + "</style>" + sb.ToString();
+
+		<text>
+
+@(Html.Raw(output))
+
+</text>
+
+	}

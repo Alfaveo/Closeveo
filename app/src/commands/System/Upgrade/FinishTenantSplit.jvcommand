@@ -1,0 +1,19 @@
+title:
+  text: Finish the split of shared records
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      TenantSplit.Finish(db);
+      return new CommandResult(true, "");
+  }
+executeCondition: (model, db, ctx) => Operator.IsDeveloper(db, ctx) || TenantContext.IsTechnical(ctx)
+scheduledTasks:
+  - technicalUser: System
+    runOnStart: true
+    scheduleType: Daily
+    scheduledTimes:
+      - 00:00
+    scheduledMinutes:
+      - 0

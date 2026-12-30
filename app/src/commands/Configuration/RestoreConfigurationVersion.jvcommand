@@ -1,0 +1,18 @@
+title:
+  text: Restore version
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Access.Can(ctx, db, Permission.ConfigImport))
+          return new CommandResult(false, Access.Refusal(Permission.ConfigImport));
+      return ConfigurationVersions.Restore(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ConfigurationVersion
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

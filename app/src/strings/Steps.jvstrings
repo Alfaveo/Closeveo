@@ -1,0 +1,17 @@
+translations:
+  - name: CommitmentsTooShort
+    default: The record of the call is too short to carry a commitment - nothing to propose.
+  - name: CommitmentsCutOff
+    default: The answer was cut off; the unfinished action was dropped.
+  - name: NoCommitment
+    default: No commitment found on the call.
+  - name: NoInputSkipped
+    default: "No input data: the step reads the previous activity's output, but this activity has no previous activity, so the step was skipped."
+  - name: PreviousCancelled
+    default: Previous activity '{0}' is cancelled; it will produce no output.
+  - name: PreviousNoOutput
+    default: Previous activity '{0}' has no output yet.
+  - name: NoAttachments
+    default: The step reads attachments, but neither the step nor its root activity has any.
+  - name: NoDealForEvidence
+    default: The step reads the deal evidence, but the activity has no deal.

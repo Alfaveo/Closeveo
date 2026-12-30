@@ -1,0 +1,220 @@
+title:
+  text: Configure a module
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      string message;
+
+      var wasOn = ModuleCatalog.EnabledOf(db, ctx, model.Partner);
+      switch (model.Partner == null ? "" : model.Partner.Code)
+      {
+          case "SMTP": message = TenantIntegrationAdmin.ConfigureSmtp(db, ctx, null, model.Server, model.Port, model.Login, model.Email, model.DisplayName, model.Password, !string.IsNullOrWhiteSpace(model.Server), model.UserMailboxes); break;
+          case "AIGATEWAY": message = TenantIntegrationAdmin.ConfigureAiGateway(db, ctx, null, model.Url, model.ApiKey, model.Enabled); break;
+          case "ODORIK": message = TenantIntegrationAdmin.ConfigureOdorik(db, ctx, null, model.Url, model.Login, model.Password, model.Enabled); break;
+          case "TWILIO": message = TenantIntegrationAdmin.ConfigureTwilio(db, ctx, null, model.AccountSid, model.TokenSid, model.DefaultCountryCode, model.AuthToken, model.TokenSecret, model.WebhookSecret, model.SignatureAuthToken, model.Enabled, model.PublicBaseUrl); break;
+          case "MICROSOFT": message = TenantIntegrationAdmin.ConfigureMicrosoft(db, ctx, null, model.AzureTenantId, model.ClientId, model.Authority, model.ClientSecret, model.CalendarAutoPush, model.CalendarOutboundEnabled, model.Enabled, model.RedirectUri); break;
+          case "GOOGLE": message = TenantIntegrationAdmin.ConfigureGoogle(db, ctx, null, model.ClientId, model.ClientSecret, model.CalendarOutboundEnabled, model.Enabled, model.RedirectUri); break;
+          case "ZOOM": message = TenantIntegrationAdmin.ConfigureZoom(db, ctx, null, model.ClientId, model.ClientSecret, model.Enabled, model.RedirectUri); break;
+          case "META": case "KONVERZKY": case "CALCOM": message = TenantIntegrationAdmin.ConfigureInquirySource(db, ctx, null, model.Partner!.Code, model.Secret, model.VerifyToken, model.PageIds, model.Enabled); break;
+          case "REGISTRIES": message = TenantIntegrationAdmin.ConfigureRegistries(db, ctx, null, model.OpenRegisterApiKey, model.CompaniesHouseApiKey, model.Enabled); break;
+
+          case "FIREFLIES": message = TenantIntegrationAdmin.Configure(db, ctx, null, "FIREFLIES", null, null, model.Enabled); break;
+          case "LEADS": case "TELEPHONY": case "BOOKING": message = TenantIntegrationAdmin.Configure(db, ctx, null, model.Partner!.Code, null, null, model.Enabled); break;
+          case "RESEARCH": message = TenantIntegrationAdmin.ConfigureResearch(db, ctx, model.SearchTool, model.MaxRunsPerDay, model.MaxSearchesPerRun, model.MaxFetchesPerRun, model.MaxTurnsPerRun, model.MaxSecondsPerRun, model.Enabled); break;
+          case "REPORTS": message = TenantIntegrationAdmin.ConfigureReports(db, ctx, model.ShowSalesResults, model.ShowPipelinePlan, model.ShowPartnerSales, model.ShowAiCosts, model.Enabled); break;
+          case "ORDERS": message = TenantIntegrationAdmin.ConfigureOrders(db, ctx, model.Enabled, model.WatchRetention); break;
+          case "MACHINES": message = TenantIntegrationAdmin.SwitchCompanyModule(db, ctx, model.Partner!.Code, model.Enabled); break;
+          case "ERP": message = App.Translations.Tenancy.ErpInTargets; break;
+
+          case "FLOWERP": case "FAKTAPP": case "MAKEJ": message = TenantIntegrationAdmin.SwitchModule(db, ctx, model.Partner!.Code, model.Enabled); break;
+          default: return new CommandResult(false, App.Translations.Tenancy.ChooseIntegration);
+      }
+
+      if (model.Enabled && !wasOn && model.Partner != null)
+      {
+          var missing = ModuleCatalog.MissingToSwitchOn(db, ctx, model.Partner);
+          if (missing != "")
+          {
+              TenantIntegrationAdmin.SwitchModule(db, ctx, model.Partner.Code, false);
+              return new CommandResult(false, Texts.Format(App.Translations.Modules.CannotSwitchOn, missing));
+          }
+      }
+      return new CommandResult(true, message);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: UserMailboxes
+      defaultLabel:
+        text: Users' own mailboxes
+    - type: Bool
+      name: WatchRetention
+      defaultLabel:
+        text: Watch customers leaving
+    - type: Bool
+      name: Enabled
+      defaultLabel:
+        text: Enabled
+    - type: String
+      name: Server
+      stringKind: Plain
+      defaultLabel:
+        text: SMTP server
+    - type: String
+      name: RedirectUri
+      stringKind: Plain
+      defaultLabel:
+        text: Redirect URI
+    - type: Long
+      name: Port
+      defaultLabel:
+        text: Port
+    - type: String
+      name: Login
+      stringKind: Plain
+      defaultLabel:
+        text: Login
+    - type: String
+      name: Email
+      stringKind: Plain
+      defaultLabel:
+        text: From address
+    - type: String
+      name: DisplayName
+      stringKind: Plain
+      defaultLabel:
+        text: Display name
+    - type: String
+      name: Url
+      stringKind: Plain
+      defaultLabel:
+        text: URL
+    - type: String
+      name: Password
+      stringKind: Plain
+      defaultLabel:
+        text: Password
+    - type: String
+      name: ApiKey
+      stringKind: Plain
+      defaultLabel:
+        text: API key
+    - type: String
+      name: AccountSid
+      stringKind: Plain
+      defaultLabel:
+        text: Account SID
+    - type: String
+      name: TokenSid
+      stringKind: Plain
+      defaultLabel:
+        text: API key SID
+    - type: String
+      name: DefaultCountryCode
+      stringKind: Plain
+      defaultLabel:
+        text: Default country code
+    - type: String
+      name: AuthToken
+      stringKind: Plain
+      defaultLabel:
+        text: Auth token
+    - type: String
+      name: TokenSecret
+      stringKind: Plain
+      defaultLabel:
+        text: API key secret
+    - type: String
+      name: WebhookSecret
+      stringKind: Plain
+      defaultLabel:
+        text: Callback key
+    - type: String
+      name: SignatureAuthToken
+      stringKind: Plain
+      defaultLabel:
+        text: Signature token
+    - type: String
+      name: AzureTenantId
+      stringKind: Plain
+      defaultLabel:
+        text: Azure tenant (Directory ID)
+    - type: String
+      name: Authority
+      stringKind: Plain
+      defaultLabel:
+        text: Authority
+    - type: String
+      name: ClientId
+      stringKind: Plain
+      defaultLabel:
+        text: Client ID
+    - type: String
+      name: ClientSecret
+      stringKind: Plain
+      defaultLabel:
+        text: Client secret
+    - type: Bool
+      name: CalendarAutoPush
+      defaultLabel:
+        text: Send meetings automatically
+    - type: Bool
+      name: CalendarOutboundEnabled
+      defaultLabel:
+        text: Write to calendars
+    - type: String
+      name: Secret
+      stringKind: Plain
+      defaultLabel:
+        text: Signing secret
+    - type: String
+      name: VerifyToken
+      stringKind: Plain
+      defaultLabel:
+        text: Verify token
+    - type: String
+      name: PageIds
+      stringKind: Plain
+      defaultLabel:
+        text: Page IDs
+    - type: String
+      name: OpenRegisterApiKey
+      stringKind: Plain
+      defaultLabel:
+        text: OpenRegister key
+    - type: String
+      name: CompaniesHouseApiKey
+      stringKind: Plain
+      defaultLabel:
+        text: Companies House key
+    - type: String
+      name: PublicBaseUrl
+    - type: String
+      name: SearchTool
+    - type: Long
+      name: MaxRunsPerDay
+    - type: Long
+      name: MaxSearchesPerRun
+    - type: Long
+      name: MaxFetchesPerRun
+    - type: Long
+      name: MaxTurnsPerRun
+    - type: Long
+      name: MaxSecondsPerRun
+    - type: Bool
+      name: ShowSalesResults
+    - type: Bool
+      name: ShowPipelinePlan
+    - type: Bool
+      name: ShowPartnerSales
+    - type: Bool
+      name: ShowAiCosts
+  references:
+    - type: Codebook
+      name: Partner
+      codebook: Module
+      defaultLabel:
+        text: Module
+executeCondition: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.IntegrationsManage)

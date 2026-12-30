@@ -1,0 +1,302 @@
+id: 23803823-d615-48f5-8024-2b01fe8f004f
+displayName:
+  text: Generated Document
+displayNamePlural:
+  text: Generated Documents
+display: (item) => item.Name
+icon: TextFile
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Activity, item.Product, item.Deal, item.DocumentTemplate, item.Tenant, item.Contact, item.Owner, item.SourceActivity, item.SourceDocument, item.PriceTier) && (item.DocumentTemplate == null || !item.DocumentTemplate.ProductSection)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.Activity, item.Product, item.Deal, item.DocumentTemplate, item.Tenant, item.Contact, item.Owner, item.SourceActivity, item.SourceDocument, item.PriceTier) && (item.DocumentTemplate == null || !item.DocumentTemplate.ProductSection) && !DocumentFlow.RewritesLocked(db, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: a9cdf284-6539-43e1-8703-39a314d1dc85
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: Document
+    id: 7aff2994-14c2-4149-81ee-1906bf25bd26
+    name: CustomerSignature
+    documentKind: Signature
+    defaultLabel:
+      text: Customer signature
+    publicDocumentAccess: true
+  - type: Document
+    id: eab8a4dc-3868-4a72-b435-a857f2dedc4a
+    name: PDF
+    documentKind: General
+    defaultLabel:
+      text: PDF
+    publicDocumentAccess: true
+  - type: DateTime
+    id: b4a33131-f570-4c08-a742-427496a2c7cc
+    name: SignatureDate
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Signature Date
+  - type: String
+    id: b56380c7-92ac-447a-a801-51aed079f66f
+    name: DocumentNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Document Number
+  - type: String
+    id: ce2438d3-7b58-4734-b2a4-d4f59e927d1d
+    name: Body
+    stringKind: Multiline
+    defaultLabel:
+      text: Body
+  - type: String
+    id: 62a7159a-ae51-4a9c-8076-161fa5e262e3
+    name: ConfigStamp
+    stringKind: Multiline
+    defaultLabel:
+      text: Configuration stamp
+  - id: 910ca6f8-98ed-4024-9ae2-f7ac62416d6c
+    type: String
+    name: Brief
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Brief
+  - id: c2a2f5e3-e4b1-49eb-b1ff-bdda97190884
+    type: DateTime
+    name: FilledAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Filled at
+  - id: f3bb350c-62ef-4d54-97ba-2c60ee8ad662
+    type: DateTime
+    name: AiStart
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: AI started at
+  - id: eee2bd07-b101-47ab-a30c-5a180adae9cb
+    type: DateTime
+    name: AiStop
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: AI finished at
+  - id: c6bf1dbd-72d2-4060-8ff8-4fd1307953c0
+    type: Bool
+    name: WaitingForInput
+    default: false
+    defaultLabel:
+      text: Waiting for input
+  - id: 39572ea2-1802-4a34-bb77-2d597772172a
+    type: Bool
+    name: SourceInBrief
+    default: false
+    defaultLabel:
+      text: Source material in the brief
+  - id: 4947e4d4-64f1-4cf1-b6ff-6045f2bd14c7
+    type: String
+    name: ErrorMessage
+    stringKind: Multiline
+    defaultLabel:
+      text: Error message
+  - id: 1bc896c3-0529-4c2e-8355-5cb3dfa16aab
+    type: String
+    name: FillFingerprint
+    stringKind: Plain
+    defaultLabel:
+      text: Input fingerprint
+  - id: 809a1d8d-1b0d-4f8b-b3a9-4db0745f59c8
+    type: String
+    name: RulesFired
+    stringKind: Plain
+    defaultLabel:
+      text: Rules already run
+  - id: 1cf8234a-ac75-4b9a-8a17-5658bbdbeb9d
+    type: DateTime
+    name: ConfirmedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Confirmed at
+  - id: 25a3c138-a84c-4493-8f3c-fa5a43f8136c
+    type: String
+    name: PdfStamp
+    stringKind: Plain
+    defaultLabel:
+      text: Content of the PDF
+references:
+  - type: DirectNullable
+    id: 5c1cc255-e6b1-46c9-987b-c55e6b0f44e3
+    name: Activity
+    entity: Activity
+    defaultLabel:
+      text: Activity
+  - type: DirectNullable
+    id: d74e6f87-edb4-42c0-9b3c-5d6a67acb85b
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: Codebook
+    id: 482545bb-5af3-45d3-895b-15643ac0684a
+    name: DocumentStatus
+    codebook: DocumentStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Document Status
+  - type: DirectNullable
+    id: 49f4faae-e709-4b32-9e52-696fac6a6141
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - type: DirectNullable
+    id: 6aa0fd3f-1eea-4459-912f-1b475e39d6a7
+    name: DocumentTemplate
+    entity: DocumentTemplate
+    defaultLabel:
+      text: Document Template
+  - type: DirectNullable
+    id: 58038656-7361-46e4-8334-22a5b1fddfca
+    name: DocumentType
+    entity: DocumentType
+    defaultLabel:
+      text: Document Type
+  - type: Direct
+    id: 563b50d4-21ea-4d2e-a61a-bc21adfd2b7d
+    name: Tenant
+    entity: Tenant
+  - id: 1a9a27a7-4402-4071-b0a3-6c77451f8d35
+    type: DirectNullable
+    name: Contact
+    entity: Contact
+    defaultLabel:
+      text: Contact
+  - id: 11d3f5ae-391a-4e00-afdd-9ea6b03b351d
+    type: DirectNullable
+    name: Owner
+    entity: AppUser
+    defaultLabel:
+      text: Owner
+  - id: 33b8de16-ba27-488a-ab81-771cb3621447
+    type: DirectNullable
+    name: SourceActivity
+    entity: Activity
+    defaultLabel:
+      text: Source activity
+  - id: 000ebe7c-3fdf-494f-8c94-e10d6ee2180b
+    type: DirectNullable
+    name: SourceDocument
+    entity: GeneratedDocument
+    defaultLabel:
+      text: Source document
+  - id: 3e77679d-ca0b-456b-b726-cf33e493e4c6
+    type: DirectNullable
+    name: PriceTier
+    entity: PriceTier
+    defaultLabel:
+      text: Price tier
+  - id: cf9c5248-fe8e-4bcc-8c6b-e2e65040b8ec
+    type: DirectNullable
+    name: ConfirmedBy
+    entity: AppUser
+    defaultLabel:
+      text: Confirmed by
+workflow:
+  stateReference: DocumentStatus
+  states:
+    - state: NEW
+    - state: CONFIRMED
+      enterConditions:
+        - message:
+            text: The document is not ready to be confirmed - the reason is above its preview.
+          severity: Error
+          when: (document, db, ctx) => DocumentFlow.CanConfirm(db, document)
+    - state: SENT
+    - state: SIGNED
+    - state: CANCELED
+  transitions:
+    - originalState: NEW
+      destinationState: CONFIRMED
+      icon: CheckCircle
+      style: Primary
+      transitionDisplay: (document, db, ctx) => App.Translations.Documents.ActionConfirm
+      onTransition: |-
+        (document, db, ctx) =>
+        {
+            DocumentFlow.OnConfirming(db, document, ctx);
+        }
+    - originalState: CONFIRMED
+      destinationState: SENT
+      icon: PaperPlane
+      style: Secondary
+      transitionDisplay: (document, db, ctx) => App.Translations.Documents.ActionMarkSent
+    - originalState: CONFIRMED
+      destinationState: NEW
+      icon: Undo
+      style: Secondary
+      transitionDisplay: (document, db, ctx) => App.Translations.Documents.ActionReopen
+      onTransition: |-
+        (document, db, ctx) =>
+        {
+            DocumentFlow.OnReopening(db, document, ctx);
+        }
+    - originalState: CONFIRMED
+      destinationState: SIGNED
+      icon: PenNib
+      style: Secondary
+      transitionDisplay: (document, db, ctx) => App.Translations.Documents.ActionMarkSigned
+    - originalState: SENT
+      destinationState: SIGNED
+      icon: PenNib
+      style: Secondary
+      transitionDisplay: (document, db, ctx) => App.Translations.Documents.ActionMarkSigned
+    - originalState: NEW
+      destinationState: CANCELED
+      style: Secondary
+      transitionDisplay: (document, db, ctx) => App.Translations.Documents.ActionCancel
+    - originalState: CONFIRMED
+      destinationState: CANCELED
+      style: Secondary
+      transitionDisplay: (document, db, ctx) => App.Translations.Documents.ActionCancel
+    - originalState: SENT
+      destinationState: CANCELED
+      style: Secondary
+      transitionDisplay: (document, db, ctx) => App.Translations.Documents.ActionCancel
+businessEvents:
+  - command: DocumentAccept
+    triggers:
+      - type: EntityPropertyUpdated
+        property: CustomerSignature
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: DocumentBodyEdited
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Body
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: DocumentStatusChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: DocumentStatus
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: CompleteNewDocument
+    triggers:
+      - type: EntityCreated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  scope: Selected
+  trackedAttributes:
+    - Body
+    - ConfigStamp
+    - ConfirmedAt
+  trackedReferences:
+    - DocumentStatus
+    - ConfirmedBy

@@ -1,0 +1,50 @@
+entity: GeneratedDocument
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Document
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Product
+              options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: DocumentType
+              options: (item, db, ctx) => db.DocumentTypeSet.ToList().OrderBy(x => DocumentTypeLabels.Of(x.Name)).AsQueryable()
+            - type: Field
+              property: DocumentTemplate
+              options: |-
+                (document, db, ctx) => document.Deal == null
+                    ? Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx).Where(x => x == document.DocumentTemplate || (!x.Archived && !x.ProductSection && (x.Product == null || x.Product == document.Product))).OrderBy(x => x.Name)
+                    : Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx)
+                        .Where(x => x == document.DocumentTemplate || (!x.Archived && !x.ProductSection && (x.Product == null || x.Product == document.Product
+                            || x.Product == document.Deal.Product)))
+                        .OrderBy(x => x.Name)
+          - - type: Field
+              property: Deal
+              options: (item, db, ctx) => Scope.DealOptions(db.DealSet, db, ctx, item.Deal)
+              visible: (item, db, ctx) => item.Deal == null
+            - type: Field
+              property: Contact
+              options: |-
+                (document, db, ctx) => Scope.Contacts(db.ContactSet, db, ctx)
+                    .Where(x => x == document.Contact || document.Deal == null || x == document.Deal.Contact
+                        || (document.Deal.Company != null && x.Company == document.Deal.Company))
+                    .OrderBy(x => x.Surname)
+            - type: Field
+              property: Owner
+              options: (document, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: Name
+            - type: Text
+              style: Important
+              margin:
+                top: Md
+              content:
+                text: Link for the customer
+              visible: (document, db, ctx) => DocumentFlow.IsPublished(document)
+            - type: Text
+              content: (document, db, ctx) => DocumentFlow.CustomerUrl(document)
+              visible: (document, db, ctx) => DocumentFlow.IsPublished(document)

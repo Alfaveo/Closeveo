@@ -1,0 +1,14 @@
+title:
+  text: Find Name In Ares
+code: |-
+  (model, db, ctx) =>
+  {
+
+      CompanyRegistryActions.SearchIntoCandidates(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Company
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

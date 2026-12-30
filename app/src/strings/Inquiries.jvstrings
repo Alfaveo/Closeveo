@@ -1,0 +1,33 @@
+translations:
+  - name: WebInquiry
+    default: Web inquiry ({0}) — {1}
+  - name: UnknownSource
+    default: unknown source
+  - name: UnparsedFormName
+    default: Unparsed form {0} {1}
+  - name: UnparsedRawData
+    default: --- raw data ({0}) ---
+  - name: SpamFlaggedByWebsite
+    default: flagged by the website
+  - name: SpamDigitsOnly
+    default: message of digits only
+  - name: SpamRandomMessage
+    default: random message
+  - name: SpamRandomName
+    default: random name
+  - name: SpamRandomCompany
+    default: random company
+  - name: SpamOneWordLlc
+    default: one-word LLC
+  - name: SpamGmailDots
+    default: Gmail with dots
+  - name: SpamGmailPlus
+    default: Gmail with +
+  - name: SpamUsNumber
+    default: US number without country code
+  - name: ImportReportNotReady
+    default: The import report is not available yet.
+  - name: ImportReportDownloaded
+    default: Import report downloaded.
+  - name: ImportJobInProgress
+    default: Import is running in the background ({0} / {1} rows processed). Refresh the page to see updated progress.

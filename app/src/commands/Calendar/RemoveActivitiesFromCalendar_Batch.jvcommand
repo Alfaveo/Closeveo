@@ -1,0 +1,29 @@
+title:
+  text: Remove selected from calendar
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var removed = 0;
+      var skipped = 0;
+      var failed = new System.Collections.Generic.List<string>();
+      foreach (var activity in model.Selection.Query().ToList())
+      {
+          if (!CalendarPushStatus.CanRemove(activity)) { skipped++; continue; }
+          var result = EngineQueue.Track(db, EngineQueue.KindSync, EngineQueue.CmdCalendarUnpush,
+              () => CalendarSync.Unpush(db, activity), activity, succeeded: r => r.Success, describe: r => r.Message);
+          if (result.Success) removed++;
+          else failed.Add($"{activity.Name}: {result.Message}");
+      }
+      var summary = Texts.Format(App.Translations.Calendar.BatchRemoved, removed) + (skipped > 0 ? Texts.Format(App.Translations.Calendar.BatchNotInCalendar, skipped) : "");
+      return failed.Count == 0
+          ? new CommandResult(true, summary + ".")
+          : new CommandResult(false, summary + Texts.Format(App.Translations.Calendar.BatchNotRemoved, string.Join("; ", failed)));
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Activity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Selection)

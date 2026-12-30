@@ -1,0 +1,157 @@
+entity: DocumentTemplate
+entityPage: Detail
+address: documenttemplate-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => DocumentsUi.TemplateSubtitle(item)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: DocumentType detail
+        entity: (item, db, ctx) => item.DocumentType
+        icon: ArrowLeft
+        label:
+          text: Document type
+        visible: (item, db, ctx) => item.DocumentType != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        label:
+          text: Settings
+        visible: (item, db, ctx) => item.DocumentType == null
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: DocumentTemplate
+        sharedView: DocumentTemplate view
+      - type: PageView
+        entity: DocumentTemplate
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Filling
+                description:
+                  text: Without a prompt the document is the template with the data and prices of the deal.
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: FillPrompt
+                      options: (template, db, ctx) => Scope.Prompts(db.PromptSettingSet, db, ctx).Where(x => x == template.FillPrompt || !x.Archived).OrderBy(x => x.Name)
+                    - type: Field
+                      property: BriefPrompt
+                      tooltip:
+                        text: Optional. The AI writes a brief first and the document from it.
+                      options: (template, db, ctx) => Scope.Prompts(db.PromptSettingSet, db, ctx).Where(x => x == template.BriefPrompt || !x.Archived).OrderBy(x => x.Name)
+                  - - type: Field
+                      property: FillInput
+                      options: (template, db, ctx) => StepInputSource.AllEntries.Where(x => x == template.FillInput || !x.Code.StartsWith("DELETE"))
+                    - type: Field
+                      property: DefaultOwner
+                      tooltip:
+                        text: Who finishes and confirms the document. Empty means the owner of the deal.
+                      options: (template, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+      - type: SectionHeader
+        title:
+          text: What creates it
+        description:
+          text: The rules of activities that create this document on the deal as a draft (Next documents on the rule). It can also be created by hand with New document on the deal.
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 15
+        dataSource: (template, db, ctx) => Scope.StepRules(db.ActivityRulesSet, db, ctx).Where(x => x.NextTemplates.Any(t => t == template))
+        entity: ActivityRules
+        displayMode: Compact
+        columns:
+          - type: Entity
+            name: DefaultActivity
+            label:
+              text: Activity
+            value: (rule, model, db, ctx) => rule.DefaultActivity
+            display: (rule, model, db, ctx) => rule.DefaultActivity.Name
+            detailPage: Default Activity detail
+          - type: Entity
+            name: ActivityState
+            label:
+              text: When the activity ends as
+            value: (rule, model, db, ctx) => rule
+            display: (rule, model, db, ctx) => rule.ActivityState.Name
+            detailPage: ActivityResultConfig detail
+            openTarget: Modal
+          - type: Text
+            name: MoveToNextStage
+            label:
+              text: Move the deal to stage
+            value: (rule, model, db, ctx) => rule.MoveToNextStage.Name
+        density: Comfortable
+      - type: SectionHeader
+        title:
+          text: What follows
+        description:
+          text: What happens to the deal once the document is confirmed or signed.
+        actions:
+          - type: Button
+            action: OpenPage
+            style: Secondary
+            page: DocumentRule create
+            openTarget: Modal
+            icon: Create
+            label:
+              text: New rule
+            parameters:
+              DocumentTemplate: (template, db, ctx) => template
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 15
+        dataSource: (template, db, ctx) => db.DocumentRuleSet.Where(x => x.DocumentTemplate == template)
+        entity: DocumentRule
+        displayMode: Compact
+        columns:
+          - type: Entity
+            name: DocumentStatus
+            label:
+              text: When the document is
+            value: (rule, model, db, ctx) => rule
+            display: (rule, model, db, ctx) => rule.DocumentStatus.Name
+            detailPage: DocumentRule detail
+          - type: Text
+            name: MoveToNextStage
+            label:
+              text: Move the deal to stage
+            value: (rule, model, db, ctx) => rule.MoveToNextStage.Name
+          - type: Text
+            name: NextActivities
+            label:
+              text: Next activities
+            value: (rule, model, db, ctx) => string.Join(", ", rule.NextActivities.Select(x => x.Name))
+            sortable: false
+          - type: Text
+            name: NextTemplates
+            label:
+              text: Next documents
+            value: (rule, model, db, ctx) => string.Join(", ", rule.NextTemplates.Select(x => x.Name))
+            sortable: false
+        density: Comfortable
+      - type: SectionHeader
+        title:
+          text: Content
+      - type: Field
+        property: Body
+        defaultRows: 30
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanView(db, ctx, item)
+modalWindowSize: Large

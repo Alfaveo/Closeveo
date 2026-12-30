@@ -1,0 +1,54 @@
+title:
+  text: Get summary from Fireflies
+resultType: Any
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      try
+      {
+          var result = FirefliesImport.ImportSummary(db, model.FirefliesId, model.Activity, model.User);
+          return new CommandResult(result.Success, result.Message);
+      }
+      catch (Exception ex)
+      {
+          App.Log.Error($"Fireflies API error: {ex}");
+          if (model.AutoRetry && model.Activity != null)
+          {
+              App.Log.Info("Fireflies get summary second try in 5 minutes (engine queue)");
+              EngineQueue.ScheduleCommand(db, EngineQueue.CmdGetSummaryFromFireflies,
+                  EngineQueue.FirefliesPayload(model.FirefliesId, model.Activity, model.User),
+                  DateTime.Now.AddMinutes(5), model.Activity);
+          }
+          return new CommandResult(false, Texts.Format(App.Translations.Integrations.FirefliesApiError, ex.Message));
+      }
+  }
+model:
+  attributes:
+    - type: String
+      name: FirefliesId
+      stringKind: Plain
+      defaultLabel:
+        text: Fireflies id
+    - type: String
+      name: FirefliesUrl
+      stringKind: Plain
+      defaultLabel:
+        text: Fireflies url
+    - type: Bool
+      name: AutoRetry
+      defaultLabel:
+        text: Auto retry
+  references:
+    - type: Direct
+      name: Activity
+      entity: Activity
+      defaultLabel:
+        text: Activity
+    - type: Direct
+      name: User
+      entity: AppUser
+      defaultLabel:
+        text: User
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Activity, model.User)

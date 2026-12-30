@@ -1,0 +1,60 @@
+id: 59e2d696-5b6b-4eee-8d12-56c6ddbac64e
+displayName:
+  text: Configuration version
+displayNamePlural:
+  text: Configuration versions
+display: (item) => "v" + item.Number
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Product, item.Analysis)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: Long
+    id: ee4331f3-edf8-49d2-b72a-d9cd08935266
+    name: Number
+    defaultLabel:
+      text: Number
+  - type: String
+    id: ed81a04e-6507-4621-aaf9-f4f9c074e3f8
+    name: Hash
+    stringKind: Plain
+    defaultLabel:
+      text: Hash
+  - type: String
+    id: 7ae0e838-9ce1-4ba5-b0e4-5e70a4b0f342
+    name: Source
+    stringKind: Plain
+    defaultLabel:
+      text: Source
+  - type: String
+    id: 8235751f-595e-422c-b7df-d6bb29bb7ba3
+    name: Manifest
+    stringKind: Multiline
+    defaultLabel:
+      text: Manifest
+  - type: String
+    id: 87ebea3d-bee6-4e40-9704-472ab14444fc
+    name: Snapshot
+    stringKind: Multiline
+    defaultLabel:
+      text: Snapshot
+  - type: String
+    id: 1ede69e1-9986-40af-8af2-36173bca9a9e
+    name: Note
+    stringKind: Multiline
+    defaultLabel:
+      text: Note
+references:
+  - type: Direct
+    id: 31776e61-7b17-46f1-9547-2a910778d3e5
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: DirectNullable
+    id: 8686d5e1-7487-497f-a75e-5b0268b0415c
+    name: Analysis
+    entity: ProcessAnalysis
+    defaultLabel:
+      text: Analysis

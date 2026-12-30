@@ -1,0 +1,37 @@
+id: 87994b07-cbcf-4438-8279-eca8ad0e4747
+displayName:
+  text: Role
+displayNamePlural:
+  text: Roles
+display: (item) => item.Name
+createCondition: (item, db, ctx) => (Access.Can(ctx, db, Permission.MembersManage)) && Scope.CanUse(db, ctx, item.Tenant)
+updateCondition: (item, db, ctx) => (Access.CanOn(ctx, db, Permission.MembersManage, item.Tenant ?? TenantContext.Current(db, ctx))) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => (Access.CanOn(ctx, db, Permission.MembersManage, item.Tenant ?? TenantContext.Current(db, ctx))) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: c1396c4d-5d31-4356-b118-f2600ea7490e
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 932b7ef0-5df3-420a-822b-8a10f5b7b62f
+    name: Code
+    stringKind: Plain
+    defaultLabel:
+      text: Code
+references:
+  - type: Direct
+    id: 11055b15-5b98-48ca-ace3-2c257702fe38
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+  - type: CodebookManyToMany
+    id: ea3f572f-f9cf-4751-9b75-b495f154fd89
+    name: Permissions
+    codebook: Permission
+    defaultLabel:
+      text: Permissions
+audit: {}

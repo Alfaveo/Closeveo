@@ -1,0 +1,20 @@
+entity: ErpTarget
+entityPage: Create
+address: erptarget-create
+elements:
+  - type: PageHeader
+    title:
+      text: New connection
+    subtitle:
+      text: Document defaults go on the connection's page; then switch the module on in its card.
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: ErpTarget detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: ErpTarget
+        sharedView: ErpTarget create view
+modalWindowSize: Medium

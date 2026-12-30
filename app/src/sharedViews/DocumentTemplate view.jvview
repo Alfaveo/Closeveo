@@ -1,0 +1,36 @@
+entity: DocumentTemplate
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Template
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: DocumentType
+              options: (item, db, ctx) => db.DocumentTypeSet.ToList().OrderBy(x => DocumentTypeLabels.Of(x.Name)).AsQueryable()
+            - type: Field
+              property: Product
+              options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: ProductSection
+              tooltip:
+                text: A part of the offer of another product, not a document of its own. When a deal sells this product next to its main product, the offer of the main product takes this section in at its element marked data-product-sections. A price block in the section lists the prices of this product only.
+          - - type: Field
+              property: NumberPrefix
+              tooltip:
+                text: For example NAB-; the number is added to it.
+            - type: Field
+              property: Signable
+            - type: Field
+              property: OurSignature
+              visible: (item, db, ctx) => item.Signable
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Order
+          - - type: Field
+              property: Archived

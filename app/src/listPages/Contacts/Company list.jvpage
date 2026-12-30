@@ -1,0 +1,125 @@
+address: company-list
+wide: true
+elements:
+  - type: PageHeader
+    title:
+      text: Companies
+    visual:
+      type: Icon
+      icon: Building
+    endActions:
+      - type: Button
+        action: OpenPage
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+        style: Primary
+        page: Company create
+        label:
+          text: New company
+        icon: Create
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.Companies(db.CompanySet, db, ctx)
+    entity: Company
+    columns:
+      - type: Entity
+        name: Company
+        label:
+          text: Company
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Company detail
+      - type: Entity
+        name: MainContact
+        label:
+          text: Main contact
+        value: (company, model, db, ctx) => company.Contacts.OrderByDescending(c => c.Deals.Count()).ThenBy(c => c.DateCreated).FirstOrDefault()
+        display: '(company, model, db, ctx) => company.Contacts.OrderByDescending(c => c.Deals.Count()).ThenBy(c => c.DateCreated).Select(c => c.Name == "" && c.Surname == "" ? (c.Phone != "" ? c.Phone : c.Email) : c.Name + " " + c.Surname).FirstOrDefault()'
+        detailPage: Contact detail
+        customSort: (company, model, db, ctx) => company.Contacts.OrderByDescending(c => c.Deals.Count()).ThenBy(c => c.DateCreated).Select(c => c.Surname).FirstOrDefault()
+      - type: Text
+        name: ICO
+        label:
+          text: ICO
+        value: (company, model, db, ctx) => company.ICO
+      - type: Text
+        name: VAT
+        label:
+          text: VAT
+        value: (company, model, db, ctx) => company.VAT
+      - type: Text
+        name: Industry
+        label:
+          text: Industry
+        value: (company, model, db, ctx) => company.Industry
+      - type: Text
+        name: Territories
+        label:
+          text: Territories
+        value: (company, model, db, ctx) => string.Join(", ", company.Territories.Select(t => t.Name))
+        sortable: false
+      - type: HtmlText
+        name: Tags
+        label:
+          text: Tags
+        value: (company, model, db, ctx) => TagPalette.PillsHtml(company.Tags.OrderBy(t => t.Name).Select(t => t.Colour.Code + "|" + t.Name))
+        customSort: (company, model, db, ctx) => company.Tags.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+      - type: Decimal
+        name: Score
+        label:
+          text: Score
+        value: (company, model, db, ctx) => company.Score
+    filters:
+      - name: Name
+        label:
+          text: Name
+        constraint: Contains
+        value: (company) => company.Name
+      - name: ICO
+        label:
+          text: ICO
+        constraint: Contains
+        value: (company) => company.ICO
+      - name: Industry
+        label:
+          text: Industry
+        constraint: Contains
+        value: (company) => company.Industry
+      - name: Territory
+        label:
+          text: Territory
+        dataType: EntityCollection
+        entity: Territory
+        constraint: AnyOf
+        value: (company) => company.Territories
+      - name: Tags
+        label:
+          text: Tags
+        dataType: EntityCollection
+        entity: Tag
+        constraint: AnyOf
+        value: (company) => company.Tags
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+            - - type: Field
+                property: ICO
+            - - type: Field
+                property: Industry
+            - - type: Field
+                property: Territory
+                options: (filter, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+            - - type: Field
+                property: Tags
+                options: (filter, db, ctx) => Scope.Tags(db.TagSet, db, ctx).Where(x => x.AppliesTo == TagAppliesTo.COMPANY).OrderBy(x => x.Name)
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+modalWindowSize: Medium

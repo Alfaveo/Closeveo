@@ -1,0 +1,36 @@
+title:
+  text: Pause
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var error = DealPause.Validate(model.Deal == null ? null : (bool?)model.Deal.Paused, model.Until, model.Reason, DateTime.Today,
+          isInquiry: model.Deal != null && DealQualification.IsInquiry(model.Deal),
+          isClosed: model.Deal != null && DealSplitMerge.IsClosed(model.Deal),
+          isMerged: model.Deal != null && DealSplitMerge.IsMerged(model.Deal));
+      if (error != null)
+          return new CommandResult(false, error);
+      DealPause.Pause(model.Deal, model.Until.GetValueOrDefault(), model.Reason);
+      db.SaveChanges();
+      return new CommandResult(true, Texts.Format(App.Translations.Pause.Paused, model.Until.GetValueOrDefault().ToShortDateString()));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Until
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Back on
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason
+  references:
+    - type: Direct
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Deal
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Deal) && (model.Deal == null || (Scope.CanViewDeal(db, ctx, model.Deal) && model.Deal.DealStage != DealStage._0NONE && model.Deal.DealStage != DealStage._7WON && model.Deal.DealStage != DealStage._9LOST && model.Deal.DealStage != DealStage._8MERGED))

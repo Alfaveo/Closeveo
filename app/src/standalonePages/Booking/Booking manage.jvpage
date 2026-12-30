@@ -1,0 +1,14 @@
+model:
+  attributes:
+    - name: Token
+      type: String
+    - name: Lang
+      type: String
+    - name: Done
+      type: String
+publicAddress: calendar/booking
+publicAccessTechnicalUser: Public
+elements:
+  - type: HtmlBox
+    htmlContent: (m, db, ctx) => PublicBooking.ManageHtml(db, m.Token, m.Lang, m.Done)
+    stylesheet: (m, db, ctx) => PublicBooking.Css

@@ -1,0 +1,55 @@
+translations:
+  - name: SelectActivity
+    default: Select an activity.
+  - name: TemplateBecomes
+    default: "Template: {0} - it becomes the template of this activity."
+  - name: TemplateReplaces
+    default: "Template: {0} - it replaces '{1}' on this activity."
+  - name: PromptOwn
+    default: "Prompt: {0} (the Input Prompt of the template)."
+  - name: PromptNone
+    default: "Prompt: none - the template has no Input Prompt and no default prompt is configured, so the generation will fail. Configure one first."
+  - name: PromptDefault
+    default: "Prompt: {0} (default for {1}, {2})."
+  - name: KindEmails
+    default: outgoing e-mails
+  - name: KindDescriptions
+    default: activity descriptions
+  - name: Global
+    default: global
+  - name: ProductOf
+    default: product {0}
+  - name: ChangedUnknown
+    default: unknown (no snapshot of the last AI run)
+  - name: Yes
+    default: yes
+  - name: No
+    default: no
+  - name: ModeTemplate
+    default: "Mode: regenerate from the step template - the text is rewritten; your additions that can be told apart from the snapshot and the numbers in the interactive blocks are carried over."
+  - name: ModeTemplateEmpty
+    default: "Mode: regenerate from the step template - but this template has no text; the run will refuse."
+  - name: ModeImprove
+    default: "Mode: improve the current text - your words are the template, the note tells the model what to change or add."
+  - name: Warning
+    default: "Warning: the text has {0} block(s) that are not in the {1} - they may be your notes, or the template changed since. Regenerating rewrites them{2}"
+  - name: WarnTemplate
+    default: template
+  - name: WarnLastVersion
+    default: last generated version
+  - name: WarnNoSnapshot
+    default: ; without a snapshot they cannot be carried over.
+  - name: WarnKept
+    default: ; those told apart are handed to the model to keep.
+  - name: ChangedLine
+    default: "Text changed since the last AI run: {0}. Values in interactive blocks: {1}."
+  - name: SourceNone
+    default: "Source: no previous activity"
+  - name: Source
+    default: "Source: '{0}'"
+  - name: SourceAuto
+    default: (chosen automatically)
+  - name: SourceChosen
+    default: (chosen by you)
+  - name: WholeDeal
+    default: + the summaries of every activity of the deal.

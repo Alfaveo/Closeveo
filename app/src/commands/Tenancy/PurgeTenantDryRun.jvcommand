@@ -1,0 +1,16 @@
+title:
+  text: Purge - dry run
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, TenantPurge.DryRun(db, ctx, model.Tenant));
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant
+executeCondition: (model, db, ctx) => (Operator.Is(db, ctx)) && Scope.CanUse(db, ctx, model.Tenant)

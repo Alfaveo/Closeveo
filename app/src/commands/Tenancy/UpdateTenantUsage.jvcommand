@@ -1,0 +1,16 @@
+title:
+  text: Update the usage of the month
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, $"Usage of {TenantUsageMeter.UpdateMonth(db)} tenant(s) updated.");
+  }
+executeCondition: (model, db, ctx) => Operator.Is(db, ctx) || TenantContext.IsTechnical(ctx)
+scheduledTasks:
+  - technicalUser: System
+    scheduleType: Daily
+    scheduledTimes:
+      - 02:30
+    scheduledMinutes:
+      - 0

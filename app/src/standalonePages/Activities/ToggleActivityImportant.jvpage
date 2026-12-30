@@ -1,0 +1,15 @@
+command: ToggleActivityImportant
+elements:
+  - type: PageHeader
+    title: "(model, db, ctx) => model.Activity != null && model.Activity.Priority > 0 ? App.Translations.MyDay.UnmarkTitle : App.Translations.MyDay.MarkTitle"
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Confirm
+  - type: Text
+    content: '(model, db, ctx) => model.Activity != null ? model.Activity.Name : ""'
+    style: Important
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && model.Activity != null && Scope.CanView(db, ctx, model.Activity)

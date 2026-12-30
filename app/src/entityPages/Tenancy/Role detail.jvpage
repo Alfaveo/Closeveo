@@ -1,0 +1,27 @@
+entity: Role
+entityPage: Detail
+address: role-detail
+elements:
+  - type: PageHeader
+    title: (role, db, ctx) => role.Name
+    subtitle: (role, db, ctx) => SettingsUi.RoleSubtitle(role)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (role, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Role
+        sharedView: Role view
+accessCondition: (item, db, ctx) => Scope.Roles(db.RoleSet, db, ctx).Any(x => x == item)
+modalWindowSize: Medium

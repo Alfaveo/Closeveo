@@ -1,0 +1,613 @@
+id: 94b0efcd-a71e-49a9-9ee6-0bb6023d7933
+displayName:
+  text: Activity
+displayNamePlural:
+  text: Activities
+display: (item) => item.Name
+icon: Tasks
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Contact, item.Deal, item.AssignedTo, item.DefaultActivity, item.PreviousActivity, item.GeneratedDocument, item.Product, item.PriceTier, item.NextActivity, item.Attachments, item.Company, item.MailAttachments, item.Mailbox, item.Tenant, item.Team, item.Attendees)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+  - ActivityMeeting
+  - ActivityVoipCall
+  - Changed
+  - ActivityEmail
+attributes:
+  - type: String
+    id: 8f951d7f-26d2-49be-9173-6450ad3feadd
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Decimal
+    id: e9350305-9ef8-4b6f-b0ff-bd718d5d5fa8
+    name: Duration
+    defaultLabel:
+      text: Duration
+  - type: String
+    id: 0d8fc990-88c4-49ec-b968-2fafc0252357
+    name: Description
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Description
+  - type: Long
+    id: d85a5471-1a24-43d2-a285-452e151bd468
+    name: Priority
+    defaultLabel:
+      text: Priority
+  - type: DateTime
+    id: 17caafdc-fea5-486a-a210-c16c4407a5d8
+    name: PlannedTo
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Planned to
+  - type: DateTime
+    id: cd22088e-9591-4f38-bd3c-ac4204d6ba70
+    name: PlannedEnd
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Planned end
+  - type: Bool
+    id: 682dc36e-f9a6-4aa6-82a4-7c587bf87f2f
+    name: PlannedToAllDay
+    defaultLabel:
+      text: Planned to all day
+  - type: String
+    id: 7af0d180-5b7d-4381-89a2-63878f6c471b
+    name: ErrorMessage
+    stringKind: Plain
+    defaultLabel:
+      text: Error message
+  - type: Bool
+    id: 47cee67b-c813-4d8b-b0a7-6bb61f841e4e
+    name: DisableTypeChange
+    defaultLabel:
+      text: Disable type change
+  - type: String
+    id: f2179333-b6c9-4511-b48b-a14b8e65ec68
+    name: ApiUrl
+    stringKind: Plain
+    defaultLabel:
+      text: ApiUrl
+  - type: String
+    id: ce23d7b9-a355-4b12-ab7a-eca06b18d935
+    name: ApiPayload
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: ApiPayload
+  - type: Document
+    id: a39201a7-2db0-482e-b732-e5a36db0eb0f
+    name: AudioRecording
+    documentKind: General
+    defaultLabel:
+      text: Audio Recording
+  - type: String
+    id: f0243b35-4e9b-40e7-87a6-3609e0ed66fc
+    name: ActivitySummary
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Activity Summary
+  - type: DateTime
+    id: 4f3829de-42db-4606-bb83-521958c0cf34
+    name: AiStart
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: AiStart
+  - type: DateTime
+    id: 3f363fcb-b98d-46c4-bb0e-1d9fd54dee69
+    name: AiStop
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: AiStop
+  - type: Bool
+    id: 67b668bb-185c-4b6a-956a-6d719aab00f6
+    name: WaitingForPreviousActivity
+    defaultLabel:
+      text: Waiting for Previous Activity
+  - id: d56443c7-1519-468a-93ff-b798dd6efdb7
+    type: Bool
+    name: ItemProductStep
+    defaultLabel:
+      text: Step of another product
+  - type: String
+    id: 86a25645-313b-4b5c-841f-37a5a0f7ba4b
+    name: DescriptionBaseline
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: DescriptionBaseline
+  - type: String
+    id: 16679dea-a734-4e1e-b23f-a8834e6bf359
+    name: SipInCallId
+    stringKind: Plain
+    defaultLabel:
+      text: Sip In Call Id
+  - type: String
+    id: b3c58500-4318-43ab-8ef9-9cfbba3be46b
+    name: SipOutCallId
+    stringKind: Plain
+    defaultLabel:
+      text: Sip Out Call Id
+  - type: String
+    id: 1bd46ae0-5df0-4a2c-88d0-52dd6bd1f0e7
+    name: MeetingSyncStamp
+    stringKind: Plain
+    defaultLabel:
+      text: Meeting Sync Stamp
+  - type: String
+    id: 8f0fd792-711e-4c45-83d7-1dc88510a02c
+    name: OneLine
+    stringKind: Plain
+    defaultLabel:
+      text: One Line
+  - type: String
+    id: 2f620a71-4fc9-413a-a17a-aa17b1069a97
+    name: NewCompany
+    stringKind: Plain
+    defaultLabel:
+      text: New Company
+  - type: String
+    id: c31f201e-8da3-4c87-8509-ecbcbec16591
+    name: AudioTranscript
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Audio Transcript
+  - type: String
+    id: dfd70a18-08fc-4d4f-ad35-2485ad961642
+    name: EvidenceStamp
+    stringKind: Plain
+    defaultLabel:
+      text: Evidence Stamp
+  - type: Bool
+    id: e8f1e9f5-2daa-4641-9d9f-ec1de7d8882b
+    name: AutoScheduled
+    defaultLabel:
+      text: Time set by the call planner
+  - type: String
+    id: 4b516435-0c87-46b9-b123-49ec5e0bdde9
+    name: CalendarSubject
+    stringKind: Plain
+    defaultLabel:
+      text: Calendar Subject
+  - type: String
+    id: 06876af0-c30e-4a53-b0a6-69e0f59b37ef
+    name: CalendarNote
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Calendar Note
+  - type: String
+    id: 5d355398-fd28-4749-870b-31c474b494b8
+    name: ConfigStamp
+    stringKind: Multiline
+    defaultLabel:
+      text: Configuration stamp
+references:
+  - type: Codebook
+    id: 685d1c3f-0afe-453e-8138-08a499c5faba
+    name: Type
+    codebook: ActivityType
+    defaultCodebookEntry: Task
+    defaultLabel:
+      text: Type
+  - type: Codebook
+    id: e78d5a4d-d290-4b9e-a75d-1bb6c5640bbf
+    name: Source
+    codebook: ActivitySource
+    defaultCodebookEntry: Teams
+    defaultLabel:
+      text: Source
+  - type: DirectNullable
+    id: 6331693d-5bd3-4fd8-a286-379a8106c6ea
+    name: Contact
+    entity: Contact
+    defaultLabel:
+      text: Contact
+  - type: DirectNullable
+    id: 95b3533f-252f-4406-9eba-07dd26a7a824
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - type: Direct
+    id: 6bf22825-bfe1-4864-810f-15f2ff0db8af
+    name: AssignedTo
+    entity: AppUser
+    defaultLabel:
+      text: Assigned to
+  - type: Codebook
+    id: 2c39bc66-81ae-48c0-be4d-6b515806e77a
+    name: EmailProvider
+    codebook: EmailProvider
+    defaultCodebookEntry: Smtp
+    defaultLabel:
+      text: Email provider
+  - type: DirectNullable
+    id: f81ac914-ed4b-4d54-add6-bbb6778b7ec3
+    name: DefaultActivity
+    entity: DefaultActivity
+    defaultLabel:
+      text: Default activity
+  - type: DirectNullable
+    id: 94da61f2-8a63-4027-b09e-eab5dbbd41a0
+    name: PreviousActivity
+    entity: Activity
+    defaultLabel:
+      text: Previous Activity
+  - type: Codebook
+    id: 38af9399-6d97-47ce-a73e-7f6a330aa60b
+    name: ActivityState
+    codebook: ActivityState
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Activity State
+  - type: Codebook
+    id: ebdaec84-b16d-412a-ae81-e4f6b1620207
+    name: DealStage
+    codebook: DealStage
+    defaultCodebookEntry: 0NONE
+    defaultLabel:
+      text: Deal Stage
+  - type: DirectNullable
+    id: f1cea58e-d6c8-4303-a9ce-7e4c8c934c7c
+    name: GeneratedDocument
+    entity: GeneratedDocument
+    defaultLabel:
+      text: Generated Document
+  - type: Codebook
+    id: 004f588c-c882-4b55-85c4-6b3e6e59d930
+    name: PreviousActivityState
+    codebook: ActivityState
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Previous Activity State
+  - type: DirectNullable
+    id: 49404460-9338-4689-b28c-abba6ffbd951
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: DirectNullable
+    id: 2ae7a1f0-1936-44a5-aa8f-8bcef6d88497
+    name: PriceTier
+    entity: PriceTier
+    defaultLabel:
+      text: Price Tier
+  - type: DirectNullable
+    id: 2b2a9b70-66d3-4b83-bbeb-9c59e996856a
+    name: NextActivity
+    entity: DefaultActivity
+    defaultLabel:
+      text: Next Activity
+  - type: EntityAggregation
+    id: 007029c1-15ef-4b5c-919c-c898c7458010
+    name: Attachments
+    entity: Attachment
+    defaultLabel:
+      text: Attachments
+    complementary: Activity
+  - type: DirectNullable
+    id: 6727db07-9145-48b2-9607-a66d8b5fe8ab
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+  - type: Codebook
+    id: 751970be-e597-4cfd-97a2-b0dafe576d26
+    name: StepVisibility
+    codebook: StepVisibility
+    defaultCodebookEntry: BUSINESS
+    defaultLabel:
+      text: Step Visibility
+  - type: EntityManyToMany
+    id: de9cd994-8acf-4a3d-9e51-2e8912c9560f
+    name: MailAttachments
+    entity: Attachment
+    defaultLabel:
+      text: Mail Attachments
+  - type: DirectNullable
+    id: 68e6a026-a8db-41f8-90dd-68a41ca420bc
+    name: Mailbox
+    entity: Mailbox
+    defaultLabel:
+      text: Mailbox
+  - type: Direct
+    id: 942773ac-5229-4688-8312-dfa014902ae5
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+  - type: EntityManyToMany
+    id: 29150868-5a18-4cb3-ab3c-ba9438351b69
+    name: Team
+    entity: AppUser
+    defaultLabel:
+      text: Team
+  - type: EntityManyToMany
+    id: 4ab4eb4c-2c6b-4e59-96c1-7911884a635c
+    name: Attendees
+    entity: Contact
+    defaultLabel:
+      text: Attendees
+workflow:
+  stateReference: ActivityState
+  transitionDisplay: (state, activity, db, ctx) => state.Action
+  states:
+    - state: NORESPONSE
+      onEnter: |-
+        (activity, db, ctx, previousState) =>
+        {
+            activity.PreviousActivityState = previousState;
+        }
+    - state: NEXT
+    - state: NEW
+    - state: CANCEL
+    - state: STAY
+    - state: CLOSE
+    - state: LOST
+    - state: WON
+    - state: SEND
+    - state: AI
+  transitions:
+    - originalState: NORESPONSE
+      style: Secondary
+      destinationState: NEW
+    - originalState: NEXT
+      style: Success
+      destinationState: WON
+      visible: (activity, database, context) => activity.Type == ActivityType.Document
+    - originalState: CANCEL
+      style: Secondary
+      destinationState: CLOSE
+      visible: (activity, database, context) => Operator.IsDeveloper(database, context)
+    - originalState: CANCEL
+      style: Secondary
+      destinationState: NEW
+    - originalState: NEXT
+      style: Secondary
+      destinationState: CLOSE
+      conditions:
+        - message:
+            text: Only a signed document closes an activity that is already Done - Next.
+          severity: Error
+          when: (activity, db, ctx) => activity.Type == ActivityType.Document
+      visible: false
+    - originalState: AI
+      style: Secondary
+      destinationState: NEW
+      visible: false
+    - originalState: NEW
+      style: Secondary
+      destinationState: AI
+      conditions:
+        - message:
+            text: Only a new activity can be born in the AI state
+          severity: Error
+          when: (activity, db, ctx) => !db.ActivitySet.Any(a => a.Id == activity.Id)
+      visible: false
+    - originalState: NEW
+      style: Secondary
+      destinationState: NEXT
+      conditions:
+        - message:
+            text: Must have product family
+          severity: Error
+          when: (activity, db, ctx) => activity.Product != null
+        - message:
+            text: Must have pricelist
+          severity: Error
+          when: (activity, db, ctx) => activity.PriceTier != null
+          applicable: (activity, db, ctx) => ProductFamilyUtils.HasPriceTierForNext(activity)
+        - message:
+            text: No company yet - the deal will be created under the person's name. Fill in New Company to name it now, or let the next call transcript name it.
+          severity: Warning
+          when: (activity, db, ctx) => InquiryUtils.HasCompanyForNext(activity)
+          applicable: (activity, db, ctx) => InquiryUtils.NeedsCompanyForNext(db, activity)
+        - message:
+            text: "Choose how the deal continues: a product below the current one that this step continues into, or a Next Activity."
+          severity: Error
+          when: (activity, db, ctx) => ProductFamilyUtils.CanMoveNext(db, activity)
+      visible: |
+        (activity, database, context) => activity.DefaultActivity != null && activity.DefaultActivity.ActivityRules.Any(a => a.ActivityState == ActivityState.NEXT)
+    - originalState: NEW
+      style: Secondary
+      destinationState: SEND
+      conditions:
+        - message:
+            text: The e-mail text is not generated yet - wait for the previous activity to be evaluated, or write the body yourself.
+          severity: Error
+          when: (activity, db, ctx) => EmailUtils.ReadyToSend(activity)
+          applicable: (activity, db, ctx) => activity.Type == ActivityType.OutgoingEmail && !DocumentFlow.WaitsForDocument(db, activity) && !DocumentFlow.LinksToDraft(activity)
+        - message:
+            text: The document in this e-mail is still a draft - confirm the document first.
+          severity: Error
+          when: (activity, db, ctx) => !DocumentFlow.WaitsForDocument(db, activity) && !DocumentFlow.LinksToDraft(activity)
+          applicable: (activity, db, ctx) => activity.Type == ActivityType.OutgoingEmail
+      visible: (activity, database, context) =>  activity.Type == ActivityType.OutgoingEmail
+    - originalState: NEW
+      style: Secondary
+      destinationState: STAY
+      visible: (activity, database, context) => activity.DefaultActivity != null && activity.DefaultActivity.ActivityRules.Any(a => a.ActivityState == ActivityState.STAY)
+    - originalState: NEW
+      style: Secondary
+      destinationState: CLOSE
+      conditions:
+        - message:
+            text: Some proposals are still undecided - closing the step dismisses them.
+          severity: Warning
+          when: (activity, db, ctx) => ActivityProposals.AllDecided(db, activity)
+          applicable: (activity, db, ctx) => StepRunner.IsCommitmentsStep(activity.DefaultActivity)
+      visible: (activity, database, context) =>  activity.Type != ActivityType.OutgoingEmail
+    - originalState: NEW
+      style: Secondary
+      destinationState: CANCEL
+    - originalState: AI
+      style: Secondary
+      destinationState: CANCEL
+    - originalState: NEW
+      style: Secondary
+      destinationState: NORESPONSE
+      visible: (activity, database, context) => activity.DefaultActivity != null && activity.DefaultActivity.ActivityRules.Any(a => a.ActivityState == ActivityState.NORESPONSE)
+    - originalState: NEW
+      style: Success
+      destinationState: WON
+      visible: (activity, database, context) => activity.DefaultActivity != null && activity.DefaultActivity.ActivityRules.Any(a => a.ActivityState == ActivityState.WON)
+    - originalState: NEW
+      style: Danger
+      destinationState: LOST
+      visible: (activity, database, context) => activity.Type == ActivityType.Meeting || activity.Type == ActivityType.PhoneCall
+businessEvents:
+  - command: OnNewActivity
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnNewActivityAudio
+    triggers:
+      - type: EntityPropertyUpdated
+        property: AudioRecording
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: ActivityChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Type
+      - type: EntityPropertyUpdated
+        property: Source
+      - type: EntityPropertyUpdated
+        property: Contact
+      - type: EntityPropertyUpdated
+        property: Deal
+      - type: EntityPropertyUpdated
+        property: AssignedTo
+      - type: EntityPropertyUpdated
+        property: EmailProvider
+      - type: EntityPropertyUpdated
+        property: DefaultActivity
+      - type: EntityPropertyUpdated
+        property: PreviousActivity
+      - type: EntityPropertyUpdated
+        property: ActivityState
+      - type: EntityPropertyUpdated
+        property: Name
+      - type: EntityPropertyUpdated
+        property: Duration
+      - type: EntityPropertyUpdated
+        property: Description
+      - type: EntityPropertyUpdated
+        property: Priority
+      - type: EntityPropertyUpdated
+        property: PlannedTo
+      - type: EntityPropertyUpdated
+        property: PlannedEnd
+      - type: EntityPropertyUpdated
+        property: PlannedToAllDay
+      - type: EntityPropertyUpdated
+        property: ErrorMessage
+      - type: EntityPropertyUpdated
+        property: DisableTypeChange
+      - type: EntityPropertyUpdated
+        property: ApiUrl
+      - type: EntityPropertyUpdated
+        property: AudioRecording
+      - type: EntityPropertyUpdated
+        property: ApiPayload
+      - type: EntityPropertyUpdated
+        property: ActivitySummary
+      - type: EntityPropertyUpdated
+        property: DateCreated
+      - type: EntityPropertyUpdated
+        property: UserCreated
+      - type: EntityPropertyUpdated
+        property: EmailMessageId
+      - type: EntityPropertyUpdated
+        property: VoipCallRecordDate
+      - type: EntityPropertyUpdated
+        property: VoipCallId
+      - type: EntityPropertyUpdated
+        property: MeetingId
+      - type: EntityPropertyUpdated
+        property: MeetingOwner
+      - type: EntityPropertyUpdated
+        property: MeetingTranscriptComplete
+      - type: EntityPropertyUpdated
+        property: MeetingConferenceId
+      - type: EntityPropertyUpdated
+        property: MeetingOnlineUrl
+      - type: EntityPropertyUpdated
+        property: MeetingLocationText
+      - type: EntityPropertyUpdated
+        property: MeetingExternalEventId
+      - type: EntityPropertyUpdated
+        property: MeetingCalendarId
+      - type: EntityPropertyUpdated
+        property: EmailInReplyTo
+      - type: EntityPropertyUpdated
+        property: EmailReferences
+      - type: EntityPropertyUpdated
+        property: EmailThreadId
+      - type: EntityPropertyUpdated
+        property: EmailFromEmail
+      - type: EntityPropertyUpdated
+        property: EmailFromName
+      - type: EntityPropertyUpdated
+        property: EmailToEmail
+      - type: EntityPropertyUpdated
+        property: EmailCcEmails
+      - type: EntityPropertyUpdated
+        property: EmailSubject
+      - type: EntityPropertyUpdated
+        property: EmailSentAt
+      - type: EntityPropertyUpdated
+        property: EmailQueued
+      - type: EntityPropertyUpdated
+        property: EmailBodyHeader
+      - type: EntityChildAdded
+        property: Team
+      - type: EntityChildRemoved
+        property: Team
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: ActivityQualificationChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Product
+      - type: EntityPropertyUpdated
+        property: PriceTier
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnActivityStateChange
+    triggers:
+      - type: EntityPropertyUpdated
+        property: ActivityState
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  scope: Selected
+  trackedAttributes:
+    - Name
+    - PlannedTo
+    - PlannedEnd
+  trackedReferences:
+    - Type
+    - ActivityState
+    - AssignedTo
+    - Deal
+    - Contact
+indexes:
+  - members:
+      - Tenant
+      - ActivityState
+      - PlannedTo
+  - members:
+      - Tenant
+      - AssignedTo
+      - ActivityState
+  - members:
+      - Deal
+      - ActivityState
+      - StepVisibility

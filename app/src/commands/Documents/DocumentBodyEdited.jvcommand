@@ -1,0 +1,12 @@
+title:
+  text: Document edited by hand
+code: |-
+  (model, db, ctx) =>
+  {
+      DocumentFill.OnBodyEdited(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: GeneratedDocument

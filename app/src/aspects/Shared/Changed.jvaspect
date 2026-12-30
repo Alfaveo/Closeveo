@@ -1,0 +1,17 @@
+displayName: Changed
+displayNamePlural: Changeds
+attributes:
+  - type: User
+    id: 1ee8dccb-111e-42ad-bff8-7d9a082f3e7c
+    name: ChangedBy
+    defaultLabel:
+      text: Changed by
+    default: (changed, db, ctx) => ctx.User
+  - type: DateTime
+    id: a2bfe043-2183-4d99-9eec-5cf46be3e254
+    name: ChangedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Changed at
+    default: (changed, db, ctx) => DateTime.Now

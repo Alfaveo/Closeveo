@@ -1,0 +1,42 @@
+entity: DefaultActivity
+entityPage: Create
+address: default-activity-create
+elements:
+  - type: PageHeader
+    title:
+      text: New step template
+    subtitle: (item, db, ctx) => StepUi.CreateSubtitle(item)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Default Activity detail
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Name
+        validators:
+          - message:
+              text: Can't be null
+            severity: Error
+            when: (defaultActivity, db, ctx) => !string.IsNullOrEmpty(defaultActivity.Name)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Type
+              options: (defaultActivity, db, ctx) => ActivityType.AllEntries.Where(x => x == defaultActivity.Type || ActivityUtils.MayCreateByHand(x)).OrderBy(x => x.Order)
+            - type: Field
+              property: Product
+              options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: StepOperation
+              options: (defaultActivity, db, ctx) => StepFormRules.OperationOptions(defaultActivity.StepOperation)
+            - type: Field
+              property: DefaultAssignmentTo
+              options: (item, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+      - type: NotificationBox
+        content:
+          text: The prompts and the step's rules are set on the template's detail, which opens after it is created. A document is created by a rule (Next documents).
+        notificationBoxType: Info
+modalWindowSize: Medium
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

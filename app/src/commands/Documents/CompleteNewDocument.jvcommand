@@ -1,0 +1,14 @@
+title:
+  text: New document
+code: |-
+  (model, db, ctx) =>
+  {
+      DocumentFill.OnCreated(db, ctx, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: GeneratedDocument
+      defaultLabel:
+        text: Entity

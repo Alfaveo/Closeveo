@@ -1,0 +1,47 @@
+title:
+  text: MicrosoftOAuthCallback
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      var payload = ctx.User.Payload as Webhook.MicrosoftOAuthCallbackPayload;
+      if (payload == null)
+      {
+          App.Log.Warning("MicrosoftOAuthCallback: no payload - the route was called without a verified state.");
+          return new CommandResult(false, Texts.Format(App.Translations.Integrations.CallbackInvalid, "Microsoft 365"));
+      }
+
+      var user = db.AppUserSet.FirstOrDefault(u => u.Id == payload.UserId);
+      if (user == null)
+      {
+          App.Log.Warning($"MicrosoftOAuthCallback: state points at an unknown AppUser {payload.UserId}.");
+          return new CommandResult(false, Texts.Format(App.Translations.Integrations.CallbackUnknownUser, "Microsoft 365"));
+      }
+
+      if (!string.IsNullOrWhiteSpace(payload.Error))
+      {
+
+          var refused = $"Microsoft refused the connection: {payload.Error} - {payload.ErrorDescription}";
+          App.Log.Warning($"MicrosoftOAuthCallback({user.Email}): {refused}");
+          return new CommandResult(false, refused);
+      }
+
+      var result = MicrosoftOAuthService.CompleteAuthorization(db, user, payload.Code);
+      if (!result.Success)
+      {
+          App.Log.Warning($"MicrosoftOAuthCallback({user.Email}): {result.Message}");
+          return new CommandResult(false, result.Message);
+      }
+
+      App.Log.Info($"MicrosoftOAuthCallback({user.Email}): {result.Message}");
+
+      return new RedirectResult(App.Urls.Pages.Calendar.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Payload
+      stringKind: Plain
+      defaultLabel: payload

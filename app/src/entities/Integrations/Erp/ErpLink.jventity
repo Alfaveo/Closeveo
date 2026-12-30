@@ -1,0 +1,100 @@
+id: 20a47552-0a2b-4471-b043-d50fcbadd4e1
+displayName:
+  text: Erp Link
+displayNamePlural:
+  text: Erp Links
+display: (item) => item.Kind + " " + item.LocalId
+icon: Cube
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Deal, item.Company, item.Tenant)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 3d277677-e04d-4508-87a0-f489e8760604
+    name: ErpSystem
+    stringKind: Plain
+    defaultLabel:
+      text: Erp System
+  - type: String
+    id: 30a47f39-af8d-4b01-b205-ef3b3b0effe9
+    name: Kind
+    stringKind: Plain
+    defaultLabel:
+      text: Kind
+  - type: String
+    id: 373e444a-ea67-47e2-be57-465ec734e2e3
+    name: LocalId
+    stringKind: Plain
+    defaultLabel:
+      text: Local Id
+  - type: String
+    id: cbfac02c-abe1-483b-aa51-2ee0bf982f6f
+    name: ErpId
+    stringKind: Plain
+    defaultLabel:
+      text: Erp Id
+  - type: String
+    id: c0f3c0f9-f161-45e1-bac3-ab4cce2cb43c
+    name: ErpNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Erp Number
+  - type: String
+    id: cf3a406a-4c91-46df-af07-d03d8f752266
+    name: Code
+    stringKind: Plain
+    defaultLabel:
+      text: Code
+  - type: String
+    id: 245756e5-18ee-469f-a4ad-cc1395456003
+    name: Fingerprint
+    stringKind: Plain
+    defaultLabel:
+      text: Fingerprint
+  - type: DateTime
+    id: df89b4cd-d5e4-4804-8164-751863e9c451
+    name: SyncedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Synced At
+  - type: String
+    id: 00e32cd8-d310-4f91-8421-675949edb01b
+    name: LastError
+    stringKind: Plain
+    defaultLabel:
+      text: Last Error
+  - type: String
+    id: b987772a-e130-48e2-8b8e-7971bd5251fc
+    name: State
+    stringKind: Plain
+    defaultLabel:
+      text: State
+  - type: String
+    id: fd0f6db4-cd43-4461-8863-dfc701d6bba9
+    name: Detail
+    stringKind: Multiline
+    defaultLabel:
+      text: Detail
+references:
+  - type: DirectNullable
+    id: 475de9d4-e7e5-4878-bbd4-609bdd8de85a
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - type: DirectNullable
+    id: 0bf23d07-032f-4469-b9ce-f4e5918faeea
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+  - type: Direct
+    id: 47067f46-f3db-48a8-947f-e4f1a79f8732
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+audit: {}

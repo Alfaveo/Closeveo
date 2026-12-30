@@ -1,0 +1,22 @@
+entity: Establishment
+entityPage: Create
+address: establishment-create
+elements:
+  - type: PageHeader
+    title:
+      text: New establishment
+    subtitle: '(establishment, db, ctx) => establishment.Company != null ? establishment.Company.Name : ""'
+    visual:
+      type: Icon
+      icon: Industry
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Establishment detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Establishment
+        sharedView: Establishment create view
+modalWindowSize: Medium

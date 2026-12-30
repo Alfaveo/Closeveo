@@ -1,0 +1,60 @@
+entity: EngineRun
+entityPage: Detail
+address: enginerun-detail
+elements:
+  - type: PageHeader
+    title: "(run, db, ctx) => !string.IsNullOrWhiteSpace(run.Name) ? run.Name : run.Kind"
+    subtitle: (run, db, ctx) => EngineUi.RunSubtitle(run)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Activity detail
+        entity: (run, db, ctx) => run.Activity
+        icon: ArrowLeft
+        label:
+          text: Activity
+        visible: (run, db, ctx) => run.Activity != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: EngineRun list
+        icon: ArrowLeft
+        label:
+          text: All engine runs
+        visible: (run, db, ctx) => run.Activity == null
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        title:
+          text: Error
+        content: (run, db, ctx) => Md.E(run.Error)
+        notificationBoxType: Error
+        visible: (run, db, ctx) => !string.IsNullOrWhiteSpace(run.Error)
+      - type: PageView
+        name: Read only
+        entity: EngineRun
+        enabled: false
+        elements:
+          - type: Stack
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: DateCreated
+                    - type: Field
+                      property: StartedAt
+                    - type: Field
+                      property: RunAt
+                    - type: Field
+                      property: FinishedAt
+                  - - type: Field
+                      property: Provider
+                    - type: Field
+                      property: Reason
+              - type: Field
+                property: Payload
+              - type: Field
+                property: Detail
+accessCondition: (item, db, ctx) => Operator.Is(db, ctx) || (Scope.CanView(db, ctx, item) && Access.Can(ctx, db, Permission.UsageView))
+modalWindowSize: Large

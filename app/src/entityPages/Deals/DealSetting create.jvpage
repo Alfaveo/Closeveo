@@ -1,0 +1,22 @@
+entity: DealSetting
+entityPage: Create
+address: dealsetting-create
+elements:
+  - type: PageHeader
+    title:
+      text: New deal setting
+    visual:
+      type: Icon
+      icon: BadgeDollar
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: DealSetting detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: DealSetting
+        sharedView: DealSetting view
+modalWindowSize: Medium
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

@@ -1,0 +1,17 @@
+entity: DealStageLog
+elements:
+  - type: Stack
+    elements:
+      - type: Field
+        property: Name
+      - type: Field
+        property: DateCreated
+      - type: Field
+        property: UserCreated
+      - type: Field
+        property: Deal
+        options: (item, db, ctx) => Scope.DealOptions(db.DealSet, db, ctx, item.Deal)
+      - type: Field
+        property: FromStage
+      - type: Field
+        property: ToStage

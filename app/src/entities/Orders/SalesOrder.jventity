@@ -1,0 +1,135 @@
+id: 5cd73656-5187-40f5-8033-c50a7837fa21
+displayName:
+  text: Order
+displayNamePlural:
+  text: Orders
+display: (item) => item.Number
+icon: FileInvoice
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && SalesOrders.Enabled(db, ctx) && Scope.CanUse(db, ctx, item.Deal, item.EndCustomer, item.Territory, item.ServicedUnit, item.Attachment, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.EndCustomer, item.Territory, item.ServicedUnit, item.Attachment)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - id: d848b5a2-a1af-4663-a593-6141148e9c86
+    type: String
+    name: Number
+    defaultLabel:
+      text: Number
+  - id: 13afdca7-acbc-4f71-af07-c8c821ba5176
+    type: DateTime
+    name: OrderDate
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Order date
+  - id: 8c6376f6-e175-423f-9202-d7b5d6f0ed9a
+    type: String
+    name: Note
+    stringKind: Multiline
+    defaultLabel:
+      text: Note
+  - id: c2901932-abc4-409b-a0ec-4498fd1d1c19
+    type: String
+    name: ExternalId
+    defaultLabel:
+      text: Number in the source system
+  - id: add86a4c-b12a-4d52-9f46-dffab3d7ad90
+    type: String
+    name: Reading
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: What the AI read
+references:
+  - id: 51723aab-0a98-467d-8fb3-eac48d911c9d
+    type: Direct
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - id: be4fec52-70ae-426b-a112-72e783452c83
+    type: Codebook
+    name: Kind
+    codebook: OrderKind
+    defaultCodebookEntry: ORDER
+    defaultLabel:
+      text: Kind
+  - id: 7a50ca95-f781-41cb-93f4-f97b1fe9b6da
+    type: Codebook
+    name: Source
+    codebook: OrderSource
+    defaultCodebookEntry: MANUAL
+    defaultLabel:
+      text: Source
+  - id: e54d093e-8275-41f7-abe6-dd5948d9d899
+    type: DirectNullable
+    name: EndCustomer
+    entity: Company
+    defaultLabel:
+      text: End customer
+  - id: aa014f91-3907-4331-a931-3de8be2c20be
+    type: DirectNullable
+    name: Territory
+    entity: Territory
+    defaultLabel:
+      text: Territory (delivery)
+  - id: 4d1983b4-c04a-42b7-bd25-6a2a0d7f736b
+    type: DirectNullable
+    name: ServicedUnit
+    entity: Machine
+    defaultLabel:
+      text: Serviced unit
+  - id: dd59a6f7-5894-481d-8d1a-dd4848f6f816
+    type: DirectNullable
+    name: Attachment
+    entity: Attachment
+    defaultLabel:
+      text: Order document
+  - id: 028abcd3-e007-45b8-a998-3bd972251464
+    type: EntityComposition
+    name: Lines
+    entity: SalesOrderLine
+    complementary: SalesOrder
+    defaultLabel:
+      text: Lines
+  - id: 7f880493-d783-4175-9dd7-c2be26b7bfd5
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+businessEvents:
+  - command: RecalculateOrderDealValue
+    triggers:
+      - type: EntityChildAdded
+        property: Lines
+      - type: EntityChildRemoved
+        property: Lines
+      - type: EntityChildUpdated
+        property: Lines
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: SalesOrderChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: EndCustomer
+      - type: EntityPropertyUpdated
+        property: Territory
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+searchIndexes:
+  - name: Orders
+    entity: SalesOrder
+    detailPage: SalesOrder detail
+    prefix: O
+    title: (o, db, ctx) => SearchDisplay.OrderTitle(db, ctx, o)
+    description: (o, db, ctx) => SearchDisplay.OrderDescription(db, ctx, o)
+    attributes:
+      - Number
+      - ExternalId
+audit: {}
+indexes:
+  - members:
+      - Tenant
+      - ExternalId

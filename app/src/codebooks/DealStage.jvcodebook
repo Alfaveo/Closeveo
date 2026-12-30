@@ -1,0 +1,82 @@
+id: 3285df24-2252-4c5c-b1ff-e6753478bec9
+displayName: Deal Stage
+displayNamePlural: Deal Stages
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: b09d9ae4-f497-4ee4-8545-b1e74398dadf
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Bool
+    id: 2c6ed43e-e5e6-410b-b93a-47d8ed72b118
+    name: Final
+    defaultLabel:
+      text: Final
+  - type: Long
+    id: 774b99ef-9e99-41da-aaf2-a5d4be21307e
+    name: Probability
+    defaultLabel:
+      text: Probability
+entries:
+  - id: 9155aa6c-ddf3-453a-ba89-023157d19478
+    code: 1SCREENING
+    Name:
+      text: Screening Call
+    Final: false
+    Probability: "5"
+  - id: 927337bf-578f-4d54-86f8-a90abbc2694b
+    code: 2DEMO
+    Name:
+      text: Demo Call
+    Final: false
+    Probability: "20"
+  - id: 73fd2598-4011-4222-801a-796bb6d0940b
+    code: 3TRIAL
+    Name:
+      text: Trial Active
+    Final: false
+    Probability: "40"
+  - id: ebad1856-680a-44d1-9c45-96620a4fc652
+    code: 4SALES
+    Name:
+      text: Sales Call
+    Final: false
+    Probability: "60"
+  - id: 92334823-d505-4a46-a4d2-c981103ca175
+    code: 7WON
+    Name:
+      text: Won
+    Final: true
+    Probability: "100"
+  - id: f6594a8c-be88-48d2-aa60-175088c2772d
+    code: 9LOST
+    Name:
+      text: Lost
+    Final: true
+    Probability: "0"
+  - id: 73660295-4eba-41e1-b108-b65e85a7f4b1
+    code: 0NONE
+    Name:
+      text: NONE
+    Final: false
+    Probability: "0"
+  - id: 5849ee49-03e5-426c-a3c2-6450f847245b
+    code: 5FOLLOWUP
+    Name:
+      text: Follow-Up
+    Final: false
+    Probability: "80"
+  - id: 4a35bf66-7675-4b50-9098-780aba706f4f
+    code: 6CONTRACT
+    Name:
+      text: Contract Signed
+    Final: false
+    Probability: "90"
+  - id: 191f6795-7ad6-43d2-a1ed-14282d1f0e2a
+    code: 8MERGED
+    Name:
+      text: Merged
+    Final: true
+    Probability: "0"

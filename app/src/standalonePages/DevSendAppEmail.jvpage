@@ -1,0 +1,21 @@
+command: DevSendAppEmail
+elements:
+  - type: PageHeader
+    title:
+      text: Test e-mail
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send
+        icon: PaperPlane
+  - type: PageContent
+    elements:
+      - type: Field
+        property: To
+        value: (model, db, ctx) => FormsUi.MyEmail(db, ctx)
+      - type: Field
+        property: Content
+        height: 200px
+modalWindowSize: Medium

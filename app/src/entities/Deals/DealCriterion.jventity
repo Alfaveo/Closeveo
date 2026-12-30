@@ -1,0 +1,79 @@
+id: b89cc771-9f1c-4a6a-8ac6-a8d15feaf5d3
+displayName:
+  text: Deal criterion
+displayNamePlural:
+  text: Deal criteria
+display: (item) => item.CriterionKey
+icon: Tasks
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Deal, item.StageCriterion, item.Activity, item.Tenant) && Scope.CanViewDeal(db, ctx, item.Deal) && !DealSplitMerge.IsMerged(item.Deal)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.Deal, item.StageCriterion, item.Activity, item.Tenant) && Scope.CanViewDeal(db, ctx, item.Deal) && !DealSplitMerge.IsMerged(item.Deal)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.Deal) && Scope.CanViewDeal(db, ctx, item.Deal) && !DealSplitMerge.IsMerged(item.Deal)
+inherits:
+  - TimeStamp
+  - Changed
+attributes:
+  - id: 51fc11e8-a285-49b8-8c2b-867ea2e7a0aa
+    type: String
+    name: CriterionKey
+    stringKind: Plain
+    defaultLabel:
+      text: Criterion key
+  - id: e4c27dcc-f99e-4884-a451-10c87be1c190
+    type: String
+    name: Value
+    stringKind: Multiline
+    defaultLabel:
+      text: Value
+  - id: 94cea35d-deac-44bc-888c-e3e47cf85342
+    type: String
+    name: Quote
+    stringKind: Multiline
+    defaultLabel:
+      text: Quote
+references:
+  - id: f5d0aa22-db4b-4b02-a2df-537b91a6ef38
+    type: Direct
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - id: 6df58f18-8f56-40ca-8496-d8049b10beba
+    type: DirectNullable
+    name: StageCriterion
+    entity: StageCriterion
+    defaultLabel:
+      text: Stage criterion
+  - id: ae71757b-2867-4cd1-8d2e-7ea004ed62a2
+    type: Codebook
+    name: Status
+    codebook: CriterionStatus
+    defaultCodebookEntry: MISSING
+    defaultLabel:
+      text: Status
+  - id: 913f0154-766b-4109-8cba-b9a336728078
+    type: Codebook
+    name: Source
+    codebook: CriterionSource
+    defaultCodebookEntry: MANUAL
+    defaultLabel:
+      text: Source
+  - id: 45291336-08e9-4986-b819-102db22b1293
+    type: DirectNullable
+    name: Activity
+    entity: Activity
+    defaultLabel:
+      text: Activity
+  - id: 7bed45f6-3ceb-4670-80ec-82a9fd490b64
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+indexes:
+  - members:
+      - Tenant
+      - Deal
+  - members:
+      - Deal
+      - CriterionKey
+audit: {}

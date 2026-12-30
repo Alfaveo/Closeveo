@@ -1,0 +1,16 @@
+title:
+  text: Mail Queue Cancel
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var mailQueue = model.Entity;
+
+      MailQueueUtils.Cancel(db, mailQueue);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: MailQueue
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

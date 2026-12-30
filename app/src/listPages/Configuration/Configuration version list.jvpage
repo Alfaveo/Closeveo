@@ -1,0 +1,40 @@
+address: configuration-version-list
+elements:
+  - type: PageHeader
+    title:
+      text: Configuration versions
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.ConfigurationVersions(db.ConfigurationVersionSet, db, ctx)
+    entity: ConfigurationVersion
+    defaultSortColumn: Version
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Version
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => "v" + item.Number
+        detailPage: Configuration version detail
+        customSort: (item, model, db, ctx) => item.Number
+      - type: Text
+        name: Source
+        value: (version, model, db, ctx) => version.Source
+      - type: Text
+        name: Note
+        value: (version, model, db, ctx) => version.Note
+      - type: Text
+        name: Created
+        value: (version, model, db, ctx) => version.DateCreated.ToShortDateString() + " " + version.DateCreated.ToShortTimeString()
+        customSort: (version, model, db, ctx) => version.DateCreated
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

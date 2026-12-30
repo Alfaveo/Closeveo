@@ -1,0 +1,17 @@
+entity: DealSetting
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+        - type: Field
+          property: Product
+          options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+      - - type: Field
+          property: DealStage
+          options: (dealSetting, db, ctx) => DealStage.AllEntries.OrderBy(x => x.Code)
+        - type: Field
+          property: DefaultActivity
+          tooltip:
+            text: The step created when a deal enters this stage.
+          options: (dealSetting, db, ctx) => ProductFamilyUtils.TemplateOptions(Scope.Steps(db.DefaultActivitySet, db, ctx), dealSetting.Product, dealSetting.DefaultActivity)

@@ -1,0 +1,17 @@
+translations:
+  - name: TaskName
+    default: "Get in touch: {0} – {1}"
+  - name: ReasonNotOrdering
+    default: not ordering (usually every {0} days, now {1} days)
+  - name: ReasonDeclining
+    default: declining orders ({0} % of the same months a year ago)
+  - name: TaskDescription
+    default: "Customer retention: the customer usually orders every {0} days and the last order was {1} days ago. The last 6 months it ordered for {2}, the same 6 months a year ago for {3}. Find out why and what would bring it back."
+  - name: OptionSaved
+    default: "Watching customers leaving: {0}."
+  - name: On
+    default: on
+  - name: Off
+    default: off
+  - name: CardSentence
+    default: Watching customers leaving.

@@ -1,0 +1,31 @@
+translations:
+  - name: NewActivityTitle
+    default: New activity
+  - name: NewActivityMessage
+    default: You have been assigned a new activity
+  - name: NewActivitySubject
+    default: Activity assigned - {0}
+  - name: NewDealTitle
+    default: New deal
+  - name: NewDealMessage
+    default: A new deal was created
+  - name: NewDealSubject
+    default: New deal created - {0}
+  - name: HtmlLang
+    default: en
+  - name: MailTitle
+    default: CRM notification
+  - name: OpenInCrm
+    default: Open the detail in the CRM
+  - name: SentAutomatically
+    default: This e-mail was sent automatically.
+  - name: TurnOffInProfile
+    default: You can turn it off in your profile settings in the CRM.
+  - name: LabelName
+    default: Name
+  - name: LabelType
+    default: Type
+  - name: LabelDate
+    default: Date
+  - name: LabelOwner
+    default: Owner

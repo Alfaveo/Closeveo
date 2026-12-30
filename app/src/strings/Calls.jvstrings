@@ -1,0 +1,123 @@
+translations:
+  - name: EvidenceFailed
+    default: "The call evidence could not be produced:"
+  - name: TranscriptTruncated
+    default: The transcript is INCOMPLETE (the model hit its output limit or stopped before the end of the recording), so the summary and the assessment only see part of the call. Attach the recording again to re-run the transcript; if it repeats, convert the recording to MP3 so it can be split automatically.
+  - name: TranscriptRefusedPart
+    default: "The transcript is INCOMPLETE: the model refused to transcribe part of the recording (content filter). The gap is marked in the transcript; fill it in by hand if it matters. Attaching the recording again will not help."
+  - name: NoTranscriptBackup
+    default: The AI model used for transcripts has no backup model. Set it in the AI model (Backup model).
+  - name: NothingToSummarize
+    default: There is no transcript or processed notes to summarize yet.
+  - name: MissingRecordingPrefix
+    default: "Missing recording:"
+  - name: MissingRecordingTask
+    default: <p>No recording arrived for the call <b>{0}</b> ({1}), and it has no notes either.</p><p>Do one of the following:</p><ul><li>upload the audio to the <b>Audio Recording</b> field on the call (the transcript and the summary are made automatically),</li><li>write notes into the call description and click <b>Process notes</b>,</li><li>or write the summary straight into the <b>Activity Summary</b> field on the call.</li></ul>
+  - name: WhyNobodyFetches
+    default: no telephony or recorder is fetching it
+  - name: WhyHoursAfterEnd
+    default: "{0} h after its planned end"
+  - name: RecordingNotArrived
+    default: The recording of this call did not arrive ({0}) — task “{1}” was created for you.
+  - name: NotesEmpty
+    default: The activity description is empty, there is nothing to process. Write your call notes into the description.
+  - name: NotesStillScript
+    default: The activity description is still the call script and it has no snapshot, so your own additions cannot be extracted from it. Delete the script and write your notes into the description, or dictate and record a summary.
+  - name: IncomingCall
+    default: Incoming call
+  - name: OutgoingCall
+    default: Outgoing call
+  - name: MissedCall
+    default: Missed call
+  - name: OriginMeeting
+    default: meeting
+  - name: OriginCall
+    default: call
+  - name: InquiryFromRecordingUnknown
+    default: Inquiry created automatically from a {0} recording ({1}) with an unknown party. Fill in the name and company, or merge the inquiry with an existing deal.
+  - name: NotesNone
+    default: The script contains no notes of yours. Write your notes into the activity description, or dictate and record a summary.
+  - name: ButtonCouldNotRead
+    default: The button could not read this record - report it, the details are in the log.
+  - name: ActivityNotSet
+    default: Activity is not set
+  - name: ModelReturnedEmptySummary
+    default: The model returned an empty summary.
+  - name: CallHasRecording
+    default: The call has no recording.
+  - name: CallTranscript
+    default: the call transcript
+  - name: EvNotCallNoRecording
+    default: "'{0}' is not a call or a meeting - it carries no recording."
+  - name: EvCallCancelled
+    default: the call is cancelled
+  - name: EvAlreadyTranscribed
+    default: this recording is already transcribed
+  - name: EvTranscriptNotSaved
+    default: the transcript was made but could not be saved on the call
+  - name: EvTranscriptWritten
+    default: transcript written
+  - name: EvNotCall
+    default: "'{0}' is not a call or a meeting."
+  - name: EvSummaryAlready
+    default: the summary is already written from this transcript
+  - name: EvSummaryByHand
+    default: the summary was written or edited by hand and is kept
+  - name: EvSummaryNotSaved
+    default: the summary was made but could not be saved on the call
+  - name: EvSummaryWritten
+    default: summary written
+  - name: EvNotCallEvidence
+    default: "'{0}' is not a call or a meeting - only those carry call evidence."
+  - name: EvActivityCancelled
+    default: the activity is cancelled
+  - name: EvNotesNotSaved
+    default: the notes could not be saved on the call
+  - name: EvNotesProcessed
+    default: notes processed
+  - name: OdorikNoCall
+    default: Odorik has no call with id {0} in its call list, so there is no recording to fetch.
+  - name: OdorikNoRecording
+    default: Odorik knows this call ({0}) but reports no recording for it. Odorik sends recordings to the CRM by itself after the call and offers no download. If Webhook histories has no Odorik entry for this call, Odorik did not record it - recording has to be enabled on the line that carried the call. You can still download the file from the Odorik portal and attach it to Audio Recording manually.
+  - name: OdorikLookupFailed
+    default: "Odorik lookup failed: {0}"
+  - name: RecordingNotYet
+    default: The recording is not available yet, try again in a moment
+  - name: RecordNotFound
+    default: Record not found
+  - name: RecordingDownloadFailed
+    default: "Failed to download the call recording: {0}"
+  - name: RecordingLater
+    default: The call recording is not available yet - it will be downloaded on the activity's state change or via the Get record button.
+  - name: FirefliesDownloadFailed
+    default: "Failed to download the recording from Fireflies: {0}"
+  - name: PlanNoUser
+    default: No user.
+  - name: PlanNoCalendar
+    default: No calendar is connected.
+  - name: PlanWritingOff
+    default: Writing to the calendar is switched off ({0}).
+  - name: PlanCalendarUnreadable
+    default: The calendar could not be read, nothing was planned ({0}).
+  - name: PlanPlanned
+    default: "Planned calls for {1}: {0}, for {3}: {2}"
+  - name: PlanDidNotFit
+    default: ; {0} did not fit and kept their time
+  - name: PlanRemindersSent
+    default: "Reminders sent to the calendar: {0}."
+  - name: PlanNotSent
+    default: "Not sent: {0}"
+  - name: TranscriptModelDeaf
+    default: The AI Model '{0}' ({1}) of the transcript prompt cannot hear audio. Set a Gemini AI Model (gemini/...) on the transcript prompt.
+  - name: NoConversationSummary
+    default: No conversation took place (ringing, busy signal, voicemail or a silent meeting). Mark the call No response or plan the next attempt.
+  - name: SetupNoUser
+    default: Your login is not linked to a CRM user - an administrator has to connect them (Users page).
+  - name: SetupNoCustomerPhone
+    default: There is no phone number on this record - fill in the contact's number first.
+  - name: SetupCustomerPhoneFormat
+    default: The customer number '{0}' is not in international format.
+  - name: SetupOwnPhone
+    default: Your own phone number is missing or not in international format - fix it in "My profile".
+  - name: SetupOutgoingNumber
+    default: You have no outgoing number - fill it in on your profile ("My profile").

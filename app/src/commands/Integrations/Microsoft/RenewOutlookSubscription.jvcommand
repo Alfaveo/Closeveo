@@ -1,0 +1,105 @@
+title:
+  text: Renew Outlook Subscription
+code: |-
+  (model, db, ctx) =>
+  {
+
+      EngineQueue.Track(db, EngineQueue.KindScheduled, "RenewOutlookSubscription", () =>
+      {
+          if (!TenantConfig.AmbientMicrosoft(ctx).Enabled)
+          {
+              App.Log.Info("Outlook integration disabled");
+              return;
+          }
+
+          var renewalThreshold = DateTime.UtcNow.AddHours(36);
+
+          var subscriptionsToRenew = db.OutlookSubscriptionSet
+              .Where(s => s.Status == OutlookSubscriptionStatus.ACTIVE
+                       && s.ExpiresAt < renewalThreshold)
+              .ToList();
+
+          if (subscriptionsToRenew.Count == 0)
+          {
+              App.Log.Info("No subscriptions need renewal");
+              return;
+          }
+
+          App.Log.Info($"Renewing {subscriptionsToRenew.Count} subscriptions");
+
+          int renewed = 0, failed = 0, deletedByMs = 0;
+
+          foreach (var sub in subscriptionsToRenew)
+          {
+              try
+              {
+                  var newExpiration = DateTime.UtcNow.AddMinutes(4200);
+
+                  var owner = sub?.User;
+                  var accessToken = MicrosoftOAuthService.GetValidAccessToken(db, owner);
+                  if (accessToken == null)
+                  {
+                      sub!.RenewalFailureCount = sub.RenewalFailureCount + 1;
+                      failed++;
+                      App.Log.Warning($"Renewal skipped for {sub.UserEmail} (attempt {sub.RenewalFailureCount}): the owner is not connected - "
+                          + (MicrosoftOAuthService.WhyNotConnected(owner) ?? "no valid access token"));
+                      continue;
+                  }
+
+                  var result = OutlookCalendarService.RenewSubscriptionAsMeAsync(
+                      accessToken,
+                      sub!.SubscriptionId,
+                      newExpiration
+                  ).GetAwaiter().GetResult();
+
+                  if (result.Success)
+                  {
+                      sub.ExpiresAt = result.NewExpiresAt;
+                      sub.LastRenewedAt = DateTime.UtcNow;
+                      sub.RenewalFailureCount = 0;
+                      renewed++;
+                      App.Log.Info($"Renewed {sub.UserEmail} until {newExpiration:O}");
+                  }
+                  else if (result.NotFound)
+                  {
+                      sub.Status = OutlookSubscriptionStatus.DELETED_BY_MS;
+                      deletedByMs++;
+                      App.Log.Warning($"Subscription for {sub.UserEmail} was deleted by MS");
+                  }
+                  else
+                  {
+                      sub.RenewalFailureCount = sub.RenewalFailureCount + 1;
+                      if (sub.RenewalFailureCount >= 3)
+                      {
+                          sub.Status = OutlookSubscriptionStatus.FAILED;
+                          App.Log.Error($"Subscription for {sub.UserEmail} marked as FAILED after 3 attempts: {result.ErrorCode}");
+                      }
+                      else
+                      {
+                          App.Log.Warning($"Renewal failed for {sub.UserEmail} (attempt {sub.RenewalFailureCount}): {result.ErrorCode}");
+                      }
+                      failed++;
+                  }
+              }
+              catch (Exception ex)
+              {
+                  sub.RenewalFailureCount = sub.RenewalFailureCount + 1;
+                  failed++;
+                  App.Log.Error($"Error renewing {sub.UserEmail}: {ex.Message}");
+              }
+          }
+
+          db.SaveChanges();
+
+          if (failed == 0 && deletedByMs == 0)
+              App.Log.Info($"Renewal complete: all {renewed} renewed");
+          else
+              App.Log.Warning($"Renewal complete: renewed={renewed}, failed={failed}, deleted_by_ms={deletedByMs}");
+      });
+
+  }
+scheduledTasks:
+  - technicalUser: System
+    scheduleType: Daily
+    scheduledTimes:
+      - 03:00

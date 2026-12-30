@@ -1,0 +1,28 @@
+title:
+  text: Remove contact
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Deal == null || model.Contact == null)
+          return new CommandResult(false, App.Translations.Deals.NothingToRemove);
+      if (model.Deal.Contact != null && model.Deal.Contact.Id == model.Contact.Id)
+          return new CommandResult(false, App.Translations.Deals.MainContactIsField);
+      if (!DealContacts.Remove(model.Deal, model.Contact))
+          return new CommandResult(true, App.Translations.Deals.ContactNotOnDeal);
+      db.SaveChangesWithoutEventPropagation();
+      return new CommandResult(true, App.Translations.Deals.ContactRemoved);
+  }
+model:
+  references:
+    - type: Direct
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Deal
+    - type: Direct
+      name: Contact
+      entity: Contact
+      defaultLabel:
+        text: Contact
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Deal, model.Contact)

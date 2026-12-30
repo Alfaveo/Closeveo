@@ -1,0 +1,23 @@
+entity: TenantModule
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Partner
+          - - type: Field
+              property: RemoteTenantCode
+      - type: Field
+        property: Url
+      - type: Field
+        property: Note
+      - type: Field
+        property: Enabled
+      - type: PageView
+        visible: (integration, db, ctx) => Operator.Is(db, ctx)
+        elements:
+          - type: Field
+            property: Tenant
+            width: 50%
+            options: (integration, db, ctx) => Scope.Tenants(db.TenantSet, db, ctx).OrderBy(x => x.Code)

@@ -1,0 +1,25 @@
+title:
+  text: Load users
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var added = 0;
+      EngineQueue.Track(db, EngineQueue.KindScheduled, "GetAppUsers", () =>
+      {
+          added = UserUtils.GenerateAppUsers(db);
+      });
+      var msg = added > 0
+          ? Texts.Format(App.Translations.Tenancy.UsersSynced, added)
+          : App.Translations.Tenancy.UsersUpToDate;
+      return new CommandResult(true, msg);
+  }
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || Operator.Is(db, ctx) || Access.Can(ctx, db, Permission.MembersManage)
+scheduledTasks:
+  - technicalUser: System
+    runOnStart: true
+    scheduleType: Daily
+    scheduledTimes:
+      - 00:00
+    scheduledMinutes:
+      - 0

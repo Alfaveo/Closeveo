@@ -1,0 +1,17 @@
+title:
+  text: Cancel in ERP
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var deal = model.Entity;
+
+      var result = GuardedActions.CancelDeal(db, ctx, deal);
+      return new CommandResult(result.Success, result.Message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal
+executeCondition: (model, db, ctx) => (GuardedActions.CanOn(db, ctx, Permission.OrderCancel, model.Entity)) && Scope.CanUse(db, ctx, model.Entity)

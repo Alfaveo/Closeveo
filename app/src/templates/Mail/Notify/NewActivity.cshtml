@@ -1,0 +1,30 @@
+@namespace AppTemplates.Notify
+@model Activity
+
+@{
+
+    var timestamp = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
+
+
+
+
+    var typeName = Model.Type?.Name ?? "";
+
+		<text>
+
+<tr>
+<td width="160" valign="top" bgcolor="#f2f5f4" style="padding:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#2c3a40;border-right:1px solid #dfe5e3;border-bottom:1px solid #dfe5e3;">@(App.Translations.Notify.LabelName)</td>
+<td valign="top" bgcolor="#ffffff" style="padding:12px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#131b1f;border-bottom:1px solid #dfe5e3;">@(Model.Name)</td>
+</tr>
+
+<tr>
+<td width="160" valign="top" bgcolor="#f2f5f4" style="padding:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#2c3a40;border-right:1px solid #dfe5e3;border-bottom:1px solid #dfe5e3;">@(App.Translations.Notify.LabelType)</td>
+<td valign="top" bgcolor="#ffffff" style="padding:12px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#131b1f;border-bottom:1px solid #dfe5e3;">@(typeName)</td>
+</tr>
+
+<tr>
+<td width="160" valign="top" bgcolor="#f2f5f4" style="padding:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#2c3a40;border-right:1px solid #dfe5e3;">@(App.Translations.Notify.LabelDate)</td>
+<td valign="top" bgcolor="#ffffff" style="padding:12px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#131b1f;">@(timestamp)</td>
+</tr></text>
+
+	}

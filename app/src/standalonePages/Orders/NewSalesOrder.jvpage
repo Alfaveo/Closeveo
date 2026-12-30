@@ -1,0 +1,41 @@
+command: NewSalesOrder
+elements:
+  - type: PageHeader
+    title: "(m, db, ctx) => m.Kind == OrderKind.SERVICE ? App.Translations.SalesOrders.NewService : App.Translations.SalesOrders.NewOrder"
+    subtitle: (m, db, ctx) => FormsUi.DealSubtitle(db, ctx, m.Deal)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Create
+  - type: PageContent
+    elements:
+      - type: Text
+        content:
+          text: Upload the order (PDF, photo) or paste its text and the AI reads it into lines of this deal; leave both empty to enter the lines by hand.
+      - type: Field
+        property: Document
+      - type: Field
+        property: Text
+        defaultRows: 4
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: OrderDate
+            - type: Field
+              property: Kind
+          - - type: Field
+              property: EndCustomer
+              options: (m, db, ctx) => Scope.Companies(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: Territory
+              options: (m, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: ServicedUnit
+              visible: (m, db, ctx) => m.Kind == OrderKind.SERVICE
+              options: (m, db, ctx) => Scope.Machines(db.MachineSet, db, ctx).Where(x => m.Deal != null && x.Partner == m.Deal.Company).OrderBy(x => x.SerialNumber)
+              optionLabel: '(u) => u.ModelName + " · " + (u.SerialNumber != "" ? u.SerialNumber : "no serial number") + " · " + u.InstallationPlace'
+      - type: Field
+        property: Note
+modalWindowSize: Medium

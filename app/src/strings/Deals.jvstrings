@@ -1,0 +1,119 @@
+translations:
+  - name: ContactAlreadyOnDeal
+    default: The contact is already on the deal.
+  - name: ContactAdded
+    default: "{0} added to the deal."
+  - name: DescriptionFailed
+    default: "The description could not be generated: {0}"
+  - name: DescriptionGenerated
+    default: Description generated
+  - name: NothingToRemove
+    default: Nothing to remove.
+  - name: MainContactIsField
+    default: The main contact is a field of the deal - change it in the Deal section at the top.
+  - name: ContactNotOnDeal
+    default: The contact was not on the deal.
+  - name: ContactRemoved
+    default: Contact removed from the deal.
+  - name: ModelReturnedEmptyResponse
+    default: The model returned an empty response.
+  - name: DealDescriptionCouldRegenerated
+    default: "The deal description could not be regenerated: {0}"
+  - name: SourceDealMissing
+    default: The source deal is missing.
+  - name: FollowUpDealMustHave
+    default: The follow-up deal must have a different product than the source deal.
+  - name: ProductOnlyFamilyRootSelect
+    default: Product {0} is only a family root. Select a specific edition.
+  - name: ChainDealNotLoaded
+    default: The deal could not be loaded.
+  - name: ChainNotBuilt
+    default: "The activity chain could not be built: {0}"
+  - name: ChainNoActivities
+    default: The deal has no activities yet - the chain appears after the first one.
+  - name: ChainLoopCut
+    default: Loop in the activity chain cut at "{0}".
+  - name: SelectFollowUpProduct
+    default: Select the product of the follow-up deal.
+  - name: ContinuesOnLinked
+    default: "It continues on the follow-up deal {0} (stage {1}, planned activities: {2})."
+  - name: ContinuesOnLinkedNoTemplate
+    default: It continues on the follow-up deal {0} (stage {1}) - no activity template is configured for that stage, so plan the next step by hand or ask an administrator to add a Deal Setting.
+  - name: TierArchived
+    default: Price tier '{0}' is archived.
+  - name: SelectProductBeforeTier
+    default: Select the deal's product before choosing a price tier.
+  - name: TierNotOfProduct
+    default: Price tier '{0}' does not belong to product '{1}'.
+  - name: Reopen
+    default: Reopen
+  - name: InquiryStage
+    default: Inquiry
+  - name: CannotCreateLinkedFromInquiry
+    default: A follow-up deal cannot be created from an inquiry. Qualify the inquiry first.
+  - name: OtherProcessLinkedDeal
+    default: "Product {0} belongs to the process {1}, this deal runs in the process {2}. The process {2} gives a product of another process a linked deal of its own: use Create linked deal. Add item puts it into this deal as an item instead."
+  - name: OtherProcessItem
+    default: "Product {0} belongs to the process {1}, this deal runs in the process {2}. The process {2} adds a product of another process as an item of the deal: use Add item. You can create a linked deal for it instead."
+  - name: OtherProcessOnInquiry
+    default: Product {0} belongs to the process {1}, this inquiry runs in the process {2}. A linked deal cannot be created from an inquiry, so it is added as an item.
+  - name: LinkedTag
+    default: linked
+  - name: GroupOurPeople
+    default: Our people
+  - name: GroupCustomerPeople
+    default: Customer's people
+  - name: GroupRoleOwner
+    default: "owner: {0}"
+  - name: GroupRoleTeam
+    default: "team: {0}"
+  - name: GroupRoleMainContact
+    default: "main contact: {0}"
+  - name: GroupRoleContact
+    default: "further contact: {0}"
+  - name: MergedDealLocked
+    default: This deal has been merged into another deal and can no longer be changed.
+  - name: MergedBannerWithTargetAndDate
+    default: This deal was merged into "{0}" on {1}.
+  - name: MergedBannerWithTarget
+    default: This deal was merged into "{0}".
+  - name: MergedBannerGeneric
+    default: This deal was merged into another deal.
+  - name: SplitRequiresOpenDeal
+    default: Only an open deal can be split.
+  - name: CannotSplitInquiry
+    default: A product cannot be split from an inquiry. Qualify the inquiry first.
+  - name: SplitSelectProduct
+    default: Select a product of another process to split off.
+  - name: SplitSameFamily
+    default: The main product family of the deal cannot be split off.
+  - name: SplitNoItemsForProduct
+    default: This deal has no items for the selected product family.
+  - name: SplitSummaryNote
+    default: Items of {0} ({1}) and its unstarted steps ({2}) will move to a new linked deal. Completed activities, documents, orders and ERP links stay on this deal.
+  - name: MergeRequiresTwoOpenDeals
+    default: Select two distinct open deals to merge.
+  - name: MergeClosedDealNotAllowed
+    default: Only open deals can be merged. Won, lost and already merged deals cannot be merged.
+  - name: MergeDifferentTenants
+    default: Deals from different tenants cannot be merged.
+  - name: MergeInvalidTarget
+    default: The leading deal must be one of the two deals being merged.
+  - name: MergeQualifiedIntoInquiry
+    default: A qualified deal cannot be merged into an inquiry. Choose the qualified deal as the leading deal.
+  - name: MergeDifferentProcessesNote
+    default: These deals run in different processes ({0} vs. {1}). Choose which deal leads the process; the other deal will be closed as Merged and its items, activities, documents, orders and contacts will move to the leading deal.
+  - name: MergeSameProcessNote
+    default: Both deals run in the same process ({0}). Choose which deal stays as the leading deal; the other deal will be closed as Merged and its records will move over.
+  - name: MergeDifferentCompaniesWarning
+    default: "Note: the two deals belong to different companies ({0} vs. {1})."
+  - name: CriteriaProgress
+    default: "{0} of {1}"
+  - name: CriteriaTag
+    default: Criteria
+  - name: CriteriaMissingRequiredWarning
+    default: "Missing required criteria for the current stage: {0}."
+  - name: CriteriaDealRequired
+    default: Deal is required.
+  - name: CriteriaSelectCriterion
+    default: Select a stage criterion.

@@ -1,0 +1,16 @@
+title:
+  text: Find Name In Ares From Create Page
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var company = CompanyRegistryActions.CreateAndSearch(db, model.Name);
+      return new RedirectResult(App.Urls.Pages.Company_detail.Generate(company), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      stringKind: Plain
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db)

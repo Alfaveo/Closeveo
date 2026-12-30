@@ -1,0 +1,23 @@
+command: PauseDeal
+elements:
+  - type: PageHeader
+    title:
+      text: Pause the deal
+    subtitle: (model, db, ctx) => FormsUi.DealSubtitle(db, ctx, model.Deal)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Pause
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Until
+        tooltip:
+          text: Until this day the deal is out of My day; then it comes back to be resumed or paused again.
+      - type: Field
+        property: Reason
+        tooltip:
+          text: Why the deal waits (financing, the customer's decision, a tender…).
+modalWindowSize: Small

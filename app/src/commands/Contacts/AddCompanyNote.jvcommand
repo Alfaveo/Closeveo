@@ -1,0 +1,31 @@
+title:
+  text: Save note
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (string.IsNullOrWhiteSpace(model.Text))
+          return new CommandResult(false, App.Translations.Contacts.NoteEmpty);
+      CompanyNotes.Add(db, ctx, model.Company, model.Title, model.Text);
+      db.SaveChanges();
+      return new RedirectResult(App.Urls.Pages.Company_detail.Generate(model.Company), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Title
+      stringKind: Plain
+      defaultLabel:
+        text: Title
+    - type: String
+      name: Text
+      stringKind: RichTextHtml
+      defaultLabel:
+        text: Note
+  references:
+    - type: Direct
+      name: Company
+      entity: Company
+      defaultLabel:
+        text: Company
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Company)

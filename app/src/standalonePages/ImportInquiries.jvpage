@@ -1,0 +1,37 @@
+command: ImportInquiries
+elements:
+  - type: PageHeader
+    title:
+      text: Import inquiries
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Import
+  - type: PageContent
+    elements:
+      - type: Field
+        property: InquirySource
+        tooltip:
+          text: Where the inquiries go.
+        options: (model, db, ctx) => Scope.InquirySources(db.InquirySourceSet, db, ctx).Where(x => !x.Archived).OrderBy(x => x.Name)
+      - type: Field
+        property: Document
+        label:
+          text: File
+        tooltip:
+          text: A CSV file of inquiries.
+      - type: Field
+        property: DryRun
+        label:
+          text: Only try it, save nothing
+      - type: Field
+        property: RunInBackground
+        label:
+          text: Run in background
+        tooltip:
+          text: Files with more than 100 rows run in the background automatically. Check this to run smaller files in the background too.
+        visible: (model, db, ctx) => !model.DryRun
+accessCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.InquirySource)
+modalWindowSize: Small

@@ -1,0 +1,21 @@
+entity: DefaultActivity
+elements:
+  - type: Stack
+    elements:
+      - type: Field
+        property: EmailSubject
+        tooltip:
+          text: "Rendered when the e-mail is created and sent. Tokens: {{company.Name}}, {{contact.FirstName}}, {{contact.NameSurname}}, {{deal.Name}}, {{document_number}}. Bracket placeholders like [company name] are not filled."
+        visible: (defaultActivity, db, ctx) => defaultActivity.Type == ActivityType.IncomingEmail || defaultActivity.Type == ActivityType.OutgoingEmail
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: ApiUrl
+              visible: (defaultActivity, db, ctx) => defaultActivity.Type == ActivityType.API
+          - - type: Field
+              property: ApiPayload
+              visible: (defaultActivity, db, ctx) => defaultActivity.Type == ActivityType.API
+      - type: Field
+        property: Description
+        htmlStylesheets: (defaultActivity, db, ctx) => HtmlUtils.ProductCss(defaultActivity.Product) ?? ""
+        height: 60vh

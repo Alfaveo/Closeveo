@@ -1,0 +1,72 @@
+id: 800162c7-0806-4152-b96b-06fbf8e959ff
+displayName: Activity Type
+displayNamePlural: Activity Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 6ded0e29-beee-47e6-bb67-f19872025abb
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Long
+    id: 5d102965-2fe2-4a78-bb7f-6d98ee93450a
+    name: Order
+    defaultLabel:
+      text: Order
+entries:
+  - id: 0616c35a-59b9-4342-b1a9-62e3d5b3230f
+    code: PhoneCall
+    Name:
+      text: Phone call
+    Order: "5"
+  - id: 1d7c3400-bbee-4630-a887-840ea9526262
+    code: Meeting
+    Name:
+      text: Meeting
+    Order: "1"
+  - id: b46c3585-1355-4cdc-8913-7cdfdfab81db
+    code: OutgoingEmail
+    Name:
+      text: Outgoing Email
+    Order: "4"
+  - id: d03bc451-5533-4c7f-88a4-4c5dbc3a58cd
+    code: Task
+    Name:
+      text: Task
+    Order: "2"
+  - id: a0ff686b-f610-4199-9f24-1819a1d71914
+    code: Note
+    Name:
+      text: Note
+    Order: "3"
+  - id: 7f99049e-af31-453b-b311-bd56f2c27a4b
+    code: Generic
+    Name:
+      text: Generic
+    Order: "7"
+  - id: a77ffb3b-b6bc-4707-8048-fead87162df0
+    code: IncomingEmail
+    Name:
+      text: Incoming Email
+    Order: "6"
+  - id: 075358d8-bd82-4130-a2ec-ab7403d053b0
+    code: API
+    Name:
+      text: API
+    Order: "9"
+  - id: f0bbd8dc-93f6-49bb-bc6d-f1d1ee7ab442
+    code: DELETE
+    Name:
+      text: DELETE
+    Order: "99"
+  - id: 36ef0208-48ac-43e8-93ea-e89ad468b75e
+    code: File
+    Name:
+      text: File
+    Order: "8"
+  - id: 9cd6116d-c4a7-4c70-90e1-78f23eb5d2f5
+    code: Document
+    Name:
+      text: Document
+    Order: "5"

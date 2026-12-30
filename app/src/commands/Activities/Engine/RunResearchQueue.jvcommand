@@ -1,0 +1,11 @@
+title:
+  text: Run Research Queue
+resultType: Any
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      EngineQueue.DrainResearch(db);
+      return new CommandResult(true, App.Translations.Engine.ResearchQueueDrained);
+  }

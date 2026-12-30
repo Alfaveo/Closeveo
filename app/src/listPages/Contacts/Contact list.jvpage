@@ -1,0 +1,133 @@
+address: contact-list
+elements:
+  - type: PageHeader
+    title:
+      text: Contacts
+    visual:
+      type: Icon
+      icon: AddressCard
+    endActions:
+      - type: Button
+        action: OpenPage
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+        style: Primary
+        page: Contact create
+        openTarget: Modal
+        label:
+          text: New contact
+        icon: Create
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.Contacts(db.ContactSet, db, ctx)
+    entity: Contact
+    defaultSortColumn: DateCreated
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Contact
+        label:
+          text: Contact
+        value: (item, model, db, ctx) => item
+        display: '(item, model, db, ctx) => item.Name == "" && item.Surname == "" ? (item.Phone != "" ? item.Phone : item.Email) : item.Name + " " + item.Surname'
+        detailPage: Contact detail
+      - type: Entity
+        name: Company
+        label:
+          text: Company
+        value: (contact, model, db, ctx) => contact.Company
+        display: (contact, model, db, ctx) => contact.Company.Name
+        detailPage: Company detail
+      - type: Text
+        name: LookedAfterBy
+        label:
+          text: Looked after by
+        value: '(contact, model, db, ctx) => contact.Deals.Where(d => d.DealStage != DealStage._7WON && d.DealStage != DealStage._9LOST && d.DealStage != DealStage._8MERGED).OrderBy(d => d.DealStage == DealStage._0NONE ? 1 : 0).ThenByDescending(d => d.DateCreated).Select(d => d.Owner.Name).FirstOrDefault() ?? ""'
+        sortable: false
+      - type: Text
+        name: Roles
+        label:
+          text: Roles
+        value: (contact, model, db, ctx) => string.Join(", ", contact.Roles.Select(r => r.Name))
+        customSort: (contact, model, db, ctx) => contact.Roles.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+      - type: Text
+        name: Phone
+        label:
+          text: Phone
+        value: (contact, model, db, ctx) => contact.Phone
+      - type: Entity
+        name: Deals
+        label:
+          text: Deal
+        value: "(contact, model, db, ctx) => contact.Deals.OrderBy(d => d.DealStage == DealStage._7WON || d.DealStage == DealStage._9LOST || d.DealStage == DealStage._8MERGED ? 2 : d.DealStage == DealStage._0NONE ? 1 : 0).ThenByDescending(d => d.DateCreated).FirstOrDefault()"
+        display: '(contact, model, db, ctx) => contact.Deals.OrderBy(d => d.DealStage == DealStage._7WON || d.DealStage == DealStage._9LOST || d.DealStage == DealStage._8MERGED ? 2 : d.DealStage == DealStage._0NONE ? 1 : 0).ThenByDescending(d => d.DateCreated).Select(d => d.Name).FirstOrDefault() + (contact.Deals.Count() > 1 ? " +" + (contact.Deals.Count() - 1).ToString() : "")'
+        detailPage: Deal detail
+        customSort: (contact, model, db, ctx) => contact.Deals.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+      - type: Text
+        name: Email
+        label:
+          text: Email
+        value: (contact, model, db, ctx) => contact.Email
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+        value: (contact, model, db, ctx) => contact.DateCreated.ToShortDateString()+ " " + contact.DateCreated.ToShortTimeString()
+        customSort: (contact, model, db, ctx) => contact.DateCreated
+    filters:
+      - name: Email
+        label:
+          text: Email
+        constraint: Contains
+        value: (contact) => contact.Email
+      - name: Name
+        label:
+          text: Name
+        constraint: Contains
+        value: (contact) => contact.Name
+      - name: Phone
+        label:
+          text: Phone
+        constraint: Contains
+        value: (contact) => contact.Phone
+      - name: Surname
+        label:
+          text: Surname
+        constraint: Contains
+        value: (contact) => contact.Surname
+      - name: Company
+        label:
+          text: Company
+        constraint: AnyOf
+        value: (contact) => contact.Company
+      - name: Deals
+        label:
+          text: Deals
+        constraint: AnyOf
+        value: (contact) => contact.Deals
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+              - type: Field
+                property: Phone
+            - - type: Field
+                property: Email
+              - type: Field
+                property: Deals
+                options: (filter, db, ctx) => Scope.Deals(db.DealSet, db, ctx)
+            - - type: Field
+                property: Company
+                options: (filter, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+            - - type: Field
+                property: Surname
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+modalWindowSize: Medium

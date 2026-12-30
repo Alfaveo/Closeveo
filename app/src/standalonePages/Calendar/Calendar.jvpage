@@ -1,0 +1,259 @@
+address: standalone/calendar
+elements:
+  - type: PageHeader
+    title:
+      text: Calendar
+    subtitle: (model, db, ctx) => CalendarConnection.StatusLine(db, ctx)
+    visual:
+      type: Icon
+      icon: Calendar
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (model, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: ConnectMicrosoftCalendar
+        label:
+          text: Connect Microsoft 365
+        visible: (model, db, ctx) => TenantConfig.AmbientMicrosoft(ctx).Enabled && !CalendarConnection.IsConnected(UserUtils.CurrentAppUser(db, ctx.User))
+        parameters:
+          Entity: (model, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)
+        invokeMode: ExecuteWithoutValidation
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: ConnectGoogleCalendar
+        label:
+          text: Connect Google
+        visible: (model, db, ctx) => TenantConfig.AmbientGoogle(ctx).Enabled && !CalendarConnection.IsConnected(UserUtils.CurrentAppUser(db, ctx.User))
+        parameters:
+          Entity: (model, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)
+        invokeMode: ExecuteWithoutValidation
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: FinishMicrosoftCalendarConnection
+        openTarget: Modal
+        label:
+          text: Finish Microsoft 365 connection
+        visible: (model, db, ctx) => TenantConfig.AmbientMicrosoft(ctx).Enabled && !CalendarConnection.IsConnected(UserUtils.CurrentAppUser(db, ctx.User))
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: FinishGoogleCalendarConnection
+        openTarget: Modal
+        label:
+          text: Finish Google connection
+        visible: (model, db, ctx) => TenantConfig.AmbientGoogle(ctx).Enabled && !CalendarConnection.IsConnected(UserUtils.CurrentAppUser(db, ctx.User))
+      - type: Button
+        action: ExecuteCommand
+        style: Danger
+        command: DisconnectMicrosoftCalendar
+        label:
+          text: Disconnect Microsoft 365
+        visible: (model, db, ctx) => MicrosoftOAuthService.IsConnected(UserUtils.CurrentAppUser(db, ctx.User))
+        parameters:
+          Entity: (model, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)
+        invokeMode: ExecuteWithoutValidation
+      - type: Button
+        action: ExecuteCommand
+        style: Danger
+        command: DisconnectGoogleCalendar
+        label:
+          text: Disconnect Google
+        visible: (model, db, ctx) => GoogleOAuthService.IsConnected(UserUtils.CurrentAppUser(db, ctx.User))
+        parameters:
+          Entity: (model, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)
+        invokeMode: ExecuteWithoutValidation
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: PullMicrosoftCalendar
+        label:
+          text: Pull calendars now
+        visible: (model, db, ctx) => Access.CanManageConfig(ctx, db)
+        invokeMode: ExecuteWithoutValidation
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: PlanMyCalls
+        label:
+          text: Plan my calls
+        visible: (model, db, ctx) => CalendarConnection.IsConnected(UserUtils.CurrentAppUser(db, ctx.User))
+        parameters:
+          Entity: (model, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)
+        invokeMode: ExecuteWithoutValidation
+  - type: PageContent
+    elements:
+      - type: HtmlBox
+        htmlContent: (model, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-calendar", null, () => CalendarConnection.StatusHtml(db, ctx, false))
+        stylesheet: (model, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-calendar", null, () => CalendarConnection.StatusHtml(db, ctx, false))
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        autoRefresh: true
+        margin:
+          top: Lg
+        label:
+          text: Upcoming meetings and calls
+        dataSource: (model, db, ctx) => CalendarPushStatus.Candidates(Scope.ActivitiesOfTenant(db.ActivitySet, db, ctx), db, ctx, true)
+        entity: Activity
+        columns:
+          - type: Entity
+            name: Activity
+            label:
+              text: Activity
+            value: (activity, model, db, ctx) => activity
+            display: '(activity, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(activity.Id) ? activity.Name + " · " + App.Translations.Calendar.InvitationMark : activity.Name'
+            detailPage: Activity detail
+            customSort: (activity, model, db, ctx) => activity.Name
+          - type: Text
+            name: PlannedTo
+            label:
+              text: Planned to
+            value: '(activity, model, db, ctx) => activity.PlannedTo.HasValue ? activity.PlannedTo.Value.ToShortDateString()+ " " + activity.PlannedTo.Value.ToShortTimeString() : ""'
+            customSort: (activity, model, db, ctx) => activity.PlannedTo
+          - type: Text
+            name: Type
+            label:
+              text: Type
+            value: (activity, model, db, ctx) => activity.Type.Name
+          - type: Text
+            name: Calendar
+            label:
+              text: Calendar
+            value: (activity, model, db, ctx) => CalendarPushStatus.Describe(activity)
+            sortable: false
+          - type: Text
+            name: VideoConference
+            label:
+              text: Video conference
+            value: (activity, model, db, ctx) => activity.MeetingConference.Name
+          - type: Entity
+            name: Deal
+            label:
+              text: Deal
+            value: (activity, model, db, ctx) => activity.Deal
+            display: (activity, model, db, ctx) => activity.Deal.Name
+            detailPage: Deal detail
+          - type: Entity
+            name: Contact
+            label:
+              text: Contact
+            value: (activity, model, db, ctx) => activity.Contact
+            display: (activity, model, db, ctx) => $"{activity.Contact.Name} {activity.Contact.Surname}"
+            detailPage: Contact detail
+          - type: Text
+            name: AssignedTo
+            label:
+              text: Assigned to
+            value: (activity, model, db, ctx) => activity.AssignedTo.Name
+          - type: Action
+            name: Actions
+            actions:
+              - actionType: ExecuteCommand
+                parameters:
+                  Entity: (row, model, db, ctx) => row
+                visible: (activity, model, db, ctx) => CalendarPushStatus.CanSend(activity)
+                command: PushActivityToOutlook
+                label:
+                  text: Send
+              - actionType: ExecuteCommand
+                parameters:
+                  Entity: (row, model, db, ctx) => row
+                visible: (activity, model, db, ctx) => CalendarPushStatus.CanRemove(activity)
+                command: RemoveActivityFromCalendar
+                label:
+                  text: Remove
+        highlights:
+          - name:
+              text: Time changed since it was sent
+            shading: Warning
+            when: (activity, model, db, ctx) => CalendarPushStatus.Kind(activity) == CalendarPushStatus.Changed
+          - name:
+              text: Calendar error
+            shading: Danger
+            when: (activity, model, db, ctx) => CalendarPushStatus.Kind(activity) == CalendarPushStatus.Error
+          - name:
+              text: Cancelled but in the calendar
+            shading: Danger
+            when: (activity, model, db, ctx) => CalendarPushStatus.Kind(activity) == CalendarPushStatus.CancelledInCalendar
+          - name:
+              text: No calendar connected
+            shading: Secondary
+            when: (activity, model, db, ctx) => CalendarPushStatus.Kind(activity) == CalendarPushStatus.NotConnected
+          - name:
+              text: Booked by the customer
+            shading: Primary
+            when: (activity, model, db, ctx) => CalendarPushStatus.Kind(activity) == CalendarPushStatus.Booked
+          - name:
+              text: Invitation to send
+            shading: Danger
+            bold: true
+            columns:
+              - Activity
+            when: (activity, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(activity.Id)
+        filters:
+          - name: Activity
+            label:
+              text: Activity
+            constraint: Contains
+            value: (activity) => activity.Name
+          - name: Deal
+            label:
+              text: Deal
+            constraint: AnyOf
+            value: (activity) => activity.Deal
+          - name: Type
+            label:
+              text: Type
+            constraint: AnyOf
+            value: (activity) => activity.Type
+          - name: AssignedTo
+            label:
+              text: Assigned to
+            value: (activity) => activity.AssignedTo
+        filtersView:
+          elements:
+            - type: ColumnLayout
+              columns:
+                - - type: Field
+                    property: Activity
+                - - type: Field
+                    property: Type
+                - - type: Field
+                    property: Deal
+                    options: (filter, db, ctx) => Scope.Deals(db.DealSet, db, ctx)
+                - - type: Field
+                    property: AssignedTo
+                    options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+        batchActions:
+          - actionType: ExecuteCommand
+            parameters:
+              Selection: (selection, model, db, ctx) => selection
+            command: PushActivitiesToCalendar_Batch
+            label:
+              text: Send selected
+          - actionType: ExecuteCommand
+            parameters:
+              Selection: (selection, model, db, ctx) => selection
+            command: RemoveActivitiesFromCalendar_Batch
+            label:
+              text: Remove selected
+        batchActionsAlwaysVisible: true
+        density: Comfortable
+        editMode: FocusToEdit
+        pageSize: 50
+        clientEvaluation: true
+accessCondition: (model, db, ctx) => TenantAdmin.HasTenant(db, ctx)
+modalWindowSize: Medium

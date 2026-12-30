@@ -1,0 +1,170 @@
+entity: AppUser
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Calendar connection
+        actions:
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: ConnectMicrosoftCalendar
+            label:
+              text: Connect Microsoft 365
+            visible: (appUser, db, ctx) => TenantConfig.AmbientMicrosoft(ctx).Enabled && !CalendarConnection.IsConnected(appUser)
+            parameters:
+              Entity: (model, db, ctx) => model
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: ConnectGoogleCalendar
+            label:
+              text: Connect Google
+            visible: (appUser, db, ctx) => TenantConfig.AmbientGoogle(ctx).Enabled && !CalendarConnection.IsConnected(appUser)
+            parameters:
+              Entity: (model, db, ctx) => model
+          - type: Button
+            action: ExecuteCommand
+            style: Danger
+            command: DisconnectMicrosoftCalendar
+            label:
+              text: Disconnect Microsoft 365
+            visible: (appUser, db, ctx) => MicrosoftOAuthService.IsConnected(appUser)
+            parameters:
+              Entity: (model, db, ctx) => model
+          - type: Button
+            action: ExecuteCommand
+            style: Danger
+            command: DisconnectGoogleCalendar
+            label:
+              text: Disconnect Google
+            visible: (appUser, db, ctx) => GoogleOAuthService.IsConnected(appUser)
+            parameters:
+              Entity: (model, db, ctx) => model
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: FinishMicrosoftCalendarConnection
+            openTarget: Modal
+            label:
+              text: Finish Microsoft 365 connection
+            visible: (appUser, db, ctx) => TenantConfig.AmbientMicrosoft(ctx).Enabled && !CalendarConnection.IsConnected(appUser)
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: FinishGoogleCalendarConnection
+            openTarget: Modal
+            label:
+              text: Finish Google connection
+            visible: (appUser, db, ctx) => TenantConfig.AmbientGoogle(ctx).Enabled && !CalendarConnection.IsConnected(appUser)
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: PullMicrosoftCalendar
+            label:
+              text: Pull calendar now
+            visible: (appUser, db, ctx) => CalendarConnection.IsConnected(appUser) && Access.CanManageConfig(ctx, db)
+            invokeMode: ExecuteWithoutValidation
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: ConnectZoom
+            label:
+              text: Connect Zoom
+            visible: (appUser, db, ctx) => TenantConfig.AmbientZoom(ctx).Enabled && !ZoomOAuthService.IsConnected(appUser)
+            parameters:
+              Entity: (model, db, ctx) => model
+          - type: Button
+            action: ExecuteCommand
+            style: Danger
+            command: DisconnectZoom
+            label:
+              text: Disconnect Zoom
+            visible: (appUser, db, ctx) => TenantConfig.AmbientZoom(ctx).Enabled && ZoomOAuthService.IsConnected(appUser)
+            parameters:
+              Entity: (model, db, ctx) => model
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: FinishZoomConnection
+            openTarget: Modal
+            label:
+              text: Finish Zoom connection
+            visible: (appUser, db, ctx) => TenantConfig.AmbientZoom(ctx).Enabled && !ZoomOAuthService.IsConnected(appUser)
+      - type: Stack
+        gap: Xs
+        elements:
+          - type: Stack
+            direction: Horizontal
+            gap: Xs
+            elements:
+              - type: Text
+                content: (appUser, db, ctx) => App.Translations.Calendar.ErrorPrefix
+                style: Important
+              - type: Text
+                content: (appUser, db, ctx) => CalendarConnection.Describe(appUser)
+          - type: Stack
+            direction: Horizontal
+            gap: Xs
+            elements:
+              - type: Text
+                content: (appUser, db, ctx) => App.Translations.Video.NewMeetingsLabel
+                style: Important
+              - type: Text
+                content: (appUser, db, ctx) => VideoConferencing.StatusText(appUser)
+          - type: Stack
+            direction: Horizontal
+            gap: Xs
+            elements:
+              - type: Text
+                content:
+                  text: "Zoom:"
+                style: Important
+                visible: (appUser, db, ctx) => ZoomOAuthService.IsEnabled
+              - type: Text
+                content: (appUser, db, ctx) => ZoomOAuthService.DescribeConnection(appUser)
+                visible: (appUser, db, ctx) => ZoomOAuthService.IsEnabled
+      - type: SectionHeader
+        title:
+          text: Meetings
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: VideoConference
+              options: (appUser, db, ctx) => VideoConferencing.Options(appUser)
+          - - type: Field
+              property: CalendarInboundApply
+      - type: PageView
+        visible: (appUser, db, ctx) => Operator.IsDeveloper(db, ctx)
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Technical (developer)
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: CreateOutlookEvents
+                    - type: Field
+                      property: MicrosoftUseDelegatedPermissions
+                      enabled: false
+                    - type: Field
+                      property: MicrosoftEmail
+                    - type: Field
+                      property: GoogleEmail
+                    - type: Field
+                      property: ZoomEmail
+                  - - type: Field
+                      property: MicrosoftPersonalAccessToken
+                    - type: Field
+                      property: MicrosoftRefreshToken
+                    - type: Field
+                      property: MicrosoftCalendarDeltaLink
+                    - type: Field
+                      property: GoogleRefreshToken
+                    - type: Field
+                      property: GoogleCalendarSyncToken
+                    - type: Field
+                      property: ZoomRefreshToken

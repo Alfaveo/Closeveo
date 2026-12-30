@@ -1,0 +1,27 @@
+id: 4184977e-b09e-4694-9697-00a731bcab82
+displayName: Outlook Subscription Status
+displayNamePlural: Outlook Subscription Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 2c2703ff-e936-4cb8-9da1-98d79cc764d7
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: d193753a-91ff-4d28-b4fc-fcd16910ec58
+    code: ACTIVE
+    Name:
+      text: Active
+  - id: 64bb1877-8265-4687-8e59-fa6c85455350
+    code: DELETED_BY_MS
+    Name:
+      text: Deleted By Ms
+  - id: 33815d46-152b-443a-a5cd-82f07da188d7
+    code: FAILED
+    Name:
+      text: Failed
+  - id: 4d06acde-907e-4f19-b1fa-f7953df8c0eb
+    code: INACTIVE
+    Name:
+      text: Inactive

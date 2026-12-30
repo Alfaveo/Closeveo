@@ -1,0 +1,9 @@
+commandApis:
+  - type: CommandPOST
+    name: Twilio record webhook
+    endpointName: v1/twilio/record-webhook
+    command: TwilioRecordWebhook
+    authentication: Custom
+    customAuthentication: Twilio
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

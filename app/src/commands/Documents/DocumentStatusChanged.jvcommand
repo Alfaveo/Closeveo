@@ -1,0 +1,14 @@
+title:
+  text: Document status changed
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+      DocumentRules.OnStatusChanged(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: GeneratedDocument

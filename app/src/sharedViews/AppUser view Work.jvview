@@ -1,0 +1,33 @@
+entity: AppUser
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: DaysOff
+          options: (appUser, db, ctx) => Weekday.AllEntries.OrderBy(x => x.IsoNumber)
+          label:
+            text: Days off
+          tooltip:
+            text: Days you do not work. A new activity planned for such a day moves to your next working day. Empty = you work every day.
+        - type: Text
+          content: (appUser, db, ctx) => SettingsUi.WorkingDaysLine(appUser)
+      - - type: Stack
+          direction: Horizontal
+          gap: Md
+          elements:
+            - type: Field
+              property: CallingHoursFrom
+              label:
+                text: Call from
+              rightAddon: h
+              tooltip:
+                text: Whole hours, e.g. 8 and 17. Both 0 = any time.
+            - type: Field
+              property: CallingHoursTo
+              label:
+                text: Call until
+              rightAddon: h
+              tooltip:
+                text: Whole hours, e.g. 8 and 17. Both 0 = any time.
+        - type: Text
+          content: (appUser, db, ctx) => SettingsUi.CallingHoursLine(appUser)

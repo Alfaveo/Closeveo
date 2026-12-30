@@ -1,0 +1,54 @@
+id: 5886abb3-b415-43c3-af5d-f2799951fda1
+displayName:
+  text: Establishment
+displayNamePlural:
+  text: Establishments
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Tenant, item.Company)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+  - AddressAspect
+attributes:
+  - type: String
+    id: 42ef3ff5-3776-476a-853c-13e213a010e1
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: b2945dae-85fa-47f4-b3a5-bc9e7296aa5b
+    name: Code
+    stringKind: Plain
+    defaultLabel:
+      text: Code
+  - type: String
+    id: 64f29a2f-98c5-46f2-986a-1454af6d9c7a
+    name: Type
+    stringKind: Plain
+    defaultLabel:
+      text: Type
+  - type: Bool
+    id: 4fb005eb-2fae-4709-b67a-6bb096e7192d
+    name: Closed
+    defaultLabel:
+      text: Closed
+  - type: String
+    id: b928aa32-2d22-4130-9a17-a108a00c76a0
+    name: ErpId
+    stringKind: Plain
+    defaultLabel:
+      text: Erp Id
+references:
+  - type: Direct
+    id: ede6de21-a0bf-46d4-bb03-59b16288467b
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+  - type: DirectNullable
+    id: 54645fc4-f96c-471d-91a4-cbb022c0868d
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company

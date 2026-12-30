@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: ZoomOAuthCallback
+    endpointName: v1/zoom/oauth-callback
+    command: ZoomOAuthCallback
+    authentication: Custom
+    allowedUsers:
+      - Microsoft
+    customAuthentication: Zoom OAuth
+    modelMapping: MapBodyText
+    modelMappingAttribute: Payload

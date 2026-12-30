@@ -1,0 +1,36 @@
+title:
+  text: Dev send notify email
+code: |-
+  (model, db, ctx) =>
+  {
+      var emailTemplate = new TemplateObject.MainNotifyModel
+      {
+          Title = "New deal",
+          Message = "A new deal was created",
+          Content = AppTemplates.Notify.NewDeal.Render(model.Deal),
+          Link = $"{App.Urls.Pages.Deal_detail.Generate(model.Deal)}"
+      };
+      try
+      {
+          SmtpUtils.SmtpMailer.Default.SendHtmlEmailApp(model.Email, "Dev notify", AppTemplates.Notify.Main.Render(emailTemplate));
+      }
+      catch (Exception ex)
+      {
+
+          App.Log.Error($"DevSendNotifyEmail: sending the test notification to {model.Email} failed", ex);
+      }
+  }
+model:
+  attributes:
+    - type: String
+      name: Email
+      stringKind: Plain
+      defaultLabel:
+        text: Email
+  references:
+    - type: Direct
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Deal
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Deal)

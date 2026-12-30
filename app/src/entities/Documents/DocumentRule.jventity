@@ -1,0 +1,45 @@
+id: c7280298-3bbf-4d28-bb5e-1d6017c38ba3
+displayName:
+  text: Document rule
+displayNamePlural:
+  text: Document rules
+display: (item) => item.DocumentStatus.Name
+createCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item.DocumentTemplate, item.NextActivities, item.NextTemplates)
+updateCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item, item.NextActivities, item.NextTemplates)
+deleteCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+references:
+  - id: 6851225b-b55a-46c5-acb2-d66f9b5ee7d7
+    type: Direct
+    name: DocumentTemplate
+    entity: DocumentTemplate
+    defaultLabel:
+      text: Document template
+  - id: 91f57e8e-ce60-4acc-898b-2eb931029909
+    type: Codebook
+    name: DocumentStatus
+    codebook: DocumentStatus
+    defaultCodebookEntry: CONFIRMED
+    defaultLabel:
+      text: When the document is
+  - id: 552d1030-ce3b-417f-b9c0-4bf50196a10c
+    type: Codebook
+    name: MoveToNextStage
+    codebook: DealStage
+    defaultCodebookEntry: 0NONE
+    defaultLabel:
+      text: Move the deal to stage
+  - id: b7b05247-00f1-46c8-8703-f9bdee574020
+    type: EntityManyToMany
+    name: NextActivities
+    entity: DefaultActivity
+    defaultLabel:
+      text: Next activities
+  - id: 2c89da2d-d9b6-42f6-b71d-f0ca8b560df3
+    type: EntityManyToMany
+    name: NextTemplates
+    entity: DocumentTemplate
+    defaultLabel:
+      text: Next documents
+audit: {}

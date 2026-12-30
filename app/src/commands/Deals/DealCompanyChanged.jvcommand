@@ -1,0 +1,17 @@
+title:
+  text: Deal company changed
+code: |-
+  (model, db, ctx) =>
+  {
+      var deal = model.Entity;
+
+      DealUtils.AlignContactWithCompany(db, deal);
+
+      if (TerritoryUtils.FillFromCompany(deal))
+          db.SaveChangesWithoutEventPropagation();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal

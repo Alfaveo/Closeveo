@@ -1,0 +1,24 @@
+title:
+  text: Accept offer
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var generatedDocument = model.Entity;
+
+      if (generatedDocument == null || generatedDocument.SignatureDate.HasValue
+          || generatedDocument.CustomerSignature == null || !generatedDocument.CustomerSignature.HasAnyRevision())
+          return;
+
+      if (!DocumentFlow.IsPublished(generatedDocument) || !StepRunner.IsSignable(generatedDocument))
+          return;
+
+      App.Log.Info($"Document {generatedDocument.Name} was accepted");
+      generatedDocument.SignatureDate = DateTime.Now;
+      DocumentFlow.HandleDocumentSigned(db, generatedDocument);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: GeneratedDocument

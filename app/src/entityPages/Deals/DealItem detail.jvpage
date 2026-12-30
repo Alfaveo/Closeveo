@@ -1,0 +1,29 @@
+entity: DealItem
+entityPage: Detail
+address: dealitem-detail
+elements:
+  - type: PageHeader
+    title: (dealItem, db, ctx) => dealItem.Name
+    subtitle: (dealItem, db, ctx) => ObchodUi.DealItemSubtitle(dealItem)
+    endActions:
+      - type: Button
+        action: EntityDelete
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+        style: Danger
+        page: Deal detail
+        entity: (dealItem, db, ctx) => dealItem.Deal
+        label:
+          text: Delete
+        icon: Delete
+        confirmationQuestion:
+          text: Delete the item?
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: DealItem
+        sharedView: DealItem view
+accessCondition: (item, db, ctx) => item.Deal != null && Scope.CanView(db, ctx, item.Deal)
+modalWindowSize: Large

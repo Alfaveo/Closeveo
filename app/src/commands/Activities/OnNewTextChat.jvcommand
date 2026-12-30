@@ -1,0 +1,18 @@
+title:
+  text: On New Text Chat
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+      var textChat = model.Entity;
+
+      if (TextChatUtils.IsFromAssistant(textChat))
+          return;
+
+      TextChatUtils.Answer(db, textChat);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: TextChat

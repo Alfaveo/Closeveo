@@ -1,0 +1,20 @@
+entity: AvailabilityRule
+entityPage: Detail
+address: availability-rule-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Weekday.Name + " " + item.From + " - " + item.To
+    visual:
+      type: Icon
+      icon: AlarmClock
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: AvailabilityRule
+        sharedView: AvailabilityRule view
+accessCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.User) && BookingSettings.CanOpenRule(db, ctx, item)
+modalWindowSize: Medium

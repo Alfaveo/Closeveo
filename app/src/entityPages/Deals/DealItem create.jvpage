@@ -1,0 +1,60 @@
+entity: DealItem
+entityPage: Create
+address: dealitem-create
+elements:
+  - type: PageHeader
+    title:
+      text: New item
+    subtitle: (dealItem, db, ctx) => FormsUi.DealSubtitle(db, ctx, dealItem.Deal)
+    visual:
+      type: Icon
+      icon: Cube
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: CreateLinkedDeal
+        style: Primary
+        icon: Fax
+        label:
+          text: Create linked deal
+        visible: (dealItem, db, ctx) => Access.MayWrite(ctx, db) && DealProductRule.OffersLinkedDeal(db, ctx, dealItem.Deal, dealItem.PriceItem, dealItem.PriceTier, true)
+        invokeMode: ExecuteWithoutValidation
+        parameters:
+          SourceDeal: (dealItem, db, ctx) => dealItem.Deal
+          Product: (dealItem, db, ctx) => DealProductRule.ProductOfNewItem(dealItem.PriceItem, dealItem.PriceTier)
+          PriceTier: (dealItem, db, ctx) => dealItem.PriceTier
+          PriceItem: (dealItem, db, ctx) => dealItem.PriceItem
+      - type: Button
+        action: ExecuteCommand
+        command: CreateLinkedDeal
+        style: Secondary
+        icon: Fax
+        label:
+          text: Create linked deal
+        visible: (dealItem, db, ctx) => Access.MayWrite(ctx, db) && DealProductRule.OffersLinkedDeal(db, ctx, dealItem.Deal, dealItem.PriceItem, dealItem.PriceTier, false)
+        invokeMode: ExecuteWithoutValidation
+        parameters:
+          SourceDeal: (dealItem, db, ctx) => dealItem.Deal
+          Product: (dealItem, db, ctx) => DealProductRule.ProductOfNewItem(dealItem.PriceItem, dealItem.PriceTier)
+          PriceTier: (dealItem, db, ctx) => dealItem.PriceTier
+          PriceItem: (dealItem, db, ctx) => dealItem.PriceItem
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Add item
+        page: DealItem detail
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content: (dealItem, db, ctx) => DealProductRule.NewItemNote(db, ctx, dealItem.Deal, dealItem.PriceItem, dealItem.PriceTier)
+        visible: (dealItem, db, ctx) => DealProductRule.OffersLinkedDeal(db, ctx, dealItem.Deal, dealItem.PriceItem, dealItem.PriceTier, true)
+        notificationBoxType: Warning
+      - type: NotificationBox
+        content: (dealItem, db, ctx) => DealProductRule.NewItemNote(db, ctx, dealItem.Deal, dealItem.PriceItem, dealItem.PriceTier)
+        visible: (dealItem, db, ctx) => DealProductRule.AddsOtherProcess(db, ctx, dealItem.Deal, dealItem.PriceItem, dealItem.PriceTier) && !DealProductRule.OffersLinkedDeal(db, ctx, dealItem.Deal, dealItem.PriceItem, dealItem.PriceTier, true)
+        notificationBoxType: Info
+      - type: PageView
+        entity: DealItem
+        sharedView: DealItem create view
+modalWindowSize: Large

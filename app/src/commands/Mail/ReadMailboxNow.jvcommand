@@ -1,0 +1,20 @@
+title:
+  text: Read now
+resultType: Any
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      var mailbox = model.Entity;
+
+      if (!mailbox.ReadInbound)
+          return new CommandResult(false, App.Translations.Mail.ReadingOff);
+      ImapSync.Run(db, mailbox);
+      return new CommandResult(string.IsNullOrWhiteSpace(mailbox.LastError), string.IsNullOrWhiteSpace(mailbox.LastError) ? App.Translations.Mail.MailboxRead : mailbox.LastError);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Mailbox
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanView(db, ctx, model.Entity)

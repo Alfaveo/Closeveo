@@ -1,0 +1,39 @@
+entity: ApiToken
+entityPage: Detail
+address: apitoken-detail
+elements:
+  - type: PageHeader
+    title: (apiToken, db, ctx) => apiToken.Name
+    subtitle: (apiToken, db, ctx) => SettingsUi.ApiTokenSubtitle(apiToken)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (apiToken, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: RevokeApiToken
+        label:
+          text: Revoke
+        confirmationQuestion:
+          text: Revoke this token? Every call with it gets 401 from now on.
+        icon: Delete
+        style: Danger
+        visible: (apiToken, db, ctx) => apiToken.Active && Access.CanOn(ctx, db, Permission.IntegrationsManage, apiToken.Tenant)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: ApiToken
+        sharedView: ApiToken view
+accessCondition: (item, db, ctx) => Access.CanOn(ctx, db, Permission.IntegrationsManage, item.Tenant)
+modalWindowSize: Small

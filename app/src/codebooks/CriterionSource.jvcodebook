@@ -1,0 +1,21 @@
+id: d548c316-da12-4175-8dbe-c5becc6a5aa7
+displayName: Criterion source
+displayNamePlural: Criterion sources
+display: (item) => item.Name
+attributes:
+  - id: afef7685-2b29-4204-a376-9986e7281475
+    type: String
+    name: Name
+entries:
+  - id: cbde6cbf-6630-4335-bb3d-9c06d8683e02
+    code: MANUAL
+    Name:
+      text: Manual
+  - id: 4a6df07e-b618-4f9b-bdb1-9771def5ad1a
+    code: CALL
+    Name:
+      text: Call
+  - id: c741c528-2920-490a-9505-cd6acec9ee9d
+    code: EMAIL
+    Name:
+      text: E-mail

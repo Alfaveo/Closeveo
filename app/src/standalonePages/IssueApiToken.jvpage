@@ -1,0 +1,19 @@
+command: IssueApiToken
+elements:
+  - type: PageHeader
+    title:
+      text: Issue API token
+    subtitle: (model, db, ctx) => FormsUi.TenantName(db, ctx, model.Tenant)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Issue
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+      - - type: Field
+          property: Type
+modalWindowSize: Small

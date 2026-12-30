@@ -1,0 +1,19 @@
+title:
+  text: Cancel a booked meeting
+resultType: RedirectResult
+model:
+  attributes:
+    - name: Token
+      type: String
+    - name: Lang
+      type: String
+    - name: Reason
+      type: String
+      stringKind: Multiline
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var url = PublicBooking.Cancel(db, ctx, model.Token, model.Lang, model.Reason);
+      return new RedirectResult(url, RedirectResult.Target.SameTab);
+  }

@@ -1,0 +1,280 @@
+model:
+  references:
+    - type: DirectNullable
+      name: Product
+      defaultLabel:
+        text: Product
+      entity: Product
+address: standalone/dev-page
+elements:
+  - type: PageHeader
+    title:
+      text: Dev page
+    subtitle:
+      text: Operator only
+    visual:
+      type: Icon
+      icon: Glasses
+  - type: PageContent
+    elements:
+      - type: SectionHeader
+        title:
+          text: Lists and diagnostics
+        actions:
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: Engine
+            icon: Cogs
+            label:
+              text: Engine
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: EngineRun list
+            icon: ChartScatter
+            label:
+              text: Engine runs
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: MailQueue list
+            icon: EnvelopeSquare
+            label:
+              text: Mail queues
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: AppUserEmailHistory list
+            icon: Envelope
+            label:
+              text: Email histories
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: WebhookHistory list
+            icon: Bullhorn
+            label:
+              text: Webhook histories
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: ErpLink list
+            icon: Cogs
+            label:
+              text: ERP links
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: AILog list
+            label:
+              text: AI logs
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: DealStageLog list
+            label:
+              text: Deal stage logs
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: ActivityMetric list
+            label:
+              text: Activity metrics
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: Deals list
+            icon: AlarmClockPlus
+            label:
+              text: Deals without owner
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: ApiToken list
+            icon: Cube
+            label:
+              text: API tokens
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: TenantIntegration list
+            icon: Cube
+            label:
+              text: Tenant integrations
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: TenantMembership list
+            icon: UserCircle
+            label:
+              text: Tenant memberships
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: Tenant list
+            icon: Building
+            label:
+              text: Tenants
+      - type: SectionHeader
+        title:
+          text: Tenants and data
+        actions:
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: UpdateTenantUsage
+            openTarget: Modal
+            label:
+              text: Update the usage of the month
+            icon: Redo
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: SeedTenants
+            invokeMode: ExecuteWithoutValidation
+            label:
+              text: Seed tenants
+            icon: Building
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: CopyFeaturesToTenant
+            openTarget: Modal
+            label:
+              text: Copy the Features into a tenant
+            icon: Building
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: MigrateContactRoles
+            invokeMode: ExecuteWithoutValidation
+            label:
+              text: Migrate contact roles
+            icon: AddressCard
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: GetAppUsers
+            invokeMode: ExecuteWithoutValidation
+            label:
+              text: Load users
+            icon: UserCircle
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: FillCountries
+            invokeMode: ExecuteWithoutValidation
+            label:
+              text: Fill in countries
+          - type: Button
+            style: Warning
+            action: OpenPage
+            page: AlignCatalogueWithErp
+            openTarget: Modal
+            label:
+              text: Align the catalogue with FlowERP
+            icon: BadgeDollar
+            visible: (model, db, ctx) => Operator.Is(db, ctx)
+      - type: SectionHeader
+        title:
+          text: Secrets
+        actions:
+          - type: Button
+            action: OpenPage
+            page: GenerateSecretsKey
+            openTarget: Modal
+            style: Warning
+            label:
+              text: Generate secrets key
+          - type: Button
+            action: OpenPage
+            page: ReEncryptSecrets
+            openTarget: Modal
+            style: Warning
+            label:
+              text: Re-encrypt the secrets
+      - type: SectionHeader
+        title:
+          text: Microsoft calendar
+        actions:
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: TestCalendar
+            openTarget: Modal
+            label:
+              text: Test calendar
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: CreateOutlookSubscription
+            invokeMode: ExecuteWithoutValidation
+            label:
+              text: Create Outlook subscription
+            icon: Create
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: RenewOutlookSubscription
+            invokeMode: ExecuteWithoutValidation
+            label:
+              text: Renew Outlook subscription
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: PullMicrosoftCalendar
+            invokeMode: ExecuteWithoutValidation
+            label:
+              text: Pull Microsoft calendar
+      - type: SectionHeader
+        title:
+          text: E-mail, reports and webhooks
+        actions:
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: DevSendAppEmail
+            openTarget: Modal
+            label:
+              text: Test e-mail
+            icon: PaperPlane
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: DevSendNotifyEmail
+            openTarget: Modal
+            label:
+              text: Notification e-mail
+            icon: PaperPlane
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: SendKpiReport
+            icon: PaperPlane
+            openTarget: Modal
+            label:
+              text: Send weekly sales overview
+          - type: Button
+            style: Secondary
+            action: OpenPage
+            page: CalendarLeadForm
+            openTarget: Modal
+            label:
+              text: Calendar inquiry form
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: GetInstanceUrl
+            invokeMode: ExecuteWithoutValidation
+            label:
+              text: Get instance URL
+          - type: Button
+            style: Secondary
+            action: ExecuteCommand
+            command: FirefliesGetTranscripts
+            invokeMode: ExecuteWithoutValidation
+            label:
+              text: Load transcripts from Fireflies
+accessCondition: (model, db, ctx) => (Operator.Is(db, ctx)) && Scope.CanUse(db, ctx, model.Product)
+modalWindowSize: Medium

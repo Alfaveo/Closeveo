@@ -1,0 +1,21 @@
+title:
+  text: Stamp the key of a step template
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var step = model.Entity;
+      if (step == null || !Access.CanManageConfig(ctx, db))
+          return;
+      if (!Scope.CanUse(db, ctx, step))
+          return;
+      if (StepKeys.Stamp(step))
+          db.SaveChangesWithoutEventPropagation();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: DefaultActivity
+      defaultLabel:
+        text: Entity

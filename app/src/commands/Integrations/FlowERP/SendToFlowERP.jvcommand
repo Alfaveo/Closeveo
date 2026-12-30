@@ -1,0 +1,17 @@
+title:
+  text: Send to ERP
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var deal = model.Entity;
+
+      var result = GuardedActions.ExportDeal(db, ctx, deal);
+      return new CommandResult(result.Success, result.Message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal
+executeCondition: (model, db, ctx) => (GuardedActions.CanOn(db, ctx, Permission.ErpExport, model.Entity)) && Scope.CanUse(db, ctx, model.Entity)

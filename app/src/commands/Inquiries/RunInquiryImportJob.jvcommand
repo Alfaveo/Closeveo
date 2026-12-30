@@ -1,0 +1,22 @@
+title:
+  text: Run inquiry import job
+resultType: Any
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+      var job = model.Entity;
+      if (job == null)
+          return new CommandResult(false, "InquiryImportJob is missing.");
+
+      InquiryImportJobRunner.ProcessJob(db, job.Id);
+      return new CommandResult(true, "Inquiry import job processed.");
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: InquiryImportJob
+      defaultLabel:
+        text: Inquiry import job
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

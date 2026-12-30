@@ -1,0 +1,30 @@
+entity: AppUser
+elements:
+  - type: Stack
+    elements:
+      - type: Field
+        property: FirefliesEnabled
+        label:
+          text: Fireflies connected
+        tooltip:
+          text: Set automatically when the token is filled in.
+        enabled: false
+        value: (appUser, db, ctx) => !string.IsNullOrEmpty(appUser.FirefliesToken)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: FirefliesToken
+              visible: (appUser, db, ctx) => SettingsUi.SeesOwnSecrets(db, ctx, appUser)
+              validators:
+                - message:
+                    text: Token is expired or not valid
+                  severity: Error
+                  when: (appUser, db, ctx) => FirefliesUtils.CheckToken(appUser.FirefliesToken)
+                  applicable: (appUser, db, ctx) => !string.IsNullOrEmpty(appUser.FirefliesToken) && SettingsUi.SeesOwnSecrets(db, ctx, appUser)
+          - - type: Field
+              property: FirefliesWebhookToken
+              visible: (appUser, db, ctx) => SettingsUi.SeesOwnSecrets(db, ctx, appUser)
+      - type: Field
+        property: FirefliesUserId
+        enabled: false
+        visible: (appUser, db, ctx) => Operator.IsDeveloper(db, ctx)

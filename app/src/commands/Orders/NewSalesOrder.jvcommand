@@ -1,0 +1,91 @@
+title:
+  text: New order
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      try
+      {
+          SalesOrder order;
+          if (!SalesOrders.CanAddTo(model.Deal))
+              return new CommandResult(false, App.Translations.SalesOrders.OnlyWonDeal);
+          var hasFile = model.Document != null && model.Document.HasAnyRevision();
+          if (hasFile || !string.IsNullOrWhiteSpace(model.Text))
+          {
+              Attachment? file = null;
+              if (hasFile)
+              {
+                  var rev = model.Document!.GetLatestRevision()!;
+                  if (!DocumentReader.CanRead(rev.FileName ?? ""))
+                      return new CommandResult(false, DocumentReader.UnreadableReason(rev.FileName ?? "") ?? App.Translations.OrderRead.CannotRead);
+                  file = db.AttachmentSet.Add(new Attachment { Name = rev.FileName ?? "objednavka", Description = "", Deal = model.Deal, Tenant = model.Deal.Tenant });
+                  db.SaveChanges();
+                  var fileId = file.Id;
+                  file = db.AttachmentSet.First(x => x.Id == fileId);
+                  file.File.AddRevision(rev.FileName ?? "objednavka", rev.Content);
+                  db.SaveChanges();
+              }
+              order = SalesOrders.FromAi(db, model.Deal, model.Kind, file, model.Text, model.OrderDate, model.EndCustomer, model.Territory, model.ServicedUnit, model.Note);
+          }
+          else
+          {
+              order = SalesOrders.Create(db, model.Deal, model.Kind, model.OrderDate, model.EndCustomer, model.Territory, model.ServicedUnit, model.Note);
+          }
+          return new RedirectResult(App.Urls.Pages.SalesOrder_detail.Generate(order), RedirectResult.Target.SameTab);
+      }
+      catch (BusinessException ex)
+      {
+          return new CommandResult(false, ex.Message);
+      }
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: OrderDate
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Order date
+    - type: Document
+      name: Document
+      defaultLabel:
+        text: Order document (PDF, photo)
+    - type: String
+      name: Text
+      stringKind: Multiline
+      defaultLabel:
+        text: Or paste the order text (WhatsApp, e-mail)
+    - type: String
+      name: Note
+      stringKind: Multiline
+      defaultLabel:
+        text: Note
+  references:
+    - type: Direct
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Deal
+    - type: Codebook
+      name: Kind
+      codebook: OrderKind
+      defaultCodebookEntry: ORDER
+      defaultLabel:
+        text: Kind
+    - type: DirectNullable
+      name: EndCustomer
+      entity: Company
+      defaultLabel:
+        text: End customer
+    - type: DirectNullable
+      name: Territory
+      entity: Territory
+      defaultLabel:
+        text: Territory (delivery)
+    - type: DirectNullable
+      name: ServicedUnit
+      entity: Machine
+      defaultLabel:
+        text: Serviced unit
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && SalesOrders.Enabled(db, ctx) && Scope.CanUse(db, ctx, model.Deal, model.EndCustomer, model.Territory, model.ServicedUnit)

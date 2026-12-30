@@ -1,0 +1,55 @@
+entity: DefaultActivity
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: StepOperation
+          tooltip:
+            text: What the engine does when the step runs. None = plain activity (call, task, e-mail).
+          options: (defaultActivity, db, ctx) => StepFormRules.OperationOptions(defaultActivity.StepOperation)
+        - type: NotificationBox
+          content: (defaultActivity, db, ctx) => defaultActivity.StepOperation.Description
+          notificationBoxType: Info
+        - type: Field
+          property: StepInputSource
+          tooltip:
+            text: Where the step reads its input.
+          visible: (defaultActivity, db, ctx) => StepFormRules.ShowsInputSource(defaultActivity.StepOperation)
+          options: (defaultActivity, db, ctx) => StepInputSource.AllEntries.Where(x => x == defaultActivity.StepInputSource || !x.Code.StartsWith("DELETE"))
+        - type: NotificationBox
+          content: (defaultActivity, db, ctx) => defaultActivity.StepInputSource.Description
+          visible: (defaultActivity, db, ctx) => StepFormRules.ShowsInputSource(defaultActivity.StepOperation) && defaultActivity.StepInputSource != null
+          notificationBoxType: Info
+      - - type: Field
+          property: InputPrompt
+          tooltip:
+            text: "Writes the Description at creation: call/meeting script, task brief, e-mail body."
+          visible: (defaultActivity, db, ctx) => StepFormRules.ShowsInputPrompt(defaultActivity.Type, defaultActivity.StepOperation)
+          options: (defaultActivity, db, ctx) => ProductFamilyUtils.PromptOptions(Scope.Prompts(db.PromptSettingSet, db, ctx), defaultActivity.Product, defaultActivity.InputPrompt)
+        - type: Field
+          property: OutputPrompt
+          tooltip:
+            text: The AI prompt of the step; its result is the output (Activity summary). No prompt = no AI.
+          visible: (defaultActivity, db, ctx) => StepFormRules.ShowsOutputPrompt(defaultActivity.StepOperation)
+          options: (defaultActivity, db, ctx) => ProductFamilyUtils.PromptOptions(Scope.Prompts(db.PromptSettingSet, db, ctx), defaultActivity.Product, defaultActivity.OutputPrompt)
+        - type: Field
+          property: StepVisibility
+          tooltip:
+            text: System = hidden from the rep's timeline and work lists; copied onto every activity created from this template.
+          visible: (defaultActivity, db, ctx) => StepFormRules.ShowsStepOnly(defaultActivity.StepOperation)
+        - type: Field
+          property: DocumentTemplate
+          tooltip:
+            text: The template that took over the settings of this document step. A rule creates its document directly (Next documents).
+          visible: (defaultActivity, db, ctx) => StepFormRules.ShowsDocument(defaultActivity.StepOperation)
+          options: (defaultActivity, db, ctx) => ProductFamilyUtils.DocumentTemplateOptions(Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx), defaultActivity.Product, defaultActivity.DocumentTemplate)
+        - type: Field
+          property: AutoComplete
+          tooltip:
+            text: The step closes itself after it ran; off = a person closes it (assessment = read-confirmation).
+          visible: (defaultActivity, db, ctx) => StepFormRules.ShowsStepOnly(defaultActivity.StepOperation)
+        - type: Field
+          property: PersonalizeByEdits
+          tooltip:
+            text: The model returns only @@@EDIT blocks instead of the whole text — much faster for multi-page scripts. If a block cannot be placed, the run falls back to rewriting the whole text.
+          visible: (defaultActivity, db, ctx) => StepFormRules.ShowsEditMode(defaultActivity.Type, defaultActivity.StepOperation, defaultActivity.InputPrompt)

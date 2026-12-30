@@ -1,0 +1,22 @@
+entity: AvailabilityRule
+entityPage: Create
+address: availability-rule-create
+elements:
+  - type: PageHeader
+    title:
+      text: New availability
+    visual:
+      type: Icon
+      icon: AlarmClock
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: AvailabilityRule detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: AvailabilityRule
+        sharedView: AvailabilityRule view
+accessCondition: (item, db, ctx) => BookingSettings.IsOn(db, ctx) && Scope.CanUse(db, ctx, item.User)
+modalWindowSize: Medium

@@ -1,0 +1,69 @@
+translations:
+  - name: OnlyWonDeal
+    default: Orders are added to a won deal.
+  - name: NewOrder
+    default: New order
+  - name: NewService
+    default: New service call
+  - name: RoleLeads
+    default: leads (process and stages)
+  - name: RoleAdds
+    default: adds its items
+  - name: AgreedPrice
+    default: "Agreed on the deal: {0}"
+  - name: ImportNeedsToken
+    default: The import of orders needs an API token of the Partner kind.
+  - name: ImportModuleOff
+    default: The Orders module is off for this company. Turn it on in the company settings.
+  - name: ImportFailed
+    default: The order could not be imported. Try again later.
+  - name: ImportCreated
+    default: Order {0} was created on the deal {1}.
+  - name: ImportUpdated
+    default: Order {0} on the deal {1} was updated.
+  - name: ImportUnchanged
+    default: Order {0} on the deal {1} is already as sent, nothing changed.
+  - name: ImportUnmatched
+    default: "Lines without a matching item: {0}."
+  - name: ImportPartnerNotFound
+    default: No company with this registration number or ERP ID was found.
+  - name: ImportDealNotFound
+    default: Deal {0} was not found.
+  - name: ImportDealOtherPartner
+    default: Deal {0} belongs to another company than the partner of the order.
+  - name: ImportDealNotWon
+    default: Deal {0} is not won. Orders are added to a won deal.
+  - name: ImportNoWonDeal
+    default: The partner has no won deal. Orders are added to a won deal.
+  - name: ImportSeveralDeals
+    default: "Won deals of the partner: {0} ({1}). Send the number of the deal in {2}."
+  - name: ImportSeveralOrders
+    default: "Orders with this external number: {0} ({1}). Keep only one of them and repeat the import."
+  - name: ImportOrderOtherDeal
+    default: "Order {0} with this external number is on another deal: {1}. An import does not move an order."
+  - name: ImportNoBody
+    default: The body of the request must be a JSON object.
+  - name: ImportTooLarge
+    default: The request is too large (at most {0} characters).
+  - name: ImportNotJson
+    default: "The body of the request is not valid JSON: {0}"
+  - name: ImportNoPartner
+    default: "Send the partner: {0} (registration number) or {1}."
+  - name: ImportLinesCount
+    default: The order needs 1 to {0} lines in the field lines.
+  - name: ImportLineNoItem
+    default: "Line {0} needs its item: code (the ERP ID of the price list item) or name."
+  - name: ImportCountInvalid
+    default: The field {0} must be a number above 0, at most {1}.
+  - name: ImportFieldText
+    default: The field {0} must be a text of at most {1} characters.
+  - name: ImportFieldRequired
+    default: The field {0} is required.
+  - name: ImportFieldNumber
+    default: The field {0} must be a number from {1} to {2}.
+  - name: ImportKindUnknown
+    default: The field kind must be ORDER or SERVICE.
+  - name: ImportDateInvalid
+    default: The field date must be a day written as YYYY-MM-DD, from {0} to {1}.
+  - name: ImportTotalOverflow
+    default: The total amount of the order exceeds the limit of {0}.

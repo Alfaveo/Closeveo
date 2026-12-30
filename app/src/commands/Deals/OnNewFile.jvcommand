@@ -1,0 +1,22 @@
+title:
+  text: On New File
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var attachment = model.Entity;
+
+      if (attachment.Activity != null && attachment.Activity.Deal != null && attachment.Deal == null)
+      {
+          attachment.Deal = attachment.Activity.Deal;
+      }
+      if (string.IsNullOrEmpty(attachment.Name) && attachment.File.HasAnyRevision())
+      {
+          attachment.Name = attachment.File.GetLatestRevision()!.FileName;
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Attachment

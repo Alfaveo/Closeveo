@@ -1,0 +1,28 @@
+id: 32962e3e-d261-4dc0-9911-c4a11bb505a3
+displayName: Deal Kind
+displayNamePlural: Deal Kinds
+display: (item) => item.Name
+attributes:
+  - id: f5a1e1c5-e7ef-4399-90df-21c2d94732b3
+    type: String
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: 11d80664-8b53-4951-b902-970c6e1bd973
+    code: NEW_BUSINESS
+    Name:
+      text: New business
+  - id: 73add17a-481d-44a9-a050-f4b21635648f
+    code: UPSELL_EXPANSION
+    Name:
+      text: Upsell / Expansion
+  - id: c3464a1d-756d-4a4d-b3e6-a36b46364152
+    code: MIGRATION_IMPORT
+    Name:
+      text: Migration / Import
+  - id: 60d2a0c0-5bc6-49f3-841e-9159a4f3ee35
+    code: INTERNAL_TEST
+    Name:
+      text: Internal / Test

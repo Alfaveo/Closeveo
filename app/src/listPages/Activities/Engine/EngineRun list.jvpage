@@ -1,0 +1,110 @@
+address: enginerun-list
+elements:
+  - type: PageHeader
+    title:
+      text: Engine Runs
+    visual:
+      type: Icon
+      icon: ChartScatter
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    autoRefresh: true
+    dataSource: "(_, db, ctx) => Operator.Is(db, ctx) ? db.EngineRunSet : Scope.EngineRuns(db.EngineRunSet, db, ctx)"
+    entity: EngineRun
+    defaultSortColumn: DateCreated
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: EngineRun
+        label:
+          text: Engine Run
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: EngineRun detail
+      - type: Entity
+        name: Activity
+        label:
+          text: Activity
+        value: (engineRun, model, db, ctx) => engineRun.Activity
+        display: (engineRun, model, db, ctx) => engineRun.Activity.Name
+        detailPage: Activity detail
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (engineRun, model, db, ctx) => engineRun.State
+      - type: Text
+        name: StartedAt
+        label:
+          text: Started At
+        value: '(engineRun, model, db, ctx) => engineRun.StartedAt.HasValue ? engineRun.StartedAt.Value.ToShortDateString()+ " " + engineRun.StartedAt.Value.ToShortTimeString() : ""'
+        customSort: (engineRun, model, db, ctx) => engineRun.StartedAt
+      - type: Text
+        name: RunAt
+        label:
+          text: Run At
+        value: (engineRun, model, db, ctx) => engineRun.RunAt.ToShortDateString()+ " " + engineRun.RunAt.ToShortTimeString()
+        customSort: (engineRun, model, db, ctx) => engineRun.RunAt
+      - type: Text
+        name: FinishedAt
+        label:
+          text: Finished At
+        value: '(engineRun, model, db, ctx) => engineRun.FinishedAt.HasValue ? engineRun.FinishedAt.Value.ToShortDateString()+ " " + engineRun.FinishedAt.Value.ToShortTimeString() : ""'
+        customSort: (engineRun, model, db, ctx) => engineRun.FinishedAt
+      - type: Text
+        name: Error
+        label:
+          text: Error
+        value: (engineRun, model, db, ctx) => engineRun.Error
+      - type: Long
+        name: Attempts
+        label:
+          text: Attempts
+        value: (engineRun, model, db, ctx) => engineRun.Attempts
+      - type: Long
+        name: InputTokens
+        label:
+          text: Input Tokens
+        value: (engineRun, model, db, ctx) => engineRun.InputTokens
+      - type: Long
+        name: OutputTokens
+        label:
+          text: Output Tokens
+        value: (engineRun, model, db, ctx) => engineRun.OutputTokens
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+        value: (engineRun, model, db, ctx) => engineRun.DateCreated.ToShortDateString()+ " " + engineRun.DateCreated.ToShortTimeString()
+        customSort: (engineRun, model, db, ctx) => engineRun.DateCreated
+    filters:
+      - name: Activity
+        label:
+          text: Activity
+        constraint: AnyOf
+        value: (engineRun) => engineRun.Activity
+      - name: Name
+        label:
+          text: Name
+        constraint: Contains
+        value: (engineRun) => engineRun.Name
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+            - - type: Field
+                property: Activity
+                options: (filter, db, ctx) => Scope.ActivitiesOfTenant(db.ActivitySet, db, ctx)
+            - - null
+            - - null
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

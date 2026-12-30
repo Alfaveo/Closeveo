@@ -1,0 +1,31 @@
+entity: SalesTarget
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: SectionHeader
+          title:
+            text: What and who
+        - type: Field
+          property: Name
+        - type: Field
+          property: Product
+          options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+        - type: Field
+          property: Owner
+          options: (item, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+      - - type: SectionHeader
+          title:
+            text: When and how much
+        - type: Field
+          property: PeriodFrom
+          defaultDate: (salesTarget, db, ctx) => ObchodUi.MonthStart()
+        - type: Field
+          property: PeriodTo
+          defaultDate: (salesTarget, db, ctx) => ObchodUi.QuarterEnd()
+        - type: Field
+          property: Amount
+          rightAddon: (salesTarget, db, ctx) => ObchodUi.CurrencyAddonOf(salesTarget.Currency)
+        - type: Field
+          property: Currency
+          value: (salesTarget, db, ctx) => ObchodUi.DefaultCurrency(db, ctx)
+          options: (salesTarget, db, ctx) => Currency.AllEntries.Where(x => x != Currency.INHERIT)

@@ -1,0 +1,27 @@
+id: 4745e0d2-6bc0-4640-9916-7920ba7a49eb
+displayName: Currency
+displayNamePlural: Currencies
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: fe88442d-17df-4f3d-85cf-8a2860841bd6
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 66b34312-bc44-41d4-9717-dd23df2377e8
+    code: CZK
+    Name:
+      text: CZK
+  - id: 7e223f55-1a14-4990-861c-80f77c2a14cc
+    code: EUR
+    Name:
+      text: €
+  - id: 10f5830b-eebf-4002-befc-8dd373f17b19
+    code: GBP
+    Name:
+      text: £
+  - id: 2c9787c3-e24c-43a9-b627-9bc95ee30794
+    code: INHERIT
+    Name:
+      text: From parent product

@@ -1,0 +1,17 @@
+title:
+  text: Revoke API token
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var message = TenantAdmin.RevokeToken(db, ctx, model.Entity);
+      return new CommandResult(true, message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ApiToken
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => (model.Entity != null && model.Entity.Active && Access.CanOn(ctx, db, Permission.IntegrationsManage, model.Entity.Tenant)) && Scope.CanUse(db, ctx, model.Entity)

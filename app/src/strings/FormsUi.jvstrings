@@ -1,0 +1,11 @@
+translations:
+  - name: Now
+    default: "now: {0}"
+  - name: TenantActive
+    default: active
+  - name: TenantDeactivated
+    default: deactivated
+  - name: Seats
+    default: seats
+  - name: Days
+    default: days

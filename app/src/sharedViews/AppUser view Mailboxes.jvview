@@ -1,0 +1,76 @@
+entity: AppUser
+elements:
+  - type: Stack
+    elements:
+      - type: NotificationBox
+        content:
+          text: No mailbox yet. Add one with New mailbox.
+        visible: (appUser, db, ctx) => !MailboxStatus.OfUser(db, ctx, appUser).Any()
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 15
+        entity: Mailbox
+        dataSource: (appUser, db, ctx) => MailboxStatus.OfUser(db, ctx, appUser)
+        visible: (appUser, db, ctx) => MailboxStatus.OfUser(db, ctx, appUser).Any()
+        clientEvaluation: true
+        displayMode: Compact
+        columns:
+          - type: Entity
+            name: Mailbox
+            label:
+              text: Mailbox
+            value: (mailbox, appUser, db, ctx) => mailbox
+            display: (mailbox, appUser, db, ctx) => MailboxStatus.Name(mailbox)
+            detailPage: Mailbox detail
+            sortable: false
+          - type: Text
+            name: Email
+            label:
+              text: E-mail
+            value: (mailbox, appUser, db, ctx) => mailbox.Email
+            sortable: false
+          - type: Text
+            name: Kind
+            label:
+              text: Kind
+            value: (mailbox, appUser, db, ctx) => MailboxStatus.Kind(mailbox)
+            sortable: false
+          - type: Text
+            name: Products
+            label:
+              text: Products
+            value: (mailbox, appUser, db, ctx) => MailboxStatus.Products(mailbox)
+            sortable: false
+          - type: Text
+            name: Sends
+            label:
+              text: Sends
+            value: (mailbox, appUser, db, ctx) => MailboxStatus.Sends(mailbox)
+            sortable: false
+          - type: Text
+            name: Reads
+            label:
+              text: Reads
+            value: (mailbox, appUser, db, ctx) => MailboxStatus.Reads(mailbox)
+            sortable: false
+          - type: Text
+            name: LastRead
+            label:
+              text: Last read
+            value: (mailbox, appUser, db, ctx) => MailboxStatus.LastRead(mailbox)
+            sortable: false
+        highlights:
+          - name:
+              text: Last read failed
+            shading: Danger
+            columns:
+              - LastRead
+            when: (mailbox, appUser, db, ctx) => mailbox.LastProblem != null && (mailbox.LastSync == null || mailbox.LastProblem > mailbox.LastSync)
+      - type: NotificationBox
+        content:
+          text: "A Microsoft 365 mailbox needs the Microsoft connection: press Connect on the Calendar tab (it asks for the mail permissions as well)."
+        notificationBoxType: Error
+        visible: (appUser, db, ctx) => MailboxStatus.NeedsMicrosoft(db, ctx, appUser)

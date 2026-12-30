@@ -1,0 +1,75 @@
+displayName: ActivityEmail
+displayNamePlural: ActivityEmails
+attributes:
+  - type: String
+    id: 50124e47-c547-4d6e-9b70-7a36bd7a7930
+    name: EmailMessageId
+    stringKind: Plain
+    defaultLabel:
+      text: Email MessageId
+  - type: String
+    id: 4484b39e-3dc9-417f-9b10-8252835d58f5
+    name: EmailInReplyTo
+    stringKind: Plain
+    defaultLabel:
+      text: Email InReplyTo
+  - type: String
+    id: 47b8a6ba-86eb-4673-b0da-92c957c5c46d
+    name: EmailReferences
+    stringKind: Plain
+    defaultLabel:
+      text: Email References
+  - type: String
+    id: 9dc8360b-2ce7-416a-bbd7-0190253b36e5
+    name: EmailThreadId
+    stringKind: Plain
+    defaultLabel:
+      text: Email ThreadId
+  - type: String
+    id: 331a400c-bfe6-452b-aeb9-542dc467cc4c
+    name: EmailFromEmail
+    stringKind: Plain
+    defaultLabel:
+      text: Email FromEmail
+  - type: String
+    id: 2b7a1a3f-568f-4acb-8d8f-9fb37b980830
+    name: EmailFromName
+    stringKind: Plain
+    defaultLabel:
+      text: Email FromName
+  - type: String
+    id: 2686c55f-4ce3-4cdf-9f1d-b0fec1128b39
+    name: EmailToEmail
+    stringKind: Plain
+    defaultLabel:
+      text: Email ToEmail
+  - type: String
+    id: 6b641675-be3c-4186-aa28-3f54e9b9b088
+    name: EmailCcEmails
+    stringKind: Plain
+    defaultLabel:
+      text: Email CcEmails
+  - type: String
+    id: 8de6dc00-de40-40ca-8c8e-a08935de29af
+    name: EmailSubject
+    stringKind: Plain
+    defaultLabel:
+      text: Email Subject
+  - type: DateTime
+    id: 7ee067cb-4dc3-4f52-8c07-42098be0f6cc
+    name: EmailSentAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Email SentAt
+  - type: Bool
+    id: 32eaffe9-cec6-4b9b-9469-fc0ca37380cf
+    name: EmailQueued
+    defaultLabel:
+      text: "Email Queued "
+  - type: String
+    id: b7f1f15c-134f-41ae-80c8-ccff2ef3a9f0
+    name: EmailBodyHeader
+    stringKind: Plain
+    defaultLabel:
+      text: Email BodyHeader

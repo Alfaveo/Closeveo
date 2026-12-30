@@ -1,0 +1,91 @@
+entity: Territory
+entityPage: Detail
+address: territory-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => TerritoryUtils.Subtitle(db, ctx, item)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Territory
+        sharedView: Territory view
+        enabled: (item, db, ctx) => Access.CanManageConfig(ctx, db)
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Companies
+            icon: Building
+            elements:
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                dataSource: (territory, db, ctx) => Scope.Companies(db.CompanySet, db, ctx).Where(c => c.Territories.Any(t => t == territory))
+                entity: Company
+                columns:
+                  - type: Entity
+                    name: Company
+                    label:
+                      text: Company
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Company detail
+                  - type: Text
+                    name: City
+                    label:
+                      text: City
+                    value: (company, model, db, ctx) => company.City
+                  - type: Text
+                    name: Country
+                    label:
+                      text: Country
+                    value: (company, model, db, ctx) => company.Country
+                density: Comfortable
+                editMode: FocusToEdit
+                pageSize: 100
+          - label:
+              text: Deals
+            icon: Fax
+            elements:
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                dataSource: (territory, db, ctx) => Scope.Deals(db.DealSet, db, ctx).Where(d => d.Territory == territory && d.DealStage != DealStage._0NONE)
+                entity: Deal
+                columns:
+                  - type: Entity
+                    name: Deal
+                    label:
+                      text: Deal
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Deal detail
+                  - type: Text
+                    name: DealStage
+                    label:
+                      text: Stage
+                    value: |-
+                      (deal, model, db, ctx) => deal.Product.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                        ?? deal.Product.ParentProduct.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                        ?? deal.Product.ParentProduct.ParentProduct.StageNames.Where(n => n.DealStage == deal.DealStage && n.Label != null && n.Label.Trim() != "").Select(n => n.Label.Trim()).FirstOrDefault()
+                        ?? (deal.DealStage == DealStage._0NONE ? App.Translations.Deals.InquiryStage : deal.DealStage.Name)
+                  - type: Entity
+                    name: Owner
+                    label:
+                      text: Owner
+                    value: (deal, model, db, ctx) => deal.Owner
+                    display: (deal, model, db, ctx) => deal.Owner.Name
+                    detailPage: User detail
+                density: Comfortable
+                editMode: FocusToEdit
+                pageSize: 100
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Large

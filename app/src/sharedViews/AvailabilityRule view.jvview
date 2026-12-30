@@ -1,0 +1,30 @@
+entity: AvailabilityRule
+elements:
+  - type: Stack
+    elements:
+      - type: Text
+        style: Quoted
+        content:
+          text: One interval of a day of the week in which visitors may book a meeting with you. Add more intervals for one day to leave a gap, for example around lunch.
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Weekday
+          - - type: Field
+              property: From
+              validators:
+                - message:
+                    text: Fill in a time as HH:mm, for example 09:00.
+                  severity: Error
+                  when: (rule, db, ctx) => BookingSettings.TimeOk(rule.From)
+          - - type: Field
+              property: To
+              validators:
+                - message:
+                    text: Fill in a time as HH:mm, for example 17:00.
+                  severity: Error
+                  when: (rule, db, ctx) => BookingSettings.TimeOk(rule.To)
+                - message:
+                    text: The end must be later than the start.
+                  severity: Error
+                  when: (rule, db, ctx) => BookingSettings.RuleOrder(rule)

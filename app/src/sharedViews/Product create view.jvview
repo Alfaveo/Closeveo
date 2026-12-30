@@ -1,0 +1,23 @@
+entity: Product
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+        - type: Field
+          property: ParentProduct
+          tooltip:
+            text: Settings left empty are taken from the parent product.
+          options: (product, db, ctx) => ProductFamilyUtils.GetPossibleParents(Scope.Products(db.ProductSet, db, ctx), product)
+      - - type: Field
+          property: ProductType
+          tooltip:
+            text: Goods sold in an order become delivered units (serial number).
+        - type: Field
+          property: Currency
+          options: (product, db, ctx) => ProductSettings.CurrencyOptions(product.ParentProduct)
+        - type: Field
+          property: Tenant
+          value: (item, db, ctx) => item.Tenant ?? TenantContext.Current(db, ctx)
+          options: (item, db, ctx) => Scope.Tenants(db.TenantSet, db, ctx).OrderBy(x => x.Code)
+          visible: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)

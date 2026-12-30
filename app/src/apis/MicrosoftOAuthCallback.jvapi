@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: MicrosoftOAuthCallback
+    endpointName: v1/microsoft/oauth-callback
+    command: MicrosoftOAuthCallback
+    authentication: Custom
+    allowedUsers:
+      - Microsoft
+    customAuthentication: MS OAuth
+    modelMapping: MapBodyText
+    modelMappingAttribute: Payload

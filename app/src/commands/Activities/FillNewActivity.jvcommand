@@ -1,0 +1,58 @@
+title:
+  text: Fill in from the text
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var assignee = model.AssignedTo ?? db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User);
+      var filled = NewActivityText.Fill(db, ctx, model.Sentence, assignee, model.Deal, model.Contact, out var error);
+      if (filled == null)
+          return new CommandResult(false, error);
+
+      var page = new Add_new_activityModel
+      {
+          Sentence = model.Sentence,
+          SentenceNote = filled.Note,
+          ActivityType = filled.Type,
+          Name = filled.Name,
+          PlannedStart = filled.Start,
+          PlannedEnd = filled.End,
+          AssignedTo = assignee,
+          Contact = filled.Contact,
+          NamedAttendee = filled.Attendee,
+          Deal = filled.Deal,
+          PreviousActivity = model.PreviousActivity,
+          Product = model.Product ?? filled.Deal?.Product,
+          PriceTier = model.PriceTier ?? filled.Deal?.PriceTier,
+          FromContext = model.FromContext,
+      };
+      return new RedirectResult(App.Urls.Pages.Add_new_activity.GenerateModal(page), RedirectResult.Target.Modal);
+  }
+model:
+  attributes:
+    - type: String
+      name: Sentence
+      stringKind: Plain
+    - type: Bool
+      name: FromContext
+  references:
+    - type: DirectNullable
+      name: AssignedTo
+      entity: AppUser
+    - type: DirectNullable
+      name: Deal
+      entity: Deal
+    - type: DirectNullable
+      name: Contact
+      entity: Contact
+    - type: DirectNullable
+      name: PreviousActivity
+      entity: Activity
+    - type: DirectNullable
+      name: Product
+      entity: Product
+    - type: DirectNullable
+      name: PriceTier
+      entity: PriceTier
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.AssignedTo, model.Deal, model.Contact, model.PreviousActivity, model.Product, model.PriceTier)

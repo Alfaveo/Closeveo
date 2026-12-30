@@ -1,0 +1,48 @@
+id: 2524b049-8c9a-4ea8-8286-64daf5ec1232
+displayName:
+  text: AI summary of the day
+displayNamePlural:
+  text: AI summaries of the day
+display: (item) => item.Day.ToShortDateString()
+icon: Magic
+createCondition: (item, db, ctx) => item.User != null && item.User.Account == ctx.User
+updateCondition: (item, db, ctx) => item.User != null && item.User.Account == ctx.User
+deleteCondition: (item, db, ctx) => item.User != null && item.User.Account == ctx.User
+inherits:
+  - TimeStamp
+attributes:
+  - id: fb73a2c1-d45d-432d-9cc2-cd86331143fe
+    type: DateTime
+    name: Day
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Day
+  - id: ac61f9e0-cf06-4b70-b241-99d238b33fb9
+    type: String
+    name: Text
+    stringKind: Multiline
+    defaultLabel:
+      text: Summary
+  - id: e8a61e34-0299-4067-9099-0339138dd2d5
+    type: Bool
+    name: FromAi
+    default: false
+    defaultLabel:
+      text: Written by AI
+references:
+  - id: 18088cbf-6b04-40cc-95c4-787667be0fcc
+    type: Direct
+    name: User
+    entity: AppUser
+    defaultLabel:
+      text: User
+  - id: 943df048-c684-41b5-a037-45967587d57f
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+indexes:
+  - members:
+      - User
+      - Day

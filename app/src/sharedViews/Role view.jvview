@@ -1,0 +1,20 @@
+entity: Role
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+          - - type: Field
+              property: Code
+      - type: Field
+        property: Permissions
+      - type: PageView
+        visible: (role, db, ctx) => Operator.Is(db, ctx)
+        elements:
+          - type: Field
+            property: Tenant
+            value: (role, db, ctx) => role.Tenant ?? TenantContext.Current(db, ctx)
+            width: 50%
+            options: (role, db, ctx) => Scope.Tenants(db.TenantSet, db, ctx).OrderBy(x => x.Code)

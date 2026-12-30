@@ -1,0 +1,1467 @@
+entity: Deal
+entityPage: Detail
+address: deal-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (deal, db, ctx) => ObchodUi.DealSubtitle(deal)
+    toolbar:
+      type: WorkflowToolbar
+      visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Deals
+        icon: ArrowLeft
+        label:
+          text: All deals
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Contact detail
+        entity: (deal, db, ctx) => deal.Contact
+        label:
+          text: Contact
+        icon: AddressCard
+        visible: (deal, db, ctx) => deal.Contact != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company detail
+        entity: (deal, db, ctx) => deal.Company
+        label:
+          text: Company
+        icon: Building
+        visible: (deal, db, ctx) => deal.Company != null
+    endActions:
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: ExportDeal
+        label:
+          text: Export deal
+        icon: DownloadFile
+        visible: (deal, db, ctx) => Access.CanManageConfig(ctx, db)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: SplitDealProduct
+        openTarget: Modal
+        label:
+          text: Split product
+        icon: Share
+        visible: (deal, db, ctx) => Access.MayWrite(ctx, db) && DealSplitMerge.CanSplit(db, deal)
+        parameters:
+          Deal: (deal, db, ctx) => deal
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: MergeDeals
+        openTarget: Modal
+        label:
+          text: Merge deal
+        icon: FolderTree
+        visible: (deal, db, ctx) => Access.MayWrite(ctx, db) && DealSplitMerge.IsOpen(deal)
+        parameters:
+          Deal: (deal, db, ctx) => deal
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: BreakUpAndCloseLost
+        label:
+          text: Break-up & Lost
+        icon: InboxOut
+        visible: (deal, db, ctx) => Access.MayWrite(ctx, db) && deal.DealStage != DealStage._7WON && deal.DealStage != DealStage._9LOST && deal.DealStage != DealStage._8MERGED
+        parameters:
+          Deal: (deal, db, ctx) => deal
+        confirmationQuestion:
+          text: Prepare a break-up e-mail draft and close this deal as Lost (No-show / Ghosting)?
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: PauseDeal
+        openTarget: Modal
+        label:
+          text: Pause
+        icon: AlarmClock
+        visible: (deal, db, ctx) => Access.MayWrite(ctx, db) && !deal.Paused && deal.DealStage != DealStage._7WON && deal.DealStage != DealStage._9LOST && deal.DealStage != DealStage._8MERGED && deal.DealStage != DealStage._0NONE
+        parameters:
+          Deal: (deal, db, ctx) => deal
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: ResumeDeal
+        label:
+          text: Cancel the pause
+        icon: Redo
+        visible: (deal, db, ctx) => Access.MayWrite(ctx, db) && deal.Paused && deal.DealStage != DealStage._8MERGED
+        parameters:
+          Deal: (deal, db, ctx) => deal
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: HtmlBox
+        htmlContent: (deal, db, ctx) => TagPalette.BoxHtml(deal.Tags)
+        stylesheet: (deal, db, ctx) => TagPalette.Css()
+        visible: (deal, db, ctx) => deal.Tags.Any()
+      - type: Box
+        visible: (deal, db, ctx) => deal.DealStage == DealStage._8MERGED
+        surface: Warning
+        border: true
+        radius: Sm
+        padding:
+          vertical: Sm
+          horizontal: Md
+        direction: Horizontal
+        gap: Md
+        align: Center
+        wrap: true
+        elements:
+          - type: Text
+            style: Important
+            content: (deal, db, ctx) => DealSplitMerge.MergedBanner(db, ctx, deal)
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: Deal detail
+            entity: "(deal, db, ctx) => deal.MergedInto != null && Scope.CanViewDeal(db, ctx, deal.MergedInto) ? deal.MergedInto : deal"
+            icon: ExternalLink
+            visible: (deal, db, ctx) => deal.MergedInto != null && Scope.CanViewDeal(db, ctx, deal.MergedInto)
+            label:
+              text: Open target deal
+      - type: NotificationBox
+        content: (deal, db, ctx) => DealPause.Note(deal)
+        visible: (deal, db, ctx) => deal.Paused && deal.DealStage != DealStage._8MERGED
+        notificationBoxType: Info
+      - type: NotificationBox
+        content: (deal, db, ctx) => ObchodUi.InquiryNote(deal)
+        visible: (deal, db, ctx) => deal.DealStage == DealStage._0NONE
+        notificationBoxType: Info
+      - type: Box
+        visible: (deal, db, ctx) => ObchodUi.DealStateKind(db, deal) != ""
+        surface: (deal, db, ctx) => ObchodUi.DealStateKind(db, deal) switch { "won" => BoxSurface.Success, "lost" => BoxSurface.Danger, _ => BoxSurface.Warning }
+        border: true
+        radius: Sm
+        padding:
+          vertical: Sm
+          horizontal: Md
+        elements:
+          - type: Text
+            style: Important
+            content: (deal, db, ctx) => ObchodUi.DealStateNote(db, deal)
+      - type: NotificationBox
+        content: (deal, db, ctx) => ProductFamilyUtils.DescribePendingProductSwitch(db, deal)
+        visible: (deal, db, ctx) => ProductFamilyUtils.DescribePendingProductSwitch(db, deal) != ""
+        notificationBoxType: Warning
+      - type: ColumnLayout
+        columns:
+          - - type: ColumnLayout
+              columns:
+                - - type: Field
+                    property: Name
+                  - type: Field
+                    property: Company
+                    options: (item, db, ctx) => Scope.CompaniesOfTenant(db.CompanySet, db, ctx).OrderBy(x => x.Name)
+                    enabled: (deal, db, ctx) => !DealUtils.CompanyAndProductLocked(db, deal)
+                  - type: Field
+                    property: Contact
+                    options: "(deal, db, ctx) => deal.Company != null ? Scope.Contacts(db.ContactSet, db, ctx).Where(x => x == deal.Contact || x.Company == deal.Company) : Scope.Contacts(db.ContactSet, db, ctx)"
+                    validators:
+                      - message:
+                          text: The contact belongs to another company than the deal.
+                        severity: Warning
+                        when: (deal, db, ctx) => DealUtils.ContactMatchesCompany(deal.Contact, deal.Company)
+                  - type: Field
+                    property: Product
+                    options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+                    enabled: (deal, db, ctx) => !DealUtils.CompanyAndProductLocked(db, deal)
+                  - type: Field
+                    property: InquirySource
+                    options: (deal, db, ctx) => Scope.InquirySources(db.InquirySourceSet, db, ctx).Where(x => x == deal.InquirySource || !x.Archived).OrderBy(x => x.Name)
+                  - type: Field
+                    property: SourceDetail
+                    visible: (deal, db, ctx) => deal.DealStage == DealStage._0NONE || deal.InquirySource != null || !string.IsNullOrWhiteSpace(deal.SourceDetail)
+                - - type: Field
+                    property: Owner
+                    options: (item, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                  - type: Field
+                    property: Team
+                    tooltip:
+                      text: Colleagues who work on the deal with the owner; they see it and its activities.
+                    options: (item, db, ctx) => Scope.People(db.AppUserSet, db, ctx).Where(x => item.Owner == null || x != item.Owner).OrderBy(x => x.Name)
+                  - type: Field
+                    property: Tags
+                    options: (deal, db, ctx) => Scope.Tags(db.TagSet, db, ctx).Where(x => x.AppliesTo == TagAppliesTo.DEAL).OrderBy(x => x.Name)
+                  - type: Field
+                    property: Territory
+                    options: (deal, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+                  - type: Field
+                    property: DealKind
+                  - type: Field
+                    property: LossReason
+                  - type: Field
+                    property: Tenant
+                    options: (item, db, ctx) => Scope.MyTenants(db.TenantSet, db, ctx)
+                    visible: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+          - - type: PageView
+              entity: Deal
+              sharedView: Deal view2
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Activities
+            icon: Tasks
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Button
+                        style: Secondary
+                        action: OpenPage
+                        page: MakeCall
+                        openTarget: Modal
+                        label:
+                          text: Call
+                        icon: PhonePlus
+                        enabled: (deal, db, ctx) => deal.Contact != null || deal.Contacts.Any()
+                        parameters:
+                          User: (deal, db, ctx) => db.AppUserSet.FirstOrDefault(a => a.Account == ctx.User)
+                          Deal: (deal, db, ctx) => deal
+                          Contact: (deal, db, ctx) => deal.Contact
+                          Phone: '(deal, db, ctx) => deal.Contact != null ? (deal.Contact.Phone ?? "") : ""'
+                      - type: Button
+                        style: Secondary
+                        action: OpenPage
+                        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                        page: Add new activity
+                        openTarget: Modal
+                        label:
+                          text: Add activity
+                        icon: Create
+                        parameters:
+                          FromContext: true
+                          AssignedTo: (deal, db, ctx) => db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)
+                          Contact: (deal, db, ctx) => deal.Contact
+                          Deal: (deal, db, ctx) => deal
+                          Product: (deal, db, ctx) => deal.Product
+                          PriceTier: (deal, db, ctx) => deal.PriceTier
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        autoRefresh: true
+                        dataSource: |-
+
+                          (deal, db, ctx) => VisibilityScope.VisibleFor(db, ctx, ActivityUtils.OfCustomer(db, deal, deal.Contact))
+                        entity: Activity
+                        defaultSortColumn: PlannedTo
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Entity
+                            name: Activity
+                            label:
+                              text: Activity
+                            value: (item, model, db, ctx) => item
+                            display: '(item, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(item.Id) ? item.Name + " · " + App.Translations.Calendar.InvitationMark : item.Name'
+                            detailPage: Activity detail
+                            customSort: (item, model, db, ctx) => item.Name
+                          - type: Text
+                            name: PlannedTo
+                            label:
+                              text: Planned to
+                            value: '(activity, model, db, ctx) => activity.PlannedTo.HasValue ? activity.PlannedTo.Value.ToShortDateString()+ " " + activity.PlannedTo.Value.ToShortTimeString() : ""'
+                            customSort: (activity, model, db, ctx) => activity.PlannedTo
+                          - type: Entity
+                            name: AssignedTo
+                            label:
+                              text: Assigned to
+                            value: (activity, model, db, ctx) => activity.AssignedTo
+                            display: (activity, model, db, ctx) => activity.AssignedTo.Name
+                            detailPage: User detail
+                          - type: Text
+                            name: ActivityState
+                            label:
+                              text: Activity State
+                            value: (activity, model, db, ctx) => activity.ActivityState.Name
+                          - type: Text
+                            name: Type
+                            label:
+                              text: Type
+                            value: (activity, model, db, ctx) => activity.Type.Name
+                          - type: Entity
+                            name: Contact
+                            label:
+                              text: Contact
+                            value: (activity, model, db, ctx) => activity.Contact
+                            display: (activity, model, db, ctx) => $"{activity.Contact.Name} {activity.Contact.Surname}"
+                            detailPage: Contact detail
+                          - type: Entity
+                            name: Deal
+                            label:
+                              text: Deal
+                            value: (activity, model, db, ctx) => activity.Deal
+                            display: (activity, model, db, ctx) => activity.Deal.Name
+                            detailPage: Deal detail
+                          - type: Text
+                            name: DateCreated
+                            label:
+                              text: Date Created
+                            value: (activity, model, db, ctx) => activity.DateCreated.ToShortDateString()+ " " + activity.DateCreated.ToShortTimeString()
+                            customSort: (activity, model, db, ctx) => activity.DateCreated
+                          - type: Text
+                            name: StepVisibility
+                            label:
+                              text: Step Visibility
+                            value: (activity, model, db, ctx) => activity.StepVisibility.Name
+                        highlights:
+                          - name:
+                              text: Activity is new
+                            shading: Primary
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEW
+                          - name:
+                              text: Activity is done
+                            shading: Success
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.CLOSE || activity.ActivityState == ActivityState.NEXT || activity.ActivityState == ActivityState.STAY || activity.ActivityState == ActivityState.SEND
+                          - name:
+                              text: Activity is cancel
+                            shading: Secondary
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.CANCEL
+                          - name:
+                              text: In delay
+                            shading: Danger
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.NEW && activity.PlannedTo <= DateTime.Now
+                          - name:
+                              text: Other deal
+                            italic: true
+                            when: (activity, model, db, ctx) => activity.Deal != null && activity.Deal != model
+                          - name:
+                              text: Activity is AI
+                            shading: Warning
+                            when: (activity, model, db, ctx) => activity.ActivityState == ActivityState.AI
+                          - name:
+                              text: Invitation to send
+                            shading: Danger
+                            bold: true
+                            columns:
+                              - Activity
+                            when: (activity, model, db, ctx) => CalendarPushStatus.InvitationsToSend(db, ctx).Contains(activity.Id)
+                        filters:
+                          - name: Type
+                            label:
+                              text: Type
+                            constraint: AnyOf
+                            value: (activity) => activity.Type
+                          - name: AssignedTo
+                            label:
+                              text: Assigned to
+                            constraint: AnyOf
+                            value: (activity) => activity.AssignedTo
+                          - name: ActivityState
+                            label:
+                              text: Activity State
+                            constraint: AnyOf
+                            value: (activity) => activity.ActivityState
+                        filtersView:
+                          elements:
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: ActivityState
+                                - - type: Field
+                                    property: Type
+                                - - type: Field
+                                    property: AssignedTo
+                                    options: (filter, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 100
+          - label:
+              text: Result
+            icon: CheckCircle
+            visible: (deal, db, ctx) => deal.DealStage == DealStage._7WON || deal.DealStage == DealStage._9LOST || !string.IsNullOrEmpty(deal.ReasonForLossOrWin)
+            elements:
+              - type: Field
+                property: ReasonForLossOrWin
+          - label:
+              text: Stage criteria
+            icon: Tasks
+            visible: (deal, db, ctx) => StageCriteria.HasCriteria(db, deal)
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Evidenced criteria of the stage
+                description: (deal, db, ctx) => StageCriteria.ProgressText(db, deal)
+              - type: NotificationBox
+                notificationBoxType: Warning
+                visible: (deal, db, ctx) => StageCriteria.MissingRequiredWarning(db, deal) != ""
+                content: (deal, db, ctx) => StageCriteria.MissingRequiredWarning(db, deal)
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 50
+                dataSource: (deal, db, ctx) => StageCriteria.EffectiveForDeal(db, ctx, deal).AsQueryable()
+                clientEvaluation: true
+                entity: StageCriterion
+                displayMode: Compact
+                columns:
+                  - type: Text
+                    name: Name
+                    label:
+                      text: What we need to know
+                    value: (item, deal, db, ctx) => item.Name
+                    sortable: false
+                  - type: Text
+                    name: Status
+                    label:
+                      text: Status
+                    value: (item, deal, db, ctx) => StageCriteria.StatusLabelFor(db, deal, item)
+                    sortable: false
+                  - type: Text
+                    name: Value
+                    label:
+                      text: What we found out
+                    value: (item, deal, db, ctx) => StageCriteria.ValueFor(db, deal, item)
+                    sortable: false
+                  - type: Text
+                    name: Quote
+                    label:
+                      text: Quote
+                    value: (item, deal, db, ctx) => StageCriteria.QuoteFor(db, deal, item)
+                    sortable: false
+                  - type: Text
+                    name: Source
+                    label:
+                      text: Source
+                    value: (item, deal, db, ctx) => StageCriteria.SourceLabelFor(db, deal, item)
+                    sortable: false
+                  - type: Action
+                    name: Actions
+                    actions:
+                      - actionType: OpenPage
+                        page: Activity detail
+                        icon: ExternalLink
+                        label:
+                          text: Open the source
+                        entity: (item, deal, db, ctx) => StageCriteria.ActivityFor(db, ctx, deal, item)
+                        visible: (item, deal, db, ctx) => StageCriteria.ActivityFor(db, ctx, deal, item) != null
+                      - actionType: OpenPage
+                        page: UpdateDealCriterion
+                        openTarget: Modal
+                        icon: Edit
+                        label:
+                          text: Edit
+                        visible: (item, deal, db, ctx) => StageCriteria.MayRecord(db, ctx, deal, item)
+                        parameters:
+                          Deal: (item, deal, db, ctx) => deal
+                          StageCriterion: (item, deal, db, ctx) => item
+                          Status: (item, deal, db, ctx) => StageCriteria.StatusFor(db, deal, item)
+                          Value: (item, deal, db, ctx) => StageCriteria.ValueFor(db, deal, item)
+                          Quote: (item, deal, db, ctx) => StageCriteria.QuoteFor(db, deal, item)
+                highlights:
+                  - name:
+                      text: Required
+                    bold: true
+                    columns:
+                      - Name
+                    when: (item, deal, db, ctx) => item.Required
+                  - name:
+                      text: Evidenced
+                    shading: Success
+                    columns:
+                      - Status
+                    when: (item, deal, db, ctx) => StageCriteria.IsEvidenced(db, deal, item)
+          - label:
+              text: Products and price
+            icon: MoneyCircle
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                    page: DealItem create
+                    openTarget: Modal
+                    label:
+                      text: Add item
+                    icon: Create
+                    parameters:
+                      Deal: (deal, db, ctx) => deal
+                      PriceTier: (deal, db, ctx) => deal.PriceTier
+              - type: SectionHeader
+                title:
+                  text: Price
+                actions:
+                  - type: Button
+                    style: Secondary
+                    action: ExecuteCommand
+                    command: ApplyPriceTier
+                    label:
+                      text: Apply price tier
+                    icon: BadgeDollar
+                    confirmationQuestion:
+                      text: Replace the price-list items of this deal with the items of the selected price tier? Prices you edited on them are lost; items you added by hand stay.
+                    parameters:
+                      Entity: (model, db, ctx) => model
+                  - type: Button
+                    style: Secondary
+                    action: ExecuteCommand
+                    command: UseAgreedPrices
+                    label:
+                      text: Use agreed prices
+                    icon: BadgeDollar
+                    visible: (deal, db, ctx) => deal.Company != null && db.CustomerPriceSet.Any(p => p.Company == deal.Company)
+                    parameters:
+                      Entity: (model, db, ctx) => model
+              - type: PageView
+                entity: Deal
+                sharedView: Deal view1
+              - type: Box
+                visible: (deal, db, ctx) => DealProducts.Of(db, deal).Count > 1
+                margin:
+                  top: Lg
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Products in the deal
+                  - type: DataGrid
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    pageSize: 15
+                    dataSource: (deal, db, ctx) => DealProducts.Of(db, deal).ToList().AsQueryable()
+                    entity: Product
+                    displayMode: Compact
+                    columns:
+                      - type: Entity
+                        name: Product
+                        label:
+                          text: Product
+                        value: (p, deal, db, ctx) => p
+                        display: (p, deal, db, ctx) => p.Name
+                        detailPage: Product detail
+                        sortable: false
+                      - type: Text
+                        name: Process
+                        label:
+                          text: Process
+                        value: (p, deal, db, ctx) => DealProducts.ProcessName(db, deal, p.Id)
+                        sortable: false
+                      - type: Text
+                        name: Type
+                        label:
+                          text: Type
+                        value: (p, deal, db, ctx) => p.ProductType.Name
+                        sortable: false
+                      - type: Decimal
+                        name: Value
+                        label:
+                          text: Value
+                        value: (p, deal, db, ctx) => DealProducts.ValueOf(db, deal, p)
+                      - type: Text
+                        name: Role
+                        label:
+                          text: Role in the deal
+                        value: "(p, deal, db, ctx) => p == deal.Product ? App.Translations.SalesOrders.RoleLeads : App.Translations.SalesOrders.RoleAdds"
+                        sortable: false
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        visible: (deal, db, ctx) => Access.CanOn(ctx, db, Permission.PricesView, deal.Tenant)
+                        dataSource: (deal, db, ctx) => db.DealItemSet.Where(x => x.Deal == deal)
+                        entity: DealItem
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (dealItem, model, db, ctx) => dealItem
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: DealItem detail
+                            openTarget: Modal
+                          - type: Text
+                            name: PriceItemType
+                            label:
+                              text: Price Item Type
+                            value: (dealItem, model, db, ctx) => dealItem.PriceItemType.Name
+                          - type: Decimal
+                            name: Price
+                            label:
+                              text: Price
+                            value: (dealItem, model, db, ctx) => dealItem.Price
+                          - type: Text
+                            name: AgreedPrice
+                            label:
+                              text: Agreed price
+                            value: (dealItem, model, db, ctx) => db.CustomerPriceSet.Where(p => p.Company == dealItem.Deal.Company && ((dealItem.PriceItem != null && p.PriceItem == dealItem.PriceItem) || (dealItem.PriceItem == null && p.ServiceName == dealItem.Name))).Select(p => p.Price.ToString()).FirstOrDefault()!
+                          - type: Text
+                            name: Recurring
+                            label:
+                              text: Recurring
+                            value: "(dealItem, model, db, ctx) => dealItem.Recurring ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                            customSort: (dealItem, model, db, ctx) => dealItem.Recurring
+                          - type: Long
+                            name: Count
+                            label:
+                              text: Count
+                            value: (dealItem, model, db, ctx) => dealItem.Count
+                          - type: Long
+                            name: OrderGroup
+                            label:
+                              text: Order group
+                            value: (dealItem, model, db, ctx) => dealItem.OrderGroup
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: EntityDelete
+                                label:
+                                  text: Delete
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: Orders
+            icon: FileInvoice
+            visible: (deal, db, ctx) => (SalesOrders.Enabled(db, ctx) && (SalesOrders.CanAddTo(deal) || db.SalesOrderSet.Any(o => o.Deal == deal))) || MachineUtils.Enabled(db, ctx)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Button
+                        style: Secondary
+                        action: OpenPage
+                        page: NewSalesOrder
+                        openTarget: Modal
+                        visible: (deal, db, ctx) => Access.MayWrite(ctx, db) && SalesOrders.Enabled(db, ctx) && SalesOrders.CanAddTo(deal)
+                        icon: Create
+                        label:
+                          text: New order
+                        parameters:
+                          Deal: (deal, db, ctx) => deal
+                          Kind: (deal, db, ctx) => OrderKind.ORDER
+                          Territory: (deal, db, ctx) => deal.Territory
+                      - type: Button
+                        style: Secondary
+                        action: OpenPage
+                        page: NewSalesOrder
+                        openTarget: Modal
+                        visible: (deal, db, ctx) => Access.MayWrite(ctx, db) && SalesOrders.Enabled(db, ctx) && SalesOrders.CanAddTo(deal)
+                        icon: Cogs
+                        label:
+                          text: New service call
+                        parameters:
+                          Deal: (deal, db, ctx) => deal
+                          Kind: (deal, db, ctx) => OrderKind.SERVICE
+              - type: PageView
+                visible: (deal, db, ctx) => SalesOrders.Enabled(db, ctx) && (SalesOrders.CanAddTo(deal) || db.SalesOrderSet.Any(o => o.Deal == deal))
+                elements:
+                  - type: DataGrid
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    pageSize: 15
+                    dataSource: (deal, db, ctx) => Scope.SalesOrders(db.SalesOrderSet, db, ctx).Where(o => o.Deal == deal)
+                    entity: SalesOrder
+                    defaultSortColumn: OrderDate
+                    defaultSortDirection: Desc
+                    columns:
+                      - type: Entity
+                        name: Number
+                        label:
+                          text: Order
+                        value: (o, deal, db, ctx) => o
+                        display: (o, deal, db, ctx) => o.Number
+                        detailPage: SalesOrder detail
+                      - type: Text
+                        name: OrderDate
+                        label:
+                          text: Date
+                        value: (o, deal, db, ctx) => o.OrderDate.ToString("dd.MM.yyyy")
+                        customSort: (o, deal, db, ctx) => o.OrderDate
+                      - type: Text
+                        name: Kind
+                        label:
+                          text: Kind
+                        value: (o, deal, db, ctx) => o.Kind.Name
+                      - type: Text
+                        name: EndCustomer
+                        label:
+                          text: End customer
+                        value: '(o, deal, db, ctx) => o.EndCustomer != null ? o.EndCustomer.Name : ""'
+                      - type: Text
+                        name: Territory
+                        label:
+                          text: Territory
+                        value: '(o, deal, db, ctx) => o.Territory != null ? o.Territory.Name : ""'
+                      - type: Decimal
+                        name: Total
+                        label:
+                          text: Total
+                        value: (o, deal, db, ctx) => o.Lines.Sum(l => l.Price * l.Count)
+                        summaryType: Sum
+                      - type: Text
+                        name: Source
+                        label:
+                          text: Source
+                        value: (o, deal, db, ctx) => o.Source.Name
+                    density: Comfortable
+              - type: PageView
+                visible: (deal, db, ctx) => MachineUtils.Enabled(db, ctx)
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Delivered units
+                        actions:
+                          - type: Button
+                            style: Secondary
+                            action: OpenPage
+                            visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                            page: Machine create
+                            openTarget: Modal
+                            label:
+                              text: New delivered unit
+                            icon: Create
+                            parameters:
+                              SaleDeal: (deal, db, ctx) => deal
+                              Partner: (deal, db, ctx) => deal.Company
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (deal, db, ctx) => MachineUtils.OfDeal(db, ctx, deal)
+                        entity: Machine
+                        columns:
+                          - type: Entity
+                            name: Machine
+                            label:
+                              text: Delivered unit
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => MachineUtils.Display(item.ModelName, item.SerialNumber)
+                            customSort: (item, model, db, ctx) => item.SerialNumber
+                            detailPage: Machine detail
+                          - type: Text
+                            name: Relation
+                            label:
+                              text: On this deal
+                            value: (machine, model, db, ctx) => MachineUtils.RelationTo(machine.SaleDeal == model)
+                            sortable: false
+                          - type: Entity
+                            name: EndCustomer
+                            label:
+                              text: End customer
+                            value: (machine, model, db, ctx) => machine.EndCustomer
+                            display: (machine, model, db, ctx) => machine.EndCustomer.Name
+                            detailPage: Company detail
+                          - type: Text
+                            name: Warranty
+                            label:
+                              text: Warranty
+                            value: (machine, model, db, ctx) => MachineUtils.WarrantyText(machine.WarrantyUntil, DateTime.Today)
+                            customSort: (machine, model, db, ctx) => machine.WarrantyUntil
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: Statistics
+            icon: ChartBar
+            visible: (deal, db, ctx) => SalesOrders.Enabled(db, ctx) && deal.Company != null && Scope.SalesOrders(db.SalesOrderSet, db, ctx).Any(o => o.Deal.Company == deal.Company)
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Orders
+                          value: (deal, db, ctx) => PartnerSales.TotalOrders(db, ctx, null, null, null, PartnerSales.Of(deal.Company), null)
+                          display: (deal, db, ctx) => PartnerSales.TotalOrders(db, ctx, null, null, null, PartnerSales.Of(deal.Company), null).ToString("N0")
+                          caption:
+                            text: last 12 months
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Units
+                          value: (deal, db, ctx) => PartnerSales.TotalUnits(db, ctx, null, null, null, PartnerSales.Of(deal.Company), null)
+                          display: (deal, db, ctx) => PartnerSales.TotalUnits(db, ctx, null, null, null, PartnerSales.Of(deal.Company), null).ToString("#,##0.##")
+                          caption:
+                            text: last 12 months
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Md
+                      elements:
+                        - type: Statistic
+                          label:
+                            text: Revenue
+                          value: (deal, db, ctx) => PartnerSales.TotalRevenue(db, ctx, null, null, null, PartnerSales.Of(deal.Company), null)
+                          display: (deal, db, ctx) => PartnerSales.TotalRevenue(db, ctx, null, null, null, PartnerSales.Of(deal.Company), null).ToString("N0")
+                          caption:
+                            text: last 12 months
+              - type: ColumnLayout
+                margin:
+                  top: Lg
+                columns:
+                  - - type: BarGraph
+                      title:
+                        text: Revenue by month (last 12 months)
+                      typeCustomSettings:
+                        labelsSource: (deal, _, db, ctx) => PartnerSales.MonthLabels(null, null)
+                        series:
+                          - seriesTitle:
+                              text: Revenue
+                            lineColor: "#131B1F"
+                            fillColor: "#E9A23B"
+                            seriesSource: (deal, _, db, ctx) => PartnerSales.RevenueByMonth(db, ctx, null, null, null, PartnerSales.Of(deal.Company), null)
+                  - - type: BarGraph
+                      title:
+                        text: Units by product
+                      typeCustomSettings:
+                        labelsSource: (deal, _, db, ctx) => PartnerSales.ItemLabels(db, ctx, null, null, null, PartnerSales.Of(deal.Company), null)
+                        series:
+                          - seriesTitle:
+                              text: Units
+                            lineColor: "#4F6D7A"
+                            fillColor: "#6B8A99"
+                            seriesSource: (deal, _, db, ctx) => PartnerSales.UnitsByItem(db, ctx, null, null, null, PartnerSales.Of(deal.Company), null)
+              - type: ColumnLayout
+                columns:
+                  - - type: PieGraph
+                      title:
+                        text: Revenue by territory
+                      visualType: Doughnut
+                      slices: (deal, _, db, ctx) => PartnerSales.RevenueByTerritory(db, ctx, null, null, null, PartnerSales.Of(deal.Company), null)
+                  - - type: PieGraph
+                      title:
+                        text: Service calls by product
+                      visualType: Doughnut
+                      slices: (deal, _, db, ctx) => PartnerSales.ServiceByItem(db, ctx, null, null, null, PartnerSales.Of(deal.Company))
+          - label:
+              text: Contacts
+            icon: AddressCard
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Button
+                        style: Secondary
+                        action: OpenPage
+                        page: AddDealContact
+                        openTarget: Modal
+                        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                        label:
+                          text: Add to deal
+                        icon: Create
+                        parameters:
+                          Deal: (deal, db, ctx) => deal
+                      - type: Button
+                        action: OpenPage
+                        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                        style: Primary
+                        page: Contact create
+                        openTarget: Modal
+                        label:
+                          text: Add Contact
+                        icon: Create
+                        parameters:
+                          Company: (deal, db, ctx) => deal.Company
+              - type: NotificationBox
+                content: (deal, db, ctx) => ContactRoles.Summary(db, deal).Text
+                visible: (deal, db, ctx) => deal.Company != null && !ContactRoles.Summary(db, deal).Warning
+                notificationBoxType: Simple
+              - type: NotificationBox
+                content: (deal, db, ctx) => ContactRoles.Summary(db, deal).Text
+                visible: (deal, db, ctx) => deal.Company != null && ContactRoles.Summary(db, deal).Warning
+                notificationBoxType: Warning
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (deal, db, ctx) => Scope.Contacts(db.ContactSet, db, ctx).Where(c => c == deal.Contact || deal.Contacts.Select(x => x.Id).Contains(c.Id) || (deal.Company != null && c.Company == deal.Company))
+                        entity: Contact
+                        clientEvaluation: true
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (contact, model, db, ctx) => contact
+                            display: (item, model, db, ctx) => item.Name + " " + item.Surname
+                            detailPage: Contact detail
+                          - type: Text
+                            name: Email
+                            label:
+                              text: Email
+                            value: (contact, model, db, ctx) => contact.Email
+                          - type: Text
+                            name: Phone
+                            label:
+                              text: Phone
+                            value: (contact, model, db, ctx) => contact.Phone
+                          - type: Text
+                            name: OnTheDealAs
+                            label:
+                              text: On the deal as
+                            value: (contact, model, db, ctx) => DealContacts.RoleOn(model, contact)
+                            sortable: false
+                          - type: Text
+                            name: Roles
+                            label:
+                              text: Roles
+                            value: (contact, model, db, ctx) => string.Join(", ", contact.Roles.Select(r => r.Name))
+                            customSort: (contact, model, db, ctx) => contact.Roles.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+                          - type: Text
+                            name: JobTitle
+                            label:
+                              text: Job title
+                            value: (contact, model, db, ctx) => contact.Role
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Contact: (row, model, db, ctx) => row
+                                  Deal: (row, model, db, ctx) => model
+                                command: OpenAddActivityForContact
+                                label:
+                                  text: Create activity
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Deal: (row, model, db, ctx) => model
+                                  Contact: (row, model, db, ctx) => row
+                                command: RemoveDealContact
+                                label:
+                                  text: Remove from deal
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Contact: (row, model, db, ctx) => row
+                                command: SetContactRoles
+                                label:
+                                  text: Set roles
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+          - label:
+              text: Documents
+            icon: TextFile
+            elements:
+              - type: Stack
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Documents
+                    actions:
+                      - type: Button
+                        style: Secondary
+                        action: OpenPage
+                        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                        page: Deal document create
+                        openTarget: Modal
+                        icon: Create
+                        label:
+                          text: New document
+                        parameters:
+                          Deal: (deal, db, ctx) => deal
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        pageSize: 15
+                        dataSource: (deal, db, ctx) => db.GeneratedDocumentSet.Where(x => x.Deal == deal)
+                        entity: GeneratedDocument
+                        displayMode: Compact
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (generatedDocument, model, db, ctx) => generatedDocument
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Document detail
+                          - type: Text
+                            name: Product
+                            label:
+                              text: Product
+                            value: '(generatedDocument, model, db, ctx) => generatedDocument.Product != null ? generatedDocument.Product.Name : ""'
+                            customSort: (generatedDocument, model, db, ctx) => generatedDocument.Product.Name
+                          - type: Text
+                            name: Owner
+                            label:
+                              text: Owner
+                            value: '(item, model, db, ctx) => item.Owner != null ? item.Owner.Name : ""'
+                            customSort: (item, model, db, ctx) => item.Owner.Name
+                          - type: Text
+                            name: DocumentNumber
+                            label:
+                              text: Document Number
+                            value: (generatedDocument, model, db, ctx) => generatedDocument.DocumentNumber
+                          - type: Text
+                            name: DocumentStatus
+                            label:
+                              text: Document Status
+                            value: (generatedDocument, model, db, ctx) => generatedDocument.DocumentStatus.Name
+                        highlights:
+                          - name:
+                              text: Draft
+                            shading: Warning
+                            when: (item, model, db, ctx) => item.DocumentStatus == DocumentStatus.NEW
+                          - name:
+                              text: Signed
+                            shading: Success
+                            when: (item, model, db, ctx) => item.DocumentStatus == DocumentStatus.SIGNED
+                          - name:
+                              text: Canceled
+                            shading: Secondary
+                            when: (item, model, db, ctx) => item.DocumentStatus == DocumentStatus.CANCELED
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+              - type: SectionHeader
+                title:
+                  text: Attachments
+                actions:
+                  - type: Button
+                    action: OpenPage
+                    visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+                    style: Secondary
+                    page: Attachment create
+                    openTarget: Modal
+                    label:
+                      text: New attachment
+                    icon: Create
+                    parameters:
+                      Deal: (item, db, ctx) => item
+                  - type: Button
+                    style: Secondary
+                    action: OpenPage
+                    visible: (deal, db, ctx) => Access.MayWrite(ctx, db) && OrderReadingUtils.Candidates(db, ctx, deal).Any()
+                    page: ReadOrder
+                    openTarget: Modal
+                    label:
+                      text: Read the order (AI)
+                    icon: Magic
+                    parameters:
+                      Deal: (deal, db, ctx) => deal
+                      Attachment: (deal, db, ctx) => OrderReadingUtils.Candidates(db, ctx, deal).FirstOrDefault()
+              - type: Stack
+                elements:
+                  - type: Image
+                    imageUrl: (deal, db, ctx) => AttachmentPreview.LatestImageUrl(db, ctx, deal, null)
+                    visible: (deal, db, ctx) => AttachmentPreview.LatestImage(db, ctx, deal, null) != null
+                    mask: RoundedCorners
+                    maxHeight: 240px
+                  - type: DataGrid
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    pageSize: 15
+                    dataSource: (deal, db, ctx) => Scope.VisibleAttachments(db.AttachmentSet, db, ctx).Where(x => x.Deal == deal || (x.Activity != null && x.Activity.Deal == deal))
+                    entity: Attachment
+                    displayMode: Compact
+                    defaultSortColumn: DateCreated
+                    defaultSortDirection: Desc
+                    columns:
+                      - type: Entity
+                        name: Attachment
+                        label:
+                          text: Attachment
+                        value: (item, model, db, ctx) => item
+                        display: '(item, model, db, ctx) => string.IsNullOrEmpty(item.Name)? "Detail" : item.Name'
+                        detailPage: Attachment detail
+                        openTarget: Modal
+                      - type: Document
+                        name: File
+                        label:
+                          text: File
+                        value: (attachment, model, db, ctx) => attachment.File
+                        display: (revision) => revision?.FileName ?? ""
+                      - type: Text
+                        name: UserCreated
+                        label:
+                          text: User Created
+                        value: (attachment, model, db, ctx) => attachment.UserCreated.Name
+                      - type: Text
+                        name: DateCreated
+                        label:
+                          text: Date Created
+                        value: (attachment, model, db, ctx) => attachment.DateCreated.ToShortDateString()+ " " + attachment.DateCreated.ToShortTimeString()
+                        customSort: (attachment, model, db, ctx) => attachment.DateCreated
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+          - label:
+              text: Group
+            icon: Fax
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    visible: (deal, db, ctx) => Access.MayWrite(ctx, db) && deal.DealStage != DealStage._0NONE && deal.DealStage != DealStage._8MERGED
+                    style: Primary
+                    page: CreateLinkedDeal
+                    openTarget: Modal
+                    label:
+                      text: Create Linked Deal
+                    parameters:
+                      SourceDeal: (deal, db, ctx) => deal
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: Field
+                        property: RelatedDeals
+                        tooltip:
+                          text: Deals of the same company picked here join the group of this deal.
+                        options: (deal, db, ctx) => Scope.Deals(db.DealSet, db, ctx).Where(x => x.Id != deal.Id && x.DealStage != DealStage._8MERGED && deal.Company != null && x.Company == deal.Company).OrderBy(x => x.Name)
+                      - type: NotificationBox
+                        notificationBoxType: Info
+                        visible: (deal, db, ctx) => !DealGroup.HasOthers(db, ctx, deal)
+                        content:
+                          text: This deal is not linked to another deal yet. A product of another process gets a linked deal with the button above, or when you add its item.
+                      - type: Box
+                        visible: (deal, db, ctx) => DealGroup.HasOthers(db, ctx, deal)
+                        elements:
+                          - type: SectionHeader
+                            title:
+                              text: Deals of the group
+                            description:
+                              text: The group has no value of its own. Every deal keeps its value, its stage and its forecast.
+                          - type: DataGrid
+                            responsive:
+                              mode: OverflowToPanel
+                              visibleFirstColumns: 1
+                              visibleLastColumns: 1
+                            pageSize: 50
+                            dataSource: (deal, db, ctx) => DealGroup.Members(db, ctx, deal).ToList().AsQueryable()
+                            entity: Deal
+                            displayMode: Compact
+                            columns:
+                              - type: Entity
+                                name: Name
+                                label:
+                                  text: Deal
+                                value: (item, deal, db, ctx) => item
+                                display: (item, deal, db, ctx) => item.Name
+                                detailPage: Deal detail
+                                sortable: false
+                              - type: Text
+                                name: Process
+                                label:
+                                  text: Process
+                                value: (item, deal, db, ctx) => DealGroup.ProcessOf(item)
+                                sortable: false
+                              - type: Text
+                                name: Product
+                                label:
+                                  text: Product
+                                value: '(item, deal, db, ctx) => item.Product != null ? item.Product.Name : ""'
+                                sortable: false
+                              - type: Text
+                                name: DealStage
+                                label:
+                                  text: Deal Stage
+                                value: (item, deal, db, ctx) => DealGroup.StageOf(db, item)
+                                sortable: false
+                              - type: Decimal
+                                name: Value
+                                label:
+                                  text: Value
+                                value: (item, deal, db, ctx) => item.Value
+                              - type: Text
+                                name: Currency
+                                label:
+                                  text: Currency
+                                value: (item, deal, db, ctx) => DealGroup.CurrencyOf(item)
+                                sortable: false
+                              - type: Text
+                                name: Owner
+                                label:
+                                  text: Owner
+                                value: '(item, deal, db, ctx) => item.Owner != null ? item.Owner.Name : ""'
+                                sortable: false
+                            highlights:
+                              - name:
+                                  text: This deal
+                                bold: true
+                                when: (item, deal, db, ctx) => item.Id == deal.Id
+                              - name:
+                                  text: Deal is Won
+                                shading: Success
+                                when: (item, deal, db, ctx) => item.DealStage == DealStage._7WON
+                              - name:
+                                  text: Deal is Lost
+                                shading: Danger
+                                when: (item, deal, db, ctx) => item.DealStage == DealStage._9LOST
+                          - type: SectionHeader
+                            title:
+                              text: Shared people
+                          - type: NotificationBox
+                            notificationBoxType: Simple
+                            content: (deal, db, ctx) => DealGroup.PeopleNote(db, ctx, deal)
+                          - type: SectionHeader
+                            title:
+                              text: Shared timeline
+                            description:
+                              text: The activities of every deal of the group, read only. An activity belongs to one deal and opens there.
+                          - type: DataGrid
+                            responsive:
+                              mode: OverflowToPanel
+                              visibleFirstColumns: 1
+                              visibleLastColumns: 1
+                            pageSize: 15
+                            dataSource: (deal, db, ctx) => DealGroup.Timeline(db.ActivitySet, db, ctx, deal)
+                            entity: Activity
+                            defaultSortColumn: PlannedTo
+                            defaultSortDirection: Desc
+                            columns:
+                              - type: Entity
+                                name: Activity
+                                label:
+                                  text: Activity
+                                value: (item, deal, db, ctx) => item
+                                display: (item, deal, db, ctx) => item.Name
+                                detailPage: Activity detail
+                              - type: Text
+                                name: PlannedTo
+                                label:
+                                  text: Planned to
+                                value: '(activity, deal, db, ctx) => activity.PlannedTo.HasValue ? activity.PlannedTo.Value.ToShortDateString()+ " " + activity.PlannedTo.Value.ToShortTimeString() : ""'
+                                customSort: (activity, deal, db, ctx) => activity.PlannedTo
+                              - type: Entity
+                                name: Deal
+                                label:
+                                  text: Deal
+                                value: (activity, deal, db, ctx) => activity.Deal
+                                display: (activity, deal, db, ctx) => activity.Deal.Name
+                                detailPage: Deal detail
+                              - type: Text
+                                name: AssignedTo
+                                label:
+                                  text: Assigned to
+                                value: (activity, deal, db, ctx) => activity.AssignedTo.Name
+                              - type: Text
+                                name: ActivityState
+                                label:
+                                  text: Activity State
+                                value: (activity, deal, db, ctx) => activity.ActivityState.Name
+                              - type: Text
+                                name: Type
+                                label:
+                                  text: Type
+                                value: (activity, deal, db, ctx) => activity.Type.Name
+                            highlights:
+                              - name:
+                                  text: Other deal of the group
+                                italic: true
+                                when: (activity, deal, db, ctx) => activity.Deal != deal
+                            filtersView:
+                              elements:
+                                - type: Stack
+                            density: Comfortable
+          - label:
+              text: Activity Flow
+            icon: FolderTree
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: HtmlBox
+                        htmlContent: (deal, db, ctx) => HtmlBoxStyles.Html(HtmlBoxStyles.Render(HtmlBoxStyles.Key(ctx, "cv-chain", deal.Id), () => DealChainHtmlUtils.Render(DealChainUtils.Compute(db, deal))), "cv-chain")
+                        stylesheet: (deal, db, ctx) => HtmlBoxStyles.Css(HtmlBoxStyles.Remembered(HtmlBoxStyles.Key(ctx, "cv-chain", deal.Id), () => DealChainHtmlUtils.Render(DealChainUtils.Compute(db, deal))), "cv-chain")
+          - label:
+              text: ERP
+            icon: MoneyCircle
+            visible: (deal, db, ctx) => ObchodUi.DealHasErp(db, deal)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Box
+                    direction: Horizontal
+                    gap: Xs
+                    align: Center
+                    wrap: true
+                    elements:
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: SendToFlowERP
+                        label:
+                          text: Send to ERP
+                        visible: (deal, db, ctx) => GuardedActions.CanOn(db, ctx, Permission.ErpExport, deal) && (ErpAdapters.DealCan(db, deal, ErpCapabilities.Orders))
+                        parameters:
+                          Entity: (model, db, ctx) => model
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: IssueOneOffInvoice
+                        label:
+                          text: Issue one-off invoice
+                        icon: BadgeDollar
+                        visible: (deal, db, ctx) => GuardedActions.CanOn(db, ctx, Permission.InvoiceIssue, deal) && (ErpAdapters.DealCan(db, deal, ErpCapabilities.InvoicesOut))
+                        parameters:
+                          Entity: (model, db, ctx) => model
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: StartRecurringInvoicing
+                        label:
+                          text: Start recurring invoicing
+                        icon: BadgeDollar
+                        visible: (deal, db, ctx) => GuardedActions.CanOn(db, ctx, Permission.InvoiceIssue, deal) && (ErpAdapters.DealCan(db, deal, ErpCapabilities.RecurringOut))
+                        parameters:
+                          Entity: (model, db, ctx) => model
+                      - type: Button
+                        action: ExecuteCommand
+                        command: CancelDealInErp
+                        style: Danger
+                        label:
+                          text: Cancel in ERP
+                        confirmationQuestion:
+                          text: Cancel every open order of this deal in the ERP and end its recurring invoicing plans? Subscriptions stay in the ERP until someone ends them there.
+                        icon: Shredder
+                        visible: (deal, db, ctx) => GuardedActions.CanOn(db, ctx, Permission.OrderCancel, deal) && (FlowErpExporter.HasOpenOrders(db, deal))
+                        parameters:
+                          Entity: (model, db, ctx) => model
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: HtmlBox
+                        htmlContent: (deal, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-erp", deal.Id, () => ErpHtml.ForDeal(db, deal))
+                        stylesheet: (deal, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-erp", deal.Id, () => ErpHtml.ForDeal(db, deal))
+          - label:
+              text: AI costs
+            icon: MoneyCircle
+            visible: (deal, db, ctx) => Access.CanManageConfig(ctx, db)
+            elements:
+              - type: Stack
+                visible: (deal, db, ctx) => Access.CanManageConfig(ctx, db)
+                elements:
+                  - type: HtmlBox
+                    htmlContent: (deal, db, ctx) => HtmlBoxStyles.Html(HtmlBoxStyles.Render(HtmlBoxStyles.Key(ctx, "cv-aicost", deal.Id), () => AiCostReport.ForDeal(db, deal)), "cv-aicost")
+                    stylesheet: (deal, db, ctx) => HtmlBoxStyles.Css(HtmlBoxStyles.Remembered(HtmlBoxStyles.Key(ctx, "cv-aicost", deal.Id), () => AiCostReport.ForDeal(db, deal)), "cv-aicost")
+          - label:
+              text: History
+            icon: History
+            visible: (deal, db, ctx) => Access.CanManageConfig(ctx, db)
+            elements:
+              - type: EntityAuditTimeline
+          - label:
+              text: Dev
+            icon: Glasses
+            visible: (deal, db, ctx) => Operator.IsDeveloper(db, ctx)
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: Button
+                        action: EntityDelete
+                        style: Danger
+                        label:
+                          text: Delete
+                        confirmationQuestion:
+                          text: Are you sure you want to delete this deal?
+                        icon: Delete
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: Button
+                        style: Secondary
+                        action: ExecuteCommand
+                        command: RegenerateDealDescriptionFromActivities
+                        label:
+                          text: Deal generate description from activities
+                        parameters:
+                          Entity: (model, db, ctx) => model
+                      - type: Field
+                        property: PromptTest
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Fullscreen

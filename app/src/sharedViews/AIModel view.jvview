@@ -1,0 +1,33 @@
+entity: AIModel
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+          validators:
+            - message:
+                text: Can't be empty
+              severity: Error
+              when: (aIModel, db, ctx) => !String.IsNullOrEmpty(aIModel.Name)
+        - type: Field
+          property: Model
+          validators:
+            - message:
+                text: Can't be empty
+              severity: Error
+              when: (aIModel, db, ctx) => !String.IsNullOrEmpty(aIModel.Model)
+        - type: Field
+          property: BackupModel
+      - - type: Field
+          property: MaxTokens
+          rightAddon: (aIModel, db, ctx) => FieldAddon.OfString(App.Translations.SettingsUi.Tokens)
+          tooltip:
+            text: The longest answer. 0 = the default of the place that calls the model.
+        - type: Field
+          property: Temperature
+          tooltip:
+            text: 0 to 1, lower = more precise. 0 = the default.
+        - type: Field
+          property: Thinking
+          tooltip:
+            text: "Reasoning effort: none, minimal, low, medium or high. Empty = the model's default."

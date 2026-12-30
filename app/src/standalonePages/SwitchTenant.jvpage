@@ -1,0 +1,23 @@
+command: SwitchTenant
+elements:
+  - type: PageHeader
+    title:
+      text: Switch tenant
+    subtitle: (model, db, ctx) => FormsUi.CurrentTenantNow(db, ctx)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Switch
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Tenant
+        visible: (model, db, ctx) => !model.FromTenant || model.Tenant == null
+        options: (model, db, ctx) => Scope.MyTenants(db.TenantSet, db, ctx).OrderBy(x => x.Code)
+      - type: Text
+        content: (model, db, ctx) => FormsUi.TenantSubtitle(db, ctx, model.Tenant)
+        style: Important
+        visible: (model, db, ctx) => model.FromTenant && model.Tenant != null
+modalWindowSize: Small

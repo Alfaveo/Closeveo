@@ -1,0 +1,16 @@
+title:
+  text: Mail Queue Retry
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var mailQueue = model.Entity;
+
+      MailQueueUtils.Retry(db, mailQueue);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: MailQueue
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

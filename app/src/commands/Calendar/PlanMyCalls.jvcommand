@@ -1,0 +1,21 @@
+title:
+  text: Plan my calls
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var appUser = model.Entity;
+      if (appUser == null)
+          return new CommandResult(false, App.Translations.Calendar.ConnectCalendarFirst);
+      if (appUser.Account?.Id != ctx.User.Id && !Access.CanManageConfig(ctx, db))
+          return new CommandResult(false, App.Translations.Calendar.OnlySelfOrAdminPlanCalls);
+      var outcome = CallPlanner.PlanMyCalls(db, appUser, ctx.User);
+      return new CommandResult(outcome.Success, outcome.Message);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: AppUser
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

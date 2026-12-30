@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Microsoft webhook
+    endpointName: v1/webhook/microsoft
+    command: MicrosoftWebhook
+    authentication: Custom
+    allowedUsers:
+      - System
+    customAuthentication: Microsoft webhook
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

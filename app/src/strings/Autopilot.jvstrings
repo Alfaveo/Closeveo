@@ -1,0 +1,67 @@
+translations:
+  - name: AutopilotNeedsCompany
+    default: Fill in the name of the company.
+  - name: AutopilotMissingPrompts
+    default: The instance lacks the prompts of AI studio ({0}). Import the starter set (Settings › Import Settings, starter.yaml) first.
+  - name: AutopilotNotSetUp
+    default: This analysis is not set up by the autopilot.
+  - name: AutopilotAnalysisClosed
+    default: The analysis is {0}.
+  - name: AutopilotRunning
+    default: The autopilot is running already - see the progress on the Brief tab.
+  - name: AutopilotGoesOn
+    default: "The autopilot goes on: the brief, then the configuration. The Brief tab shows how far it got."
+  - name: AutopilotEnough
+    default: Thank you - that is enough. The brief and the configuration are being written now; the Brief tab shows the progress.
+  - name: AutopilotRecordingFailed
+    default: "The recording '{0}' was not transcribed: {1}"
+  - name: AutopilotDocumentUnread
+    default: The document '{0}' was not read - the brief sees only its name.
+  - name: AutopilotResearchFailed
+    default: "The research of the company failed: {0}"
+  - name: ProgressRecordings
+    default: Recordings
+  - name: ProgressDocuments
+    default: Documents
+  - name: ProgressResearch
+    default: Company research
+  - name: ProgressBrief
+    default: Brief
+  - name: ProgressConfiguration
+    default: Configuration
+  - name: ProgressDone
+    default: done
+  - name: ProgressWaiting
+    default: waiting
+  - name: ProgressWritten
+    default: written
+  - name: ProgressResearchOff
+    default: off (Feature Research)
+  - name: ProgressQuestions
+    default: questions - answer them in Questions and answers, or press Continue
+  - name: ProgressLastStep
+    default: "last step {0}: {1}"
+  - name: ProgressCheck
+    default: Check the brief below and the proposal on the Proposal tab, then apply it - Apply approves the brief.
+  - name: IdentityTitle
+    default: Identity and look
+  - name: IdentityWritten
+    default: written at Apply, outside the configuration.
+  - name: IdentityWrittenApproves
+    default: written at Apply, outside the configuration; Apply also approves the brief.
+  - name: IdentityNothing
+    default: "Tenant: nothing to fill (no research facts, or the fields are filled already)."
+  - name: IdentityTenantField
+    default: "Tenant {0}: {1}"
+  - name: IdentityColours
+    default: Brand colours
+  - name: IdentityNoColours
+    default: none found - the reference colours stay
+  - name: IdentityLogo
+    default: Logo
+  - name: IdentityNoLogo
+    default: none found
+  - name: IdentityMissing
+    default: "Still missing on the tenant for the document footer: {0} - fill it in Settings."
+  - name: TranscriptOf
+    default: Transcript of {0}

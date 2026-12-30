@@ -1,0 +1,16 @@
+title:
+  text: Process notes
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = model.Entity;
+
+      ActivityEvidence.PromoteDescriptionToEvidence(db, activity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

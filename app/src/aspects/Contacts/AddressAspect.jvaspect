@@ -1,0 +1,33 @@
+displayName: addressAspect
+displayNamePlural: addressAspects
+attributes:
+  - type: String
+    id: b512535a-a0a4-4cec-9d70-879a448bcda9
+    name: Adress
+    stringKind: Plain
+    defaultLabel:
+      text: Address
+  - type: String
+    id: 31eaba8c-8e8c-4fa0-b134-7b47ba762409
+    name: Street
+    stringKind: Plain
+    defaultLabel:
+      text: Street
+  - type: String
+    id: bbddd873-ed61-4af1-a839-1ecc074f5cf4
+    name: City
+    stringKind: Plain
+    defaultLabel:
+      text: City
+  - type: String
+    id: 1aceddf2-273a-4a93-9794-64bf2ede7f6d
+    name: ZIP
+    stringKind: Plain
+    defaultLabel:
+      text: ZIP
+  - type: String
+    id: 3e5a4aa1-8664-4c89-af6c-04bb4b3defb2
+    name: Country
+    stringKind: Plain
+    defaultLabel:
+      text: Country

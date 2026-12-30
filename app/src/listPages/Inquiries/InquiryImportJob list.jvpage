@@ -1,0 +1,148 @@
+address: inquiryimportjob-list
+wide: true
+elements:
+  - type: PageHeader
+    title:
+      text: Import history
+    visual:
+      type: Icon
+      icon: History
+    endActions:
+      - type: Button
+        style: Primary
+        action: OpenPage
+        page: ImportInquiries
+        openTarget: Modal
+        visible: (m, db, ctx) => Access.MayWrite(ctx, db)
+        label:
+          text: Import inquiries
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    autoRefresh: true
+    dataSource: (_, db, ctx) => Scope.InquiryImportJobs(db.InquiryImportJobSet, db, ctx)
+    entity: InquiryImportJob
+    defaultSortColumn: DateCreated
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: InquiryImportJob
+        label:
+          text: Import
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: InquiryImportJob detail
+      - type: Text
+        name: Status
+        label:
+          text: Status
+        value: '(job, model, db, ctx) => job.Status != null ? job.Status.Name : ""'
+      - type: Text
+        name: Progress
+        label:
+          text: Progress
+        value: (job, model, db, ctx) => $"{job.ProcessedRows} / {job.TotalRows}"
+        sortable: false
+      - type: Long
+        name: CreatedCount
+        label:
+          text: Created
+        value: (job, model, db, ctx) => job.CreatedCount
+      - type: Long
+        name: DuplicateCount
+        label:
+          text: Duplicates
+        value: (job, model, db, ctx) => job.DuplicateCount
+      - type: Long
+        name: InvalidCount
+        label:
+          text: Invalid
+        value: (job, model, db, ctx) => job.InvalidCount
+      - type: Long
+        name: ErrorCount
+        label:
+          text: Errors
+        value: (job, model, db, ctx) => job.ErrorCount
+      - type: Entity
+        name: InquirySource
+        label:
+          text: Inquiry source
+        value: (job, model, db, ctx) => job.InquirySource
+        display: '(job, model, db, ctx) => job.InquirySource != null ? job.InquirySource.Name : ""'
+        detailPage: InquirySource detail
+      - type: Entity
+        name: Owner
+        label:
+          text: Owner
+        value: (job, model, db, ctx) => job.Owner
+        display: '(job, model, db, ctx) => job.Owner != null ? job.Owner.Name : ""'
+        detailPage: User detail
+      - type: Text
+        name: DateCreated
+        label:
+          text: Started
+        value: (job, model, db, ctx) => job.DateCreated.ToShortDateString() + " " + job.DateCreated.ToShortTimeString()
+        customSort: (job, model, db, ctx) => job.DateCreated
+      - type: Text
+        name: FinishedAt
+        label:
+          text: Finished
+        value: '(job, model, db, ctx) => job.FinishedAt.HasValue ? job.FinishedAt.Value.ToShortDateString() + " " + job.FinishedAt.Value.ToShortTimeString() : ""'
+        customSort: (job, model, db, ctx) => job.FinishedAt
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: ExecuteCommand
+            command: DownloadInquiryImportReport
+            visible: (job, model, db, ctx) => job.ReportCsv != null && job.ReportCsv.HasAnyRevision()
+            parameters:
+              Entity: (job, model, db, ctx) => job
+            label:
+              text: Download report
+            icon: TextFile
+    highlights:
+      - name:
+          text: Pending
+        shading: Primary
+        when: (job, model, db, ctx) => job.Status == InquiryImportJobStatus.PENDING
+      - name:
+          text: Running
+        shading: Info
+        when: (job, model, db, ctx) => job.Status == InquiryImportJobStatus.RUNNING
+      - name:
+          text: Done
+        shading: Success
+        when: (job, model, db, ctx) => job.Status == InquiryImportJobStatus.DONE
+      - name:
+          text: Failed
+        shading: Danger
+        when: (job, model, db, ctx) => job.Status == InquiryImportJobStatus.FAILED
+    filters:
+      - name: Status
+        label:
+          text: Status
+        constraint: AnyOf
+        value: (job) => job.Status
+      - name: InquirySource
+        label:
+          text: Inquiry source
+        constraint: AnyOf
+        value: (job) => job.InquirySource
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Status
+            - - type: Field
+                property: InquirySource
+                options: (filter, db, ctx) => Scope.InquirySources(db.InquirySourceSet, db, ctx).OrderBy(x => x.Name)
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+    fullPage: true
+accessCondition: (model, db, ctx) => TenantAdmin.HasTenant(db, ctx) && Access.MayWrite(ctx, db)
+modalWindowSize: Medium

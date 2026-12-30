@@ -1,0 +1,21 @@
+entity: MeetingType
+entityPage: Detail
+address: meeting-type-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => BookingSettings.TypeSubtitle(item)
+    visual:
+      type: Icon
+      icon: Calendar
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: MeetingType
+        sharedView: MeetingType view
+accessCondition: (item, db, ctx) => BookingSettings.CanOpenType(db, ctx, item)
+modalWindowSize: Large

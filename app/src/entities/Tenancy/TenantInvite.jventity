@@ -1,0 +1,55 @@
+id: 0173a195-bc27-40a8-8c33-9209c5a1c363
+displayName:
+  text: Tenant Invite
+displayNamePlural:
+  text: Tenant Invites
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Tenant, item.RequestedBy, item.JoinedUser)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: f963ce61-9a38-4747-a7c9-d47832b941f0
+    name: Name
+  - type: String
+    id: c243fc9f-d6c4-4ebc-bf66-a8598070ad24
+    name: Email
+    stringKind: Plain
+  - type: String
+    id: 01316b21-62f0-4e6c-a637-6c4b7694cf9d
+    name: ClaimProfile
+    stringKind: Plain
+    defaultLabel:
+      text: Claim Profile
+  - type: String
+    id: c256ef1d-7733-4d7a-b529-f201b6a0177b
+    name: Status
+    stringKind: Plain
+  - type: String
+    id: 17efbfa9-609b-4870-9a4e-6ce4c87f024c
+    name: Note
+    stringKind: Multiline
+references:
+  - type: Direct
+    id: 8ddc239d-fef5-4fe3-a33d-4adeb50b3fa9
+    name: Tenant
+    entity: Tenant
+  - type: DirectNullable
+    id: 45d7807b-cfe5-4098-a7b4-4de67b6e0e7f
+    name: RequestedBy
+    entity: AppUser
+    defaultLabel:
+      text: Requested By
+  - type: DirectNullable
+    id: 1fb99b10-25fc-4ff2-8f89-fdf5913b117e
+    name: JoinedUser
+    entity: AppUser
+    defaultLabel:
+      text: Joined User
+  - type: Codebook
+    id: a18d4c5f-f448-489c-93e9-3ae18a72599e
+    name: Role
+    codebook: TenantRole
+    defaultCodebookEntry: MEMBER

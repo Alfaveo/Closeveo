@@ -1,0 +1,21 @@
+id: 5ffbfc22-7826-452b-9076-468f61d0073e
+displayName: Delivery App
+displayNamePlural: Delivery Apps
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 2159f65f-e1d2-4961-90db-0d2321f589e4
+    name: Name
+entries:
+  - id: 52fcfd8f-1751-45c6-b6d7-2890187cdb15
+    code: DEFAULT
+    Name:
+      text: By parent product
+  - id: cb00d48f-211a-405c-bf6f-f12222cad064
+    code: NONE
+    Name:
+      text: None
+  - id: ce87f406-ec25-4ab0-85f3-be316e7935da
+    code: MAKEJ
+    Name:
+      text: Makej

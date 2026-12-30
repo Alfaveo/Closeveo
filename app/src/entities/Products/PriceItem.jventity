@@ -1,0 +1,52 @@
+id: fee6f631-87ed-4984-b882-e4d1ccddb62d
+displayName:
+  text: Price Item
+displayNamePlural:
+  text: Price Items
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.PriceTier, item.Product)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.Product)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - Items
+attributes:
+  - type: String
+    id: 6d228f93-9ade-4a38-b2c7-95881f648007
+    name: ErpId
+    stringKind: Plain
+    defaultLabel:
+      text: Erp Id
+  - type: Long
+    id: 12accdce-6c3e-4649-b427-b1390c20c1a4
+    name: Order
+    defaultLabel:
+      text: Order
+  - type: Bool
+    id: e41e7f2b-076e-4432-9345-a9aab07d2d8d
+    name: Optional
+    defaultLabel:
+      text: Optional
+  - type: Long
+    id: d78adaaa-73cd-4e8a-89bd-d4d5a1abc19c
+    name: OrderGroup
+    defaultLabel:
+      text: Order Group
+  - type: Long
+    id: 3f1c9a2e-7b44-4d0e-9a61-2c5d8e7f1a01
+    name: BillingMonths
+    defaultLabel:
+      text: Billing Every (Months)
+references:
+  - id: b0958d10-6884-4917-8822-1dd09f0524d2
+    type: DirectNullable
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: Direct
+    id: 424d3623-de02-44ac-ae59-eb92b83295c8
+    name: PriceTier
+    entity: PriceTier
+    defaultLabel:
+      text: Price Tier
+audit: {}

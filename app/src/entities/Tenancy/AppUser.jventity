@@ -1,0 +1,274 @@
+id: ff6d53f6-927d-4e8c-b3bc-e77eb086cbb1
+displayName:
+  text: App user
+displayNamePlural:
+  text: App users
+display: (item) => item.Name
+icon: UserCircle
+createCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db)) && Scope.CanUse(db, ctx, item.Mailboxes, item.CurrentTenant, item.HomeTenant)
+updateCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db) || ctx.User == item.Account) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db)) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 8d4e5132-b344-41f1-9834-e3a220dab0c7
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: User
+    id: dc142c7a-cf5a-47fb-8866-badb5583f738
+    name: Account
+    defaultLabel:
+      text: Account
+  - type: String
+    id: 8aa5ef3f-6627-4c88-b2d7-1c7fc7295fd1
+    name: Email
+    stringKind: Plain
+    defaultLabel:
+      text: Email
+  - type: String
+    id: 4ef8f1ad-ba3c-4634-a9ed-a36cc91e834d
+    name: FirefliesToken
+    stringKind: Plain
+    defaultLabel:
+      text: Fireflies token
+  - type: String
+    id: c42b0f57-5a46-4a59-b932-5b2804fd9c07
+    name: FirefliesWebhookToken
+    stringKind: Plain
+    defaultLabel:
+      text: Fireflies webhook token
+  - type: String
+    id: e1862e30-bf4c-4815-9dbf-2eb7f727726c
+    name: FirefliesUserId
+    stringKind: Plain
+    defaultLabel:
+      text: Fireflies user id
+  - type: DateTime
+    id: 78257d41-d698-4dae-9ce8-31ca964242e0
+    name: FirefliesLastCheck
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Fireflies last check
+  - type: Bool
+    id: 1d2ae4a1-1d24-43ad-b9b7-1ad66db3f970
+    name: FirefliesEnabled
+    defaultLabel:
+      text: Fireflies enabled
+  - type: String
+    id: 74b0fba8-2d19-4dda-9bdc-888974b8576a
+    name: MicrosoftPersonalAccessToken
+    stringKind: Plain
+    defaultLabel:
+      text: Microsoft personal access token
+  - type: String
+    id: 04a4c601-0dfa-4fd1-a7f6-898b2ff1e0f2
+    name: MicrosoftEmail
+    stringKind: Plain
+    defaultLabel:
+      text: Microsoft email
+  - type: String
+    id: c33d7cc9-1a44-47e3-bc1b-eee1b0c6a987
+    name: MyPhoneNumber
+    stringKind: Plain
+    defaultLabel:
+      text: My Phone Number
+  - type: Bool
+    id: 0d1dbc72-9b92-4896-9003-f9c5f2b3606b
+    name: NotifyNewAssignedActivity
+    defaultLabel:
+      text: Notify new assigned activity
+    default: (appUser, db, ctx) => true
+  - type: String
+    id: d873e809-def6-4dd5-8f26-3df2b7da45dd
+    name: EmailSignature
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Email signature
+  - type: Bool
+    id: 65919fbd-04df-4d33-9774-7e884c06ea3d
+    name: GeneralNotifications
+    defaultLabel:
+      text: General Notifications
+  - type: String
+    id: c1418fd5-cac0-4446-a98c-92aef0dab9af
+    name: OutgoingNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Outgoing Number
+  - type: Bool
+    id: a362a551-2c32-447c-a4dd-62b59d9838c9
+    name: CreateOutlookEvents
+    defaultLabel:
+      text: Create Outlook Events
+  - type: String
+    id: bad36da4-272a-45b3-8e03-f848c447d93f
+    name: MicrosoftCalendarDeltaLink
+    stringKind: Plain
+    defaultLabel:
+      text: Microsoft Calendar Delta Link
+  - type: String
+    id: 77f295dd-b468-4625-8aa4-d175cd93dc06
+    name: SipName
+    stringKind: Plain
+    defaultLabel:
+      text: Sip Name
+  - type: String
+    id: 280f43d8-5f6e-43e7-80b7-58bffb1dccd1
+    name: MicrosoftRefreshToken
+    stringKind: Plain
+    defaultLabel:
+      text: Microsoft Refresh Token
+  - type: String
+    id: 5ebf4239-0c8c-4efd-b882-213867adf614
+    name: Note
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Note
+  - type: Bool
+    id: c8be3fd8-16a5-442f-8cce-589985f3c827
+    name: CalendarInboundApply
+    defaultLabel:
+      text: Apply calendar changes to activities
+  - type: Bool
+    id: 023da193-2d55-4e66-8ae3-85c0ad2af0d7
+    name: MicrosoftUseDelegatedPermissions
+    defaultLabel:
+      text: "MicrosoftUseDelegatedPermissions "
+  - type: Bool
+    id: 7634c2c1-a88a-4673-bf1f-cd146cdfa4f0
+    name: ShowCancelledActivities
+    defaultLabel:
+      text: Show cancelled activities
+  - type: Bool
+    id: dcdbc19f-401c-4369-88f1-63eb5b56eaf6
+    name: ShowSystemActivities
+    defaultLabel:
+      text: Show system activities
+  - type: String
+    id: 272507a5-7563-4494-a455-3bb235cd2a3d
+    name: GoogleEmail
+    stringKind: Plain
+    defaultLabel:
+      text: Google e-mail
+  - type: String
+    id: 46193637-719b-4cde-9b45-8a825eebf67d
+    name: GoogleRefreshToken
+    stringKind: Plain
+    defaultLabel:
+      text: Google refresh token
+  - type: String
+    id: 0de4c982-6c24-4e35-8bd7-7c7190732d42
+    name: GoogleCalendarSyncToken
+    stringKind: Plain
+    defaultLabel:
+      text: Google calendar sync token
+  - type: Long
+    id: 47eb29c0-ff5e-4f77-be07-3d994b14ed63
+    name: CallingHoursFrom
+    defaultLabel:
+      text: Calls from (hour)
+  - type: Long
+    id: 7db2bc09-5d99-4ac5-89c8-152561b4adeb
+    name: CallingHoursTo
+    defaultLabel:
+      text: Calls until (hour)
+  - type: String
+    id: 7c6f048f-e1f7-4111-8f9a-11f032f90dda
+    name: ZoomRefreshToken
+    stringKind: Plain
+    defaultLabel:
+      text: Zoom Refresh Token
+  - type: String
+    id: d3564b36-2002-4d0f-904b-97c1549e81aa
+    name: ZoomEmail
+    stringKind: Plain
+    defaultLabel:
+      text: Zoom Email
+  - id: aece18cf-612e-41c7-bca4-ec2686336943
+    type: String
+    name: TimeZone
+    stringKind: Plain
+    defaultLabel:
+      text: Time zone
+  - id: 626d349d-e432-4dac-b87d-b43079d93809
+    type: String
+    name: BookingSlug
+    stringKind: Plain
+    indexed: true
+    defaultLabel:
+      text: Booking address
+references:
+  - id: c1f272d0-5f85-4c89-8de1-cf6abe3aae96
+    type: EntityComposition
+    name: Availability
+    entity: AvailabilityRule
+    defaultLabel:
+      text: Availability for bookings
+    complementary: User
+  - id: 05e15e22-cbb3-4d95-a8f4-f9be468efbb0
+    type: CodebookManyToMany
+    name: DaysOff
+    codebook: Weekday
+    defaultLabel:
+      text: Days off
+  - type: Codebook
+    id: e722f0e2-87c9-453f-9221-36da90b33602
+    name: VoipProvider
+    codebook: VoipProvider
+    defaultCodebookEntry: Twilio
+    defaultLabel:
+      text: Voip Provider
+  - type: EntityComposition
+    id: 65c692ea-b766-4b6b-8357-b8ed6b5d743e
+    name: Mailboxes
+    entity: Mailbox
+    defaultLabel:
+      text: Mailboxes
+    complementary: Owner
+  - type: DirectNullable
+    id: 62746812-1f01-42ab-8125-2948fe07bf9a
+    name: CurrentTenant
+    entity: Tenant
+    defaultLabel:
+      text: Current Tenant
+  - type: Codebook
+    id: a2c4ea55-aecb-4457-bf45-e95328ed23df
+    name: VideoConference
+    codebook: VideoConference
+    defaultCodebookEntry: AUTO
+    defaultLabel:
+      text: Video Conference
+  - id: 6934746d-32a0-4668-af7c-ee742ca6ba28
+    type: DirectNullable
+    name: BookingTenant
+    entity: Tenant
+    defaultLabel:
+      text: Company of the booking address
+  - type: DirectNullable
+    id: 50ea46d9-1484-44c2-8098-dfca8d7d6b1b
+    name: HomeTenant
+    entity: Tenant
+    defaultLabel:
+      text: Home Tenant
+businessEvents:
+  - command: StampBookingTenant
+    triggers:
+      - type: EntityPropertyUpdated
+        property: BookingSlug
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnFirefliesUpdate
+    triggers:
+      - type: EntityPropertyUpdated
+        property: FirefliesToken
+      - type: EntityPropertyUpdated
+        property: FirefliesEnabled
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit:
+  access: (db, ctx) => false

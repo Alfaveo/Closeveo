@@ -1,0 +1,55 @@
+id: 43816af4-7e71-4705-89f2-c274bd587a84
+displayName:
+  text: Activity Metric
+displayNamePlural:
+  text: Activity Metrics
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.Activity)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: d0f9744d-f9ab-4897-85f1-cf0ce99f6704
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 64aa0b52-0157-494c-a018-9f6491a8d0ff
+    name: Code
+    stringKind: Plain
+    defaultLabel:
+      text: Code
+  - type: String
+    id: d876dad3-3654-4598-8f31-224f4d39c320
+    name: Value
+    stringKind: Plain
+    defaultLabel:
+      text: Value
+  - type: DateTime
+    id: e2537e68-33d2-4ec9-92a9-7ccab6602329
+    name: CapturedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: CapturedAt
+  - type: String
+    id: 25b63f3c-40c0-4b1f-8cad-6d38986fd067
+    name: Source
+    stringKind: Plain
+    defaultLabel:
+      text: Source
+  - type: Decimal
+    id: ce261e47-b4c7-41f3-accf-6ae2aebf6150
+    name: ValueNumber
+    defaultLabel:
+      text: Value Number
+references:
+  - type: DirectNullable
+    id: 295b6c95-a6c9-444a-baf3-3ac1ae00bb03
+    name: Activity
+    entity: Activity
+    defaultLabel:
+      text: Activity
+audit: {}

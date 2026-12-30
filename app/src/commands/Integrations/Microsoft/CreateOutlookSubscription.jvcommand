@@ -1,0 +1,97 @@
+title:
+  text: Create Outlook Subscription
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+
+      if (!TenantConfig.AmbientMicrosoft(ctx).Enabled)
+      {
+          App.Log.Info("Outlook integration disabled (Settings › Modules › Microsoft 365), skipping subscription creation");
+          return;
+      }
+
+      var config = TenantConfig.AmbientMicrosoft(ctx);
+
+      if (string.IsNullOrWhiteSpace(config.NotificationUrl))
+      {
+          App.Log.Warning("CreateOutlookSubscription: the notification address of Microsoft 365 is empty (Settings › Modules), no subscription can be created.");
+          return;
+      }
+
+      var appUsers = db.AppUserSet
+          .Where(u => u.CreateOutlookEvents == true && !string.IsNullOrEmpty(u.MicrosoftEmail))
+          .ToList()
+          .Where(CalendarSync.IsCalendarUser)
+          .ToList();
+
+      App.Log.Info($"Checking subscriptions for {appUsers.Count} connected users");
+
+      var existingActiveEmails = db.OutlookSubscriptionSet
+          .Where(s => s.Status == OutlookSubscriptionStatus.ACTIVE)
+          .Select(s => s.UserEmail)
+          .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+      var appUsersNeedingSubscription = appUsers
+          .Where(e => !existingActiveEmails.Contains(e.MicrosoftEmail))
+          .ToList();
+
+      if (appUsersNeedingSubscription.Count == 0)
+      {
+          App.Log.Info("All connected users already have subscriptions");
+          return;
+      }
+
+      App.Log.Info($"Need to create subscriptions for {appUsersNeedingSubscription.Count} users");
+      App.Log.Info($"NotificationUrl: {config.NotificationUrl}");
+
+      foreach (var user in appUsersNeedingSubscription)
+      {
+          try
+          {
+              var accessToken = MicrosoftOAuthService.GetValidAccessToken(db, user);
+              if (accessToken == null)
+              {
+                  App.Log.Warning($"Skipping subscription for {user.MicrosoftEmail}: no valid access token (not connected / expired)");
+
+                  continue;
+              }
+
+              var result = OutlookCalendarService.CreateEventSubscriptionAsMeAsync(
+                  accessToken,
+                  config.NotificationUrl
+              ).GetAwaiter().GetResult();
+
+              if (result.Success)
+              {
+                  var newSubscription = new OutlookSubscription
+                  {
+                      SubscriptionId = result.SubscriptionId,
+                      UserEmail = user.MicrosoftEmail,
+                      Resource = result.Resource ?? "/me/events",
+                      ExpiresAt = result.ExpiresAt,
+                      ClientState = result.ClientState,
+                      Status = OutlookSubscriptionStatus.ACTIVE,
+                      LastRenewedAt = null,
+                      RenewalFailureCount = 0,
+                      User = user,
+                      DateCreated = DateTime.UtcNow
+                  };
+
+                  db.OutlookSubscriptionSet.Add(newSubscription);
+
+                  App.Log.Info($"Created subscription for {user.MicrosoftEmail} (id: {result.SubscriptionId}, expires: {result.ExpiresAt:O})");
+              }
+              else
+              {
+                  App.Log.Warning($"Failed to create subscription for {user.MicrosoftEmail}: {result.ErrorCode} - {result.ErrorMessage}");
+              }
+          }
+          catch (Exception ex)
+          {
+              App.Log.Error($"Unexpected error creating subscription for {user.MicrosoftEmail}: {ex}");
+          }
+      }
+
+      db.SaveChanges();
+  }

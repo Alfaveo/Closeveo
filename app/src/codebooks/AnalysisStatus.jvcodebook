@@ -1,0 +1,37 @@
+id: 083462c1-cfdf-4bb4-8b7a-d3134d7baf7a
+displayName: Analysis Status
+displayNamePlural: Analysis Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 9db09602-35a9-4e31-9cd7-42e302f1424f
+    name: Name
+entries:
+  - id: e9124bc5-28da-4d9a-9217-1b1741b4f013
+    code: DRAFT
+    Name:
+      text: Draft
+  - id: e15f7ad1-e6c2-497f-9c80-a4a162b12e85
+    code: QUESTIONS
+    Name:
+      text: Questions
+  - id: adfb6a02-6931-47d5-a3e1-8d18746ed5d8
+    code: BRIEF
+    Name:
+      text: Brief
+  - id: ba5e8424-1b5a-466d-8fd3-2a0758bb2b63
+    code: APPROVED
+    Name:
+      text: Approved
+  - id: bbb807dc-ac06-490a-a4c9-fe3e805a9b24
+    code: APPLIED
+    Name:
+      text: Applied
+  - id: b9a4c371-4f33-41e2-9095-458562106e23
+    code: SUPERSEDED
+    Name:
+      text: Superseded
+  - id: 4ad2fda6-6588-4b58-8976-4a51374b2905
+    code: CANCELLED
+    Name:
+      text: Cancelled

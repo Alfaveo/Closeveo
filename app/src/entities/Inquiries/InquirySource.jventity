@@ -1,0 +1,58 @@
+id: 631a790f-8530-4837-b819-3f46c16f58d9
+displayName:
+  text: Inquiry source
+displayNamePlural:
+  text: Inquiry sources
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.DefaultUser, item.Product, item.DefaultActivities, item.Mailboxes, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 4c57af52-ee45-4773-8a33-6a11506eb3d8
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: Bool
+    id: 90c4e4d6-a9cb-40bf-abc6-c4d67ebca235
+    name: NotifyOwner
+    defaultLabel:
+      text: Notify Owner
+  - type: Bool
+    id: 25256a1e-9878-4057-84f1-4156551559ef
+    name: Archived
+    defaultLabel:
+      text: Archived
+references:
+  - type: DirectNullable
+    id: 3baca632-1488-4ff6-89d0-f33114f33d5e
+    name: DefaultUser
+    entity: AppUser
+    defaultLabel:
+      text: Default User
+  - type: DirectNullable
+    id: 1d2cd18c-0c65-48e3-a5d0-fdb2a32f7dd5
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: EntityManyToMany
+    id: d0a458e1-3507-4eb9-aa61-8d27fd4d4b31
+    name: DefaultActivities
+    entity: DefaultActivity
+    defaultLabel:
+      text: Default Activities
+  - type: EntityAggregation
+    id: 5dd295cc-809d-4b55-9978-5f5763dd4488
+    name: Mailboxes
+    entity: Mailbox
+    defaultLabel:
+      text: Mailboxes
+    complementary: InquirySource
+  - type: Direct
+    id: f0e1db87-b437-4688-ac87-5194b4a7a274
+    name: Tenant
+    entity: Tenant
+audit: {}

@@ -1,0 +1,19 @@
+entity: InquirySource
+entityPage: Create
+address: inquirysource-create
+elements:
+  - type: PageHeader
+    title:
+      text: New inquiry source
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: InquirySource detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: InquirySource
+        sharedView: InquirySource view
+modalWindowSize: Medium
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

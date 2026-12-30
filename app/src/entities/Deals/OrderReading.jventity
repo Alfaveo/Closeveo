@@ -1,0 +1,56 @@
+id: 43c8e34a-d9e8-442d-90aa-b5b7c9091d5a
+displayName:
+  text: Order read by AI
+displayNamePlural:
+  text: Orders read by AI
+display: (item) => item.Name
+icon: FileInvoice
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Deal, item.Attachment, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.Deal)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - id: 89fa4731-f481-4fca-a95e-0dbc4ac3a03d
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: 7adbee62-5f59-440f-b296-a1b9cc099806
+    type: String
+    name: Lines
+    stringKind: Multiline
+    defaultLabel:
+      text: Lines read (JSON)
+  - id: f4689832-dacd-4510-88a4-b318a44425a2
+    type: String
+    name: Comparison
+    stringKind: Multiline
+    defaultLabel:
+      text: Comparison with the deal
+  - id: 616b868f-bb05-4279-b303-23f5ddda020c
+    type: Bool
+    name: Applied
+    default: false
+    defaultLabel:
+      text: Applied to the deal
+references:
+  - id: 3ce2b642-bf3f-4406-bedc-950302cdf7fe
+    type: Direct
+    name: Deal
+    entity: Deal
+    defaultLabel:
+      text: Deal
+  - id: d403757b-9586-41d7-814a-edbf2e2d2520
+    type: DirectNullable
+    name: Attachment
+    entity: Attachment
+    defaultLabel:
+      text: Order file
+  - id: 08ea196a-07d4-4f0e-a3bf-6e8b0443deb8
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+audit: {}

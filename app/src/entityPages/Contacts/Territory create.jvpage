@@ -1,0 +1,22 @@
+entity: Territory
+entityPage: Create
+address: territory-create
+elements:
+  - type: PageHeader
+    title:
+      text: New territory
+    visual:
+      type: Icon
+      icon: Location
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Territory detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Territory
+        sharedView: Territory view
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)
+modalWindowSize: Medium

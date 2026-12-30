@@ -1,0 +1,45 @@
+id: a2e5a8ad-895b-47e1-a4f8-4554204e8bff
+displayName:
+  text: Activity Rules
+displayNamePlural:
+  text: Activity Rules
+display: (item) => item.ActivityState.Name
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.NextActivities, item.NextTemplates, item.DefaultActivity)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item, item.NextActivities, item.NextTemplates)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+references:
+  - type: Codebook
+    id: db34ec99-5394-49bf-b2d0-6e2c4eac59ac
+    name: MoveToNextStage
+    codebook: DealStage
+    defaultCodebookEntry: 0NONE
+    defaultLabel:
+      text: Move To Next Stage
+  - type: Codebook
+    id: 9db59e26-3c1c-46fc-9d49-5fccc3bd8211
+    name: ActivityState
+    codebook: ActivityState
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Activity State
+  - type: EntityManyToMany
+    id: 6a638a0f-ff1c-4d35-bc26-af498c8544ef
+    name: NextActivities
+    entity: DefaultActivity
+    defaultLabel:
+      text: Next Activities
+  - id: ac3206ac-cb3d-47a6-b843-3ae6dc1ef93c
+    type: EntityManyToMany
+    name: NextTemplates
+    entity: DocumentTemplate
+    defaultLabel:
+      text: Next documents
+  - type: Direct
+    id: 7423cceb-ae01-478a-b7a8-88e7ddf27d32
+    name: DefaultActivity
+    entity: DefaultActivity
+    defaultLabel:
+      text: Default Activity
+audit: {}

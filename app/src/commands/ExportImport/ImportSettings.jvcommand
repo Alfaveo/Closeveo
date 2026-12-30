@@ -1,0 +1,33 @@
+title:
+  text: Import Settings
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+      if (!Access.Can(ctx, db, Permission.ConfigImport))
+          return new CommandResult(false, Access.Refusal(Permission.ConfigImport));
+      if (model.Document == null || !model.Document.HasAnyRevision())
+          return new CommandResult(false, App.Translations.ExportImport.NoYamlSelected);
+
+      var revision = model.Document.GetLatestRevision();
+      var yaml = System.Text.Encoding.UTF8.GetString(revision!.Content);
+
+      var isOperator = Operator.Is(db, ctx);
+      var result = SettingsImportOrchestrator.Run(db, yaml, new SettingsImportOrchestrator.Options
+      {
+          FileName = revision.FileName,
+          TargetTenant = TenantContext.Current(db, ctx),
+          AllowTenantSections = isOperator,
+          ManageSharedCatalog = isOperator,
+      });
+      return new CommandResult(result.Ok, result.Message);
+  }
+model:
+  attributes:
+    - type: Document
+      name: Document
+      documentKind: General
+      defaultLabel:
+        text: Document
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ConfigImport)

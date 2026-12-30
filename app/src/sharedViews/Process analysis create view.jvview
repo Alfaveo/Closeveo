@@ -1,0 +1,22 @@
+entity: ProcessAnalysis
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: Product
+              options: (analysis, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: RegistrationNumber
+            - type: Field
+              property: ReferenceProduct
+              tooltip:
+                text: The configuration the analysis starts from.
+              options: (analysis, db, ctx) => AnalysisAutopilot.ReferenceRoots(db.ProductSet, db, ctx)
+      - type: Field
+        property: SourceUrls
+        tooltip:
+          text: The company's web, one address per line.

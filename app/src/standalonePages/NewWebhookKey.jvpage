@@ -1,0 +1,19 @@
+command: NewWebhookKey
+elements:
+  - type: PageHeader
+    title:
+      text: New webhook key
+    subtitle: (model, db, ctx) => FormsUi.CurrentTenant(db, ctx)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Create key
+  - type: Field
+    property: Partner
+    tooltip:
+      text: The old key stops working; the new address is shown once.
+    options: (model, db, ctx) => Module.AllEntries.Where(x => x == Module.ODORIK || x == Module.FIREFLIES || x == Module.META || x == Module.KONVERZKY || x == Module.CALCOM)
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.IntegrationsManage)

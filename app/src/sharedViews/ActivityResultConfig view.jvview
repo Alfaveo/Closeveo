@@ -1,0 +1,24 @@
+entity: ActivityRules
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: ActivityState
+              options: (activityResultConfig, db, ctx) => ActivityState.AllEntries.Where(x => x == activityResultConfig.ActivityState || (!x.Code.StartsWith("DELETE") && x != ActivityState.AI))
+              validators:
+                - message:
+                    text: A rule applies when the activity is closed - pick a final state.
+                  severity: Warning
+                  when: (activityRules, db, ctx) => activityRules.ActivityState != ActivityState.NEW && activityRules.ActivityState != ActivityState.AI
+          - - type: Field
+              property: MoveToNextStage
+      - type: Field
+        property: NextActivities
+        options: (activityResultConfig, db, ctx) => ProductFamilyUtils.GetAvailableNextActivities(Scope.Steps(db.DefaultActivitySet, db, ctx), activityResultConfig)
+      - type: Field
+        property: NextTemplates
+        tooltip:
+          text: The rule creates these documents on the deal as drafts for their owner to confirm. A template of a product is created only for a deal of that product.
+        options: (activityResultConfig, db, ctx) => ProductFamilyUtils.GetAvailableNextTemplates(Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx), activityResultConfig)

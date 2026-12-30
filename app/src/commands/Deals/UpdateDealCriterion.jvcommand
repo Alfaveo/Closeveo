@@ -1,0 +1,37 @@
+title:
+  text: Record a stage criterion
+code: |-
+  (model, db, ctx) =>
+  {
+      StageCriteria.UpsertManual(db, model.Deal, model.StageCriterion, model.Status, model.Value, model.Quote);
+  }
+model:
+  attributes:
+    - type: String
+      name: Value
+      stringKind: Multiline
+      defaultLabel:
+        text: What we found out
+    - type: String
+      name: Quote
+      stringKind: Multiline
+      defaultLabel:
+        text: Quote
+  references:
+    - type: DirectNullable
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Deal
+    - type: DirectNullable
+      name: StageCriterion
+      entity: StageCriterion
+      defaultLabel:
+        text: Stage criterion
+    - type: Codebook
+      name: Status
+      codebook: CriterionStatus
+      defaultCodebookEntry: MISSING
+      defaultLabel:
+        text: Status
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Deal, model.StageCriterion) && StageCriteria.MayRecord(db, ctx, model.Deal, model.StageCriterion)

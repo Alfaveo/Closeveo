@@ -1,0 +1,24 @@
+command: ImportDeals
+elements:
+  - type: PageHeader
+    title:
+      text: Import deals
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Import
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Document
+        label:
+          text: File
+        tooltip:
+          text: A YAML file from the deal export.
+      - type: Field
+        property: DryRun
+        label:
+          text: Only try it, save nothing
+modalWindowSize: Small

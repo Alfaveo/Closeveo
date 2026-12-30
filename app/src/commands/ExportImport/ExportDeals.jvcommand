@@ -1,0 +1,54 @@
+title:
+  text: ExportDeals
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var filter = DealExportFilter.Of(model.AfterDate, model.BeforeDate, model.ActivityTypes, model.Products);
+
+      var content = DealExportUtils.BuildExportFileContent(db, filter, true, out var export);
+
+      if (export.DealCount == 0)
+      {
+          App.Log.Info($"ExportDeals: nothing matched ({filter.Describe()}).");
+          return new CommandResult(false, App.Translations.ExportImport.NoDealsMatch);
+      }
+
+      var fileName = filter.IsEmpty
+          ? $"deals-export-{System.DateTime.Now:yyyy-MM-dd}.yaml"
+          : $"deals-export-filtered-{System.DateTime.Now:yyyy-MM-dd}.yaml";
+      var message = $"Exported: {export.DealCount} deals, {export.ActivityCount} activities, {export.DocumentCount} documents"
+          + (export.SkippedCancelledActivities > 0
+              ? $" (skipped {export.SkippedCancelledActivities} cancelled activities - CANCEL is treated as deleted)"
+              : "")
+          + (filter.IsEmpty ? "." : $" - filter: {filter.Describe()}.");
+
+      App.Log.Info($"ExportDeals: {message}");
+
+      return new DocumentResult(fileName, content, message, null);
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: AfterDate
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: After date
+    - type: DateTime
+      name: BeforeDate
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Before date
+  references:
+    - type: CodebookManyToMany
+      name: ActivityTypes
+      codebook: ActivityType
+      defaultLabel:
+        text: Activity Types
+    - type: EntityManyToMany
+      name: Products
+      entity: Product
+executeCondition: (model, db, ctx) => (Access.Can(ctx, db, Permission.ConfigImport) || Access.Can(ctx, db, Permission.ConfigManage)) && Scope.CanUse(db, ctx, model.Products)

@@ -1,0 +1,75 @@
+translations:
+  - name: TodayAt
+    default: today {0}
+  - name: TomorrowAt
+    default: tomorrow {0}
+  - name: Overdue
+    default: overdue
+  - name: OverdueDays
+    default: overdue {0} d
+  - name: Email
+    default: E-mail
+  - name: EmailFrom
+    default: From {0}
+  - name: EmailTo
+    default: To {0}
+  - name: EmailCc
+    default: Cc {0}
+  - name: ForDeal
+    default: Deal {0}
+  - name: ForContact
+    default: Contact {0}
+  - name: AfterActivity
+    default: after {0}
+  - name: DeleteActivityQuestion
+    default: Delete the activity "{0}"? Its deal and contact stay.
+  - name: CountToday
+    default: "{0} today"
+  - name: CountOverdue
+    default: "{0} overdue"
+  - name: CountIdleDeals
+    default: "{0} deals without an activity"
+  - name: Days
+    default: days
+  - name: Archived
+    default: archived
+  - name: ForProduct
+    default: For product {0}
+  - name: Rule
+    default: Rule
+  - name: DeleteStepQuestion
+    default: Delete the step template "{0}"?
+  - name: OwnerIs
+    default: owner {0}
+  - name: ForUser
+    default: For {0}
+  - name: SentAt
+    default: sent {0}
+  - name: ScheduledFor
+    default: scheduled {0}
+  - name: Attempt
+    default: attempt {0}
+  - name: Tokens
+    default: "{0}/{1} tokens"
+  - name: OtherFreeTimes
+    default: "Other free times: {0}"
+  - name: CalendarUnread
+    default: The calendar could not be read, free times and overlaps are not checked.
+  - name: TimeOverlaps
+    default: "At this time there already is: {0}."
+  - name: TimeTaken
+    default: occupied {0}
+  - name: NearestFreeTime
+    default: "The nearest free time: {0}."
+  - name: FillFailed
+    default: The text could not be read. Fill in the activity by hand.
+  - name: FillNotFound
+    default: '"{0}" was not found, pick the customer by hand.'
+  - name: FillAmbiguous
+    default: There are more records named "{0}", pick the right one.
+  - name: FillMoreDeals
+    default: The customer has more open deals, pick one in the detailed settings.
+  - name: FillPast
+    default: That time has already passed, the nearest one is filled in.
+  - name: FillDayFull
+    default: There is no free time on that day, the next free one is filled in.

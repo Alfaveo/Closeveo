@@ -1,0 +1,101 @@
+entity: ErpTarget
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Connection
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: Code
+              enabled: false
+              validators:
+                - message:
+                    text: The code is required, one word without a slash.
+                  severity: Error
+                  when: (target, db, ctx) => ErpTargets.CodeIsSound(target.Code)
+          - - type: Field
+              property: Adapter
+              enabled: false
+            - type: Field
+              property: Url
+              validators:
+                - message:
+                    text: The address must be a whole address (https://...).
+                  severity: Error
+                  when: (target, db, ctx) => ErpTargets.UrlIsSound(target.Url)
+                - message:
+                    text: A switched-on connection needs the address.
+                  severity: Error
+                  when: (target, db, ctx) => !target.Enabled || !string.IsNullOrWhiteSpace(target.Url)
+      - type: NotificationBox
+        content: (erpTarget, db, ctx) => Texts.Format(App.Translations.Integrations.ErpTargetCan, ErpAdapters.DescribeCapabilities(ErpAdapters.CapabilitiesOf(erpTarget.Adapter)), erpTarget.Code)
+        visible: (erpTarget, db, ctx) => ErpTargets.IsKnownAdapter(erpTarget.Adapter)
+        notificationBoxType: Info
+      - type: SectionHeader
+        title:
+          text: Document defaults
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DefaultVatRate
+              rightAddon: "%"
+            - type: Field
+              property: DefaultDueDays
+              rightAddon: (erpTarget, db, ctx) => FieldAddon.OfString(App.Translations.SettingsUi.Days)
+          - - type: Field
+              property: DefaultUnitOfMeasure
+      - type: Stack
+        direction: Horizontal
+        gap: Lg
+        elements:
+          - type: Field
+            property: Enabled
+          - type: Field
+            property: AutoExportOnWon
+            visible: (target, db, ctx) => ErpTargets.IsFlowErp(target)
+          - type: Field
+            property: SyncFromErp
+            visible: (target, db, ctx) => ErpTargets.IsFlowErp(target)
+      - type: PageView
+        visible: (item, db, ctx) => Access.CanOn(ctx, db, Permission.SecretsView, item.Tenant)
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Keys
+                actions:
+                  - type: Button
+                    action: ExecuteCommand
+                    style: Secondary
+                    command: NewErpWebhookKey
+                    label:
+                      text: New webhook key
+                    confirmationQuestion:
+                      text: A new key replaces the old one; FaktApp then needs the new one. Continue?
+                    visible: (target, db, ctx) => ErpTargets.IsFaktApp(target)
+                    parameters:
+                      Target: (target, db, ctx) => target
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: ApiKey
+                      validators:
+                        - message:
+                            text: A switched-on connection needs the API key.
+                          severity: Error
+                          when: (target, db, ctx) => !target.Enabled || !string.IsNullOrWhiteSpace(target.ApiKey)
+                  - - type: Field
+                      property: WebhookKey
+                      visible: (target, db, ctx) => ErpTargets.IsFaktApp(target)
+      - type: PageView
+        visible: (item, db, ctx) => Operator.Is(db, ctx)
+        elements:
+          - type: Field
+            property: Tenant
+            width: 50%
+            options: (item, db, ctx) => Scope.Tenants(db.TenantSet, db, ctx).OrderBy(x => x.Code)

@@ -1,0 +1,54 @@
+entity: DefaultActivity
+elements:
+  - type: Stack
+    elements:
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 15
+        dataSource: (defaultActivity, db, ctx) => db.ActivityRulesSet.Where(a => a.DefaultActivity == defaultActivity)
+        entity: ActivityRules
+        defaultSortColumn: State
+        columns:
+          - type: Entity
+            name: State
+            label:
+              text: State
+            value: (activityResultConfig, model, db, ctx) => activityResultConfig
+            display: (item, model, db, ctx) => item.ActivityState.Name
+            detailPage: ActivityResultConfig detail
+            openTarget: Modal
+          - type: Text
+            name: MoveToNextStage
+            label:
+              text: Move To Next Stage
+            value: (activityRules, model, db, ctx) => activityRules.MoveToNextStage.Name
+          - type: Text
+            name: NextActivities
+            label:
+              text: Next Activities
+            value: (activityRules, model, db, ctx) => string.Join(", ", activityRules.NextActivities.Select((item) => item.Name))
+            customSort: (activityRules, model, db, ctx) => activityRules.NextActivities.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+          - type: Text
+            name: NextTemplates
+            label:
+              text: Next documents
+            value: (activityRules, model, db, ctx) => string.Join(", ", activityRules.NextTemplates.Select((item) => item.Name))
+            customSort: (activityRules, model, db, ctx) => activityRules.NextTemplates.OrderBy(x => x.Name).Select(x => x.Name).FirstOrDefault()
+          - type: Action
+            name: Actions
+            actions:
+              - actionType: EntityDelete
+                label:
+                  text: Delete
+        filtersView:
+          elements:
+            - type: Stack
+        batchActions:
+          - actionType: EntityDelete
+            label:
+              text: Delete
+        density: Comfortable
+        editMode: FocusToEdit

@@ -1,0 +1,30 @@
+title:
+  text: Issue API token
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var message = TenantAdmin.IssueToken(db, ctx, model.Tenant, model.Type, model.Name);
+      return new CommandResult(true, message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Name
+  references:
+    - type: DirectNullable
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant
+    - type: Codebook
+      name: Type
+      codebook: ApiTokenType
+      defaultCodebookEntry: PARTNER
+      defaultLabel:
+        text: Type
+executeCondition: (model, db, ctx) => (Access.CanOn(ctx, db, Permission.IntegrationsManage, model.Tenant ?? TenantContext.Current(db, ctx))) && Scope.CanUse(db, ctx, model.Tenant)

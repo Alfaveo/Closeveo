@@ -1,0 +1,54 @@
+id: inst_3avrad9ghd95cbqmgrkac4ps03
+port: 8180
+testUsers:
+  - email: demo@example.com
+    name: Demo Owner
+    password: demo
+    roles: [User]
+features:
+  - feature: Emails
+    enabled: false
+  - feature: Tenancy
+    enabled: true
+code: |-
+  (db) =>
+  {
+      T Defaults<T>(T row) where T : class
+      {
+          foreach (var p in typeof(T).GetProperties())
+              if (p.CanWrite && p.PropertyType == typeof(string) && p.GetIndexParameters().Length == 0 && p.GetValue(row) == null)
+                  p.SetValue(row, string.Empty);
+          return row;
+      }
+
+      UserUtils.GenerateAppUsers(db);
+      db.SaveChanges();
+      var owner = Defaults(db.AppUserSet.First(u => u.Email == "demo@example.com"));
+      var team = db.TenantSet.Add(Defaults(new Tenant { Code = "DEMO", Name = "Demo Workshop", Active = true, SetupCompleted = true }));
+      db.SaveChanges();
+      db.TenantMembershipSet.Add(Defaults(new TenantMembership { Tenant = team, User = owner, Active = true, Role = TenantRole.OWNER }));
+      owner.CurrentTenant = team;
+      db.SaveChanges();
+
+      var company = db.CompanySet.Add(Defaults(new Company { Tenant = team, Name = "Example Packaging", Profile = "Fictional packaging workshop" }));
+      var contact = db.ContactSet.Add(Defaults(new Contact {
+          Tenant = team, Company = company, Name = "Casey", Surname = "Example", Email = "casey@example.com"
+      }));
+      var product = db.ProductSet.Add(Defaults(new Product { Tenant = team, Name = "Label printers" }));
+      db.PriceTierSet.Add(Defaults(new PriceTier { Product = product, Name = "Standard" }));
+      db.InquirySourceSet.Add(Defaults(new InquirySource { Tenant = team, Name = "Demo inbox" }));
+      var deal = db.DealSet.Add(Defaults(new Deal {
+          Tenant = team, Owner = owner, Company = company, Contact = contact, DealStage = DealStage._1SCREENING,
+          Name = "Warehouse printers", Description = "Quote six desktop label printers for the new packing line."
+      }));
+      db.DealSet.Add(Defaults(new Deal {
+          Tenant = team, Owner = owner, Company = company, Contact = contact, DealStage = DealStage._0NONE,
+          Name = "Sample labels", Description = "Which label sizes are available?"
+      }));
+      db.ActivitySet.Add(Defaults(new Activity {
+          Tenant = team, AssignedTo = owner, Company = company, Contact = contact, Deal = deal,
+          Type = ActivityType.PhoneCall, ActivityState = ActivityState.NEW, Name = "Confirm label size",
+          Description = "Ask whether the workshop already stocks compatible labels."
+      }));
+      db.SaveChanges();
+  }

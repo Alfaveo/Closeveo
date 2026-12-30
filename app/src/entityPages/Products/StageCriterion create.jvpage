@@ -1,0 +1,22 @@
+entity: StageCriterion
+entityPage: Create
+address: stage-criterion-create
+elements:
+  - type: PageHeader
+    title:
+      text: New stage criterion
+    subtitle: '(item, db, ctx) => item.Product != null ? item.Product.Name : ""'
+    visual:
+      type: Icon
+      icon: Tasks
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: StageCriterion
+        sharedView: StageCriterion view
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)
+modalWindowSize: Medium

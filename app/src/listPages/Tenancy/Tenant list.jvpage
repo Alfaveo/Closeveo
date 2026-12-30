@@ -1,0 +1,64 @@
+address: tenant-list
+elements:
+  - type: PageHeader
+    title:
+      text: Tenants
+    endActions:
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: CreateTenantFromYaml
+        openTarget: Modal
+        label:
+          text: Create tenant
+        icon: Create
+        visible: (model, db, ctx) => Operator.Is(db, ctx)
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Tenant create
+        openTarget: Modal
+        label:
+          text: New tenant
+        icon: Create
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    dataSource: (_, db, ctx) => Scope.Tenants(db.TenantSet, db, ctx)
+    entity: Tenant
+    defaultSortColumn: Tenant
+    columns:
+      - type: Entity
+        name: Tenant
+        label:
+          text: Tenant
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Code
+        detailPage: Tenant detail
+      - type: Text
+        name: Name
+        label:
+          text: Name
+        value: (tenant, model, db, ctx) => tenant.Name
+      - type: Text
+        name: Active
+        label:
+          text: Active
+        value: "(tenant, model, db, ctx) => tenant.Active ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+      - type: Text
+        name: VATId
+        label:
+          text: VAT id
+        value: (tenant, model, db, ctx) => tenant.VatIdentificationNumber
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageSize: 500
+    pageModel: true
+    fullPage: true
+accessCondition: (item, db, ctx) => Operator.Is(db, ctx) || Access.Can(ctx, db, Permission.TenantManage)
+modalWindowSize: Small

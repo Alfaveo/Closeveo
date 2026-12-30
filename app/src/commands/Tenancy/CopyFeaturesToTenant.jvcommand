@@ -1,0 +1,16 @@
+title:
+  text: Copy the Features into a tenant
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, TenantIntegrationAdmin.CopyFeaturesToTenant(db, ctx, model.Tenant));
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: Tenant
+      entity: Tenant
+      defaultLabel:
+        text: Tenant (empty = the default)
+executeCondition: (model, db, ctx) => (Operator.Is(db, ctx) || TenantContext.IsTechnical(ctx)) && Scope.CanUse(db, ctx, model.Tenant)

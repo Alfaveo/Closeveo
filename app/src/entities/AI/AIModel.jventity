@@ -1,0 +1,46 @@
+id: 27013a17-cb3c-4d99-9053-a6aee2335005
+displayName:
+  text: AI Model
+displayNamePlural:
+  text: AI Models
+display: (item) => item.Name
+icon: MindShare
+createCondition: (item, db, ctx) => Scope.CanEditShared(db, ctx)
+updateCondition: (item, db, ctx) => Scope.CanEditShared(db, ctx)
+deleteCondition: (item, db, ctx) => Scope.CanEditShared(db, ctx)
+attributes:
+  - type: String
+    id: e8d479b6-0f25-4a4d-9b48-dfac110453fa
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 4b018d60-a273-4869-9623-0ae0ac44e40c
+    name: Model
+    stringKind: Plain
+    defaultLabel:
+      text: Model
+  - type: Long
+    id: e4d3fcd0-a96f-45de-ad4e-c01b53b8a2e3
+    name: MaxTokens
+    defaultLabel:
+      text: Max Tokens
+  - type: String
+    id: 8438ef10-4bae-437b-9bec-9016139deba1
+    name: Thinking
+    stringKind: Plain
+    defaultLabel:
+      text: Thinking
+  - type: Decimal
+    id: c1dcfb4a-76ac-4fa2-8d7e-e468fc4f33ee
+    name: Temperature
+    defaultLabel:
+      text: Temperature
+references:
+  - type: DirectNullable
+    id: 302c549a-3f05-40a5-97e3-b843f7ef0cdd
+    name: BackupModel
+    entity: AIModel
+    defaultLabel:
+      text: Backup Model
+audit: {}

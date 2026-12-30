@@ -1,0 +1,10 @@
+commandApis:
+  - type: CommandPOST
+    name: FaktApp invoice
+    endpointName: v1/faktapp/invoice
+    description: FaktApp outgoing-invoice webhook
+    command: FaktAppInvoice
+    authentication: Custom
+    customAuthentication: FaktApp webhook
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

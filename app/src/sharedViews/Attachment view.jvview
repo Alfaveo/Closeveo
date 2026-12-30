@@ -1,0 +1,14 @@
+entity: Attachment
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+        - type: Field
+          property: Deal
+          options: (item, db, ctx) => Scope.DealOptions(db.DealSet, db, ctx, item.Deal)
+          visible: (item, db, ctx) => item.DocumentType == null
+      - - type: Field
+          property: File
+          tooltip:
+            text: Drag a photo or a file here from the computer, or pick it.

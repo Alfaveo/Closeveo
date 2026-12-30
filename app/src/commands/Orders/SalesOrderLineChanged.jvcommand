@@ -1,0 +1,16 @@
+title:
+  text: Order line changed
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (Scope.CanUse(db, ctx, model.Line))
+          SalesOrders.SyncUnits(db, model.Line?.SalesOrder);
+  }
+model:
+  references:
+    - type: Direct
+      name: Line
+      entity: SalesOrderLine
+      defaultLabel:
+        text: Line

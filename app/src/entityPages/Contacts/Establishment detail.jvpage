@@ -1,0 +1,28 @@
+entity: Establishment
+entityPage: Detail
+address: establishment-detail
+elements:
+  - type: PageHeader
+    title: (establishment, db, ctx) => establishment.Name
+    subtitle: (establishment, db, ctx) => ObchodUi.EstablishmentSubtitle(establishment)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company detail
+        entity: (establishment, db, ctx) => establishment.Company
+        visible: (establishment, db, ctx) => establishment.Company != null
+        icon: ArrowLeft
+        label:
+          text: Company
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Establishment
+        sharedView: Establishment view
+accessCondition: "(item, db, ctx) => item.Company != null ? Scope.CanView(db, ctx, item.Company) : Scope.CanView(db, ctx, item)"
+modalWindowSize: Medium

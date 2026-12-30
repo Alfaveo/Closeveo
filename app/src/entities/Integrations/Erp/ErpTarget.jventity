@@ -1,0 +1,105 @@
+id: 5c88b17f-f261-4de4-8c31-22c6211b5afc
+displayName:
+  text: Erp Target
+displayNamePlural:
+  text: Erp Targets
+display: (item) => item.Name
+createCondition: (item, db, ctx) => (Access.Can(ctx, db, Permission.IntegrationsManage)) && Scope.CanUse(db, ctx, item.Tenant)
+updateCondition: (item, db, ctx) => (Access.CanOn(ctx, db, Permission.IntegrationsManage, item.Tenant)) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => (Access.CanOn(ctx, db, Permission.IntegrationsManage, item.Tenant)) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: aed989f2-c111-4363-b758-4f6e02e815be
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 974e32f4-59e1-4bca-a32f-8ab7352a49bc
+    name: Code
+    stringKind: Plain
+    defaultLabel:
+      text: Code
+  - type: String
+    id: c556204b-71fd-40c0-81c8-32625fbbebfe
+    name: Adapter
+    stringKind: Plain
+    defaultLabel:
+      text: Adapter
+  - type: String
+    id: 5f7e0543-ebb5-4996-a789-96dcf4ef9861
+    name: RemoteTenantCode
+    stringKind: Plain
+    defaultLabel:
+      text: Remote Tenant Code
+  - type: String
+    id: d71866a9-7eb2-4448-a3dc-22d239d71558
+    name: Url
+    stringKind: Plain
+    defaultLabel:
+      text: Url
+  - type: String
+    id: 346f2007-c3f8-4b70-a56a-00ac9012e486
+    name: ApiKey
+    stringKind: Plain
+    defaultLabel:
+      text: Api Key
+  - type: String
+    id: 66b69433-db82-4d62-b4d0-0154f39bb73e
+    name: Transport
+    stringKind: Plain
+    defaultLabel:
+      text: Transport
+  - type: String
+    id: 09c88ff5-0c59-435e-bcdd-e9cae3a8a2f4
+    name: FilePath
+    stringKind: Plain
+    defaultLabel:
+      text: File Path
+  - type: String
+    id: 90a03bae-135d-4b7d-9922-281a3c424e10
+    name: WebhookKey
+    stringKind: Plain
+    defaultLabel:
+      text: Webhook Key
+  - type: String
+    id: a8f076bc-329e-4db8-acd4-1db04e748e26
+    name: DefaultUnitOfMeasure
+    stringKind: Plain
+    defaultLabel:
+      text: Default Unit Of Measure
+  - type: Decimal
+    id: 5d4908d6-bb37-4626-888e-6f2bd4527385
+    name: DefaultVatRate
+    defaultLabel:
+      text: Default Vat Rate
+  - type: Long
+    id: 45bd8a7b-0d0b-4dd0-94bd-40125c46e2c4
+    name: DefaultDueDays
+    defaultLabel:
+      text: Default Due Days
+  - type: Bool
+    id: 1fe2bb40-aec8-45da-9f53-3a01dc1fda2f
+    name: Enabled
+    defaultLabel:
+      text: Enabled
+  - type: Bool
+    id: a9e07111-2cae-43cd-9d62-6b9574db498e
+    name: AutoExportOnWon
+    defaultLabel:
+      text: Auto Export On Won
+  - type: Bool
+    id: dd028356-e4a5-4f3d-9efd-a7313f325a64
+    name: SyncFromErp
+    defaultLabel:
+      text: Sync From Erp
+references:
+  - type: Direct
+    id: 6f87f068-b7c9-4d07-8ff9-235d452d1ed7
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+audit:
+  access: (db, ctx) => false

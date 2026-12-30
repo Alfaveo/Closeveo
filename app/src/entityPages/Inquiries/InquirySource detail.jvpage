@@ -1,0 +1,68 @@
+entity: InquirySource
+entityPage: Detail
+address: inquirysource-detail
+elements:
+  - type: PageHeader
+    title: (inquirySource, db, ctx) => inquirySource.Name
+    subtitle: (inquirySource, db, ctx) => SettingsUi.InquirySourceSubtitle(db, ctx, inquirySource)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (inquirySource, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Settings
+        icon: Delete
+        label:
+          text: Delete
+        confirmationQuestion: (inquirySource, db, ctx) => Texts.Format(App.Translations.SettingsUi.DeleteRecordQuestion, inquirySource.Name)
+        visible: (inquirySource, db, ctx) => Operator.IsDeveloper(db, ctx)
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: InquirySource
+        sharedView: InquirySource view
+      - type: SectionHeader
+        title:
+          text: Inquiries
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 15
+        dataSource: (inquirySource, db, ctx) => Scope.DealsOfTenant(db.DealSet, db, ctx).Where(x => x.InquirySource == inquirySource)
+        entity: Deal
+        defaultSortColumn: DateCreated
+        defaultSortDirection: Desc
+        columns:
+          - type: Entity
+            name: Name
+            label:
+              text: Name
+            value: (deal, model, db, ctx) => deal
+            display: (item, model, db, ctx) => item.Name
+            detailPage: Deal detail
+          - type: Text
+            name: DateCreated
+            label:
+              text: Date Created
+            value: (deal, model, db, ctx) => deal.DateCreated.ToShortDateString()+ " " + deal.DateCreated.ToShortTimeString()
+            customSort: (deal, model, db, ctx) => deal.DateCreated
+        filtersView:
+          elements:
+            - type: Stack
+        density: Comfortable
+        editMode: FocusToEdit
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db) && Scope.CanView(db, ctx, item)
+modalWindowSize: Large

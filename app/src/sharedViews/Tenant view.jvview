@@ -1,0 +1,91 @@
+entity: Tenant
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Basic details
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: IdentificationNumber
+          - - type: Field
+              property: Code
+            - type: Field
+              property: VatIdentificationNumber
+      - type: SectionHeader
+        title:
+          text: Address
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Street
+            - type: Field
+              property: PostalCode
+          - - type: Field
+              property: City
+            - type: Field
+              property: Country
+      - type: SectionHeader
+        title:
+          text: Contact
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Email
+            - type: Field
+              property: Web
+          - - type: Field
+              property: Phone
+            - type: Field
+              property: BankAccount
+              visible: (tenant, db, ctx) => Access.CanOn(ctx, db, Permission.SecretsView, tenant)
+      - type: SectionHeader
+        title:
+          text: Settings
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DefaultCurrency
+            - type: Field
+              property: Logo
+            - type: Field
+              property: OrdersEnabled
+              tooltip:
+                text: Orders of won deals (a record of what the customer ordered, entered by hand or read by the AI from a document), the report Sales from orders. Off by default.
+            - type: Field
+              property: MachinesEnabled
+              tooltip:
+                text: Delivered units with serial numbers, partners, end customers and warranty; a tab on companies and deals and a menu item. Off by default.
+          - - type: Field
+              property: DefaultLanguage
+            - type: Field
+              property: TimeZone
+              tooltip:
+                text: "The time zone of the company, for example Europe/Prague: the booking of meetings counts free slots in it unless a person has a time zone of their own."
+              validators:
+                - message:
+                    text: Unknown time zone. Fill in a name such as Europe/Prague.
+                  severity: Error
+                  when: (tenant, db, ctx) => BookingSettings.ZoneKnown(tenant.TimeZone)
+            - type: Field
+              property: BookingReturnUrls
+              defaultRows: 3
+              tooltip:
+                text: Web addresses the booking of meetings may return a visitor to after a booking, one per line. An address the visitor comes with is used only when it starts with one of these lines (for example https://www.example.com/thanks). Empty = the visitor stays on the booking page.
+              validators:
+                - message:
+                    text: Every line must be a web address starting with https://.
+                  severity: Error
+                  when: (tenant, db, ctx) => BookingSettings.ReturnUrlsOk(tenant.BookingReturnUrls)
+            - type: Stack
+              visible: (tenant, db, ctx) => Operator.Is(db, ctx)
+              direction: Horizontal
+              gap: Lg
+              margin:
+                top: Md
+              elements:
+                - type: Field
+                  property: Active

@@ -1,0 +1,25 @@
+title:
+  text: Microsoft test webhook
+resultType: DataResult
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+      var payload = ctx.User.Payload as Webhook.MicrosoftApiPayload;
+
+      if (payload?.IsAuthorization == true)
+          return DataResult.Text(payload.QueryToken);
+
+      foreach (var notification in payload?.Notifications ?? new List<Webhook.GraphNotification>())
+      {
+          App.Log.Info($"Graph webhook: {notification.ChangeType} → EventId: {notification.ResourceId}");
+          CalendarSync.HandleWebhookNotification(db, notification.ChangeType, notification.ResourceId);
+      }
+
+      return DataResult.Text("");
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      stringKind: Plain

@@ -1,0 +1,84 @@
+id: 7b77dce4-5999-47fd-9fa1-254d87acdb1b
+displayName:
+  text: Customer Price
+displayNamePlural:
+  text: Customer Prices
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.PriceItem, item.Company)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 8ccf49ea-316b-4e1d-8208-9eca3fcf302f
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: a9b5a7da-b647-473d-8954-ac9f36c8958c
+    name: Currency
+    stringKind: Plain
+    defaultLabel:
+      text: Currency
+  - type: String
+    id: 174a0fd9-ff03-465f-bd85-5fd142ce0ea6
+    name: ServiceName
+    stringKind: Plain
+    defaultLabel:
+      text: Service Name
+  - type: String
+    id: aa287e08-9dc9-4f94-a71f-898778aea87b
+    name: ServiceKey
+    stringKind: Plain
+    defaultLabel:
+      text: Service Key
+  - type: String
+    id: b9f60210-87a8-4507-8420-1f53526dbcff
+    name: ErpServiceId
+    stringKind: Plain
+    defaultLabel:
+      text: Erp Service Id
+  - type: Decimal
+    id: dad80c16-bf96-4335-b5ed-3f5ff2371ce5
+    name: Price
+    defaultLabel:
+      text: Price
+  - type: String
+    id: fdebff5f-aa14-44fb-ac10-69115ac192c4
+    name: ErpSystem
+    stringKind: Plain
+    defaultLabel:
+      text: Erp System
+  - type: String
+    id: da912368-7193-4ca2-b50c-c575e5d0680a
+    name: ErpPriceListId
+    stringKind: Plain
+    defaultLabel:
+      text: Erp Price List Id
+  - type: String
+    id: 210878e1-254e-41e4-b4de-9b60e32d408d
+    name: PriceListName
+    stringKind: Plain
+    defaultLabel:
+      text: Price List Name
+  - type: DateTime
+    id: 9f511dd3-67d6-438e-907f-36fb47c6336a
+    name: PulledAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Pulled At
+references:
+  - type: DirectNullable
+    id: 9ebf823d-24e2-4bad-93c3-1673b767aa04
+    name: PriceItem
+    entity: PriceItem
+    defaultLabel:
+      text: Price Item
+  - type: DirectNullable
+    id: eee24941-8a73-4f41-9093-cef92d02b72e
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company

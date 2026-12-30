@@ -1,0 +1,794 @@
+address: standalone/engine
+elements:
+  - type: PageHeader
+    title:
+      text: Engine
+    subtitle: (m, db, ctx) => EngineGrid.Subtitle(EngineViewUtils.Of(db, ctx))
+    visual:
+      type: Icon
+      icon: ChartScatter
+    endActions:
+      - type: Button
+        action: OpenUrl
+        label: (m, db, ctx) => App.Translations.EnginePage.Refresh
+        icon: Redo
+        url: (m, db, ctx) => App.Urls.Pages.Engine.Generate()
+  - type: PageContent
+    elements:
+      - type: Text
+        content: (m, db, ctx) => App.Translations.EnginePage.AdminsOnly
+        visible: (m, db, ctx) => !EngineViewUtils.Of(db, ctx).Allowed
+      - type: Box
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        direction: Horizontal
+        wrap: true
+        gap: Md
+        elements:
+          - type: Box
+            surface: "(m, db, ctx) => EngineViewUtils.Of(db, ctx).Running.Any(r => r.Stale) ? BoxSurface.Danger : BoxSurface.Surface"
+            border: true
+            radius: Md
+            padding: Md
+            width: 9.25rem
+            height: 7.5rem
+            elements:
+              - type: Statistic
+                label: (m, db, ctx) => App.Translations.EnginePage.SecRunning
+                value: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Running.Count
+                caption: '(m, db, ctx) => EngineViewUtils.Of(db, ctx).Running.Any(r => r.Stale) ? App.Translations.EnginePage.Stale : ""'
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Md
+            width: 9.25rem
+            height: 7.5rem
+            elements:
+              - type: Statistic
+                label: (m, db, ctx) => App.Translations.EnginePage.SecQueue
+                value: (m, db, ctx) => EngineViewUtils.Of(db, ctx).QueuedDue
+                caption: (m, db, ctx) => App.Translations.EnginePage.PartDeferred + " " + EngineViewUtils.Of(db, ctx).QueuedDeferred
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Md
+            width: 9.25rem
+            height: 7.5rem
+            elements:
+              - type: Statistic
+                label: (m, db, ctx) => App.Translations.EnginePage.SecWaiting
+                value: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Waiting.Count
+          - type: Box
+            surface: "(m, db, ctx) => EngineViewUtils.Of(db, ctx).WillRetry.Count > 0 ? BoxSurface.Warning : BoxSurface.Surface"
+            border: true
+            radius: Md
+            padding: Md
+            width: 9.25rem
+            height: 7.5rem
+            elements:
+              - type: Statistic
+                label: (m, db, ctx) => App.Translations.EnginePage.SecWillRetry
+                value: (m, db, ctx) => EngineViewUtils.Of(db, ctx).WillRetry.Count
+          - type: Box
+            surface: "(m, db, ctx) => EngineViewUtils.Of(db, ctx).NeedsPerson.Count > 0 ? BoxSurface.Danger : BoxSurface.Surface"
+            border: true
+            radius: Md
+            padding: Md
+            width: 9.25rem
+            height: 7.5rem
+            elements:
+              - type: Statistic
+                label: (m, db, ctx) => App.Translations.EnginePage.SecNeedsPerson
+                value: (m, db, ctx) => EngineViewUtils.Of(db, ctx).NeedsPerson.Count
+          - type: Box
+            surface: "(m, db, ctx) => EngineViewUtils.Of(db, ctx).WebhooksInFlight.Count > 0 ? BoxSurface.Warning : BoxSurface.Surface"
+            border: true
+            radius: Md
+            padding: Md
+            width: 9.25rem
+            height: 7.5rem
+            elements:
+              - type: Statistic
+                label: (m, db, ctx) => App.Translations.EnginePage.SecWebhooks
+                value: (m, db, ctx) => EngineViewUtils.Of(db, ctx).WebhooksInFlight.Count
+                caption: (m, db, ctx) => App.Translations.EnginePage.SubInFlight
+          - type: Box
+            surface: "(m, db, ctx) => EngineViewUtils.Of(db, ctx).MailFailed > 0 ? BoxSurface.Danger : BoxSurface.Surface"
+            border: true
+            radius: Md
+            padding: Md
+            width: 9.25rem
+            height: 7.5rem
+            elements:
+              - type: Statistic
+                label: (m, db, ctx) => App.Translations.EnginePage.SecMail
+                value: (m, db, ctx) => EngineViewUtils.Of(db, ctx).MailQueued + EngineViewUtils.Of(db, ctx).MailSending
+                caption: (m, db, ctx) => App.Translations.EnginePage.Failed + " " + EngineViewUtils.Of(db, ctx).MailFailed
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecRunning, EngineViewUtils.Of(db, ctx).Running.Count)
+            description: (m, db, ctx) => App.Translations.EnginePage.HintRunning
+          - type: Text
+            content: (m, db, ctx) => App.Translations.EnginePage.EmptyRunning
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Running.Count == 0
+          - type: DataGrid
+            entity: EngineRun
+            dataSource: (m, db, ctx) => EngineGrid.Runs(db, EngineViewUtils.Of(db, ctx).Running).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Running.Count > 0
+            defaultSortColumn: Status
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            highlights:
+              - shading: Danger
+                when: (run, m, db, ctx) => EngineGrid.Stale(EngineViewUtils.Of(db, ctx).Running, run)
+            columns:
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (run, m, db, ctx) => run.Kind
+              - type: Text
+                name: Name
+                label:
+                  text: Run
+                value: (run, m, db, ctx) => EngineGrid.Name(run)
+              - type: Entity
+                name: Detail
+                label:
+                  text: About
+                value: (run, m, db, ctx) => run.Activity
+                display: (run, m, db, ctx) => EngineGrid.Detail(run)
+                detailPage: Activity detail
+              - type: Text
+                name: Status
+                label:
+                  text: Status
+                value: (run, m, db, ctx) => EngineGrid.Status(EngineViewUtils.Of(db, ctx).Running, run)
+                customSort: (run, m, db, ctx) => EngineGrid.Order(EngineViewUtils.Of(db, ctx).Running, run)
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecQueue, EngineViewUtils.Of(db, ctx).Queued.Count)
+            description: (m, db, ctx) => Texts.Format(App.Translations.EnginePage.HintQueue, EngineViewUtils.Of(db, ctx).QueuedDue, EngineViewUtils.Of(db, ctx).QueuedDeferred)
+          - type: Text
+            content: (m, db, ctx) => App.Translations.EnginePage.EmptyQueue
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Queued.Count == 0
+          - type: DataGrid
+            entity: EngineRun
+            dataSource: (m, db, ctx) => EngineGrid.Runs(db, EngineViewUtils.Of(db, ctx).Queued).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Queued.Count > 0
+            defaultSortColumn: Status
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            columns:
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (run, m, db, ctx) => run.Kind
+              - type: Text
+                name: Name
+                label:
+                  text: Run
+                value: (run, m, db, ctx) => EngineGrid.Name(run)
+              - type: Entity
+                name: Detail
+                label:
+                  text: About
+                value: (run, m, db, ctx) => run.Activity
+                display: (run, m, db, ctx) => EngineGrid.Detail(run)
+                detailPage: Activity detail
+              - type: Text
+                name: Status
+                label:
+                  text: Status
+                value: (run, m, db, ctx) => EngineGrid.Status(EngineViewUtils.Of(db, ctx).Queued, run)
+                customSort: (run, m, db, ctx) => EngineGrid.Order(EngineViewUtils.Of(db, ctx).Queued, run)
+              - type: Text
+                name: Note
+                label:
+                  text: Note
+                value: (run, m, db, ctx) => EngineGrid.Note(run)
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecWaiting, EngineViewUtils.Of(db, ctx).Waiting.Count)
+            description: (m, db, ctx) => App.Translations.EnginePage.HintWaiting
+          - type: Text
+            content: (m, db, ctx) => App.Translations.EnginePage.EmptyWaiting
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Waiting.Count == 0
+          - type: DataGrid
+            entity: EngineRun
+            dataSource: (m, db, ctx) => EngineGrid.Runs(db, EngineViewUtils.Of(db, ctx).Waiting).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Waiting.Count > 0
+            defaultSortColumn: Status
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            highlights:
+              - shading: Danger
+                columns:
+                  - Stuck
+                when: (run, m, db, ctx) => EngineGrid.Stuck(EngineViewUtils.Of(db, ctx).Waiting, run) != ""
+            columns:
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (run, m, db, ctx) => run.Kind
+              - type: Text
+                name: Name
+                label:
+                  text: Run
+                value: (run, m, db, ctx) => EngineGrid.Name(run)
+              - type: Entity
+                name: Detail
+                label:
+                  text: About
+                value: (run, m, db, ctx) => run.Activity
+                display: (run, m, db, ctx) => EngineGrid.Detail(run)
+                detailPage: Activity detail
+              - type: Entity
+                name: WaitsOn
+                label:
+                  text: Waiting on
+                value: (run, m, db, ctx) => EngineGrid.Blocker(EngineViewUtils.Of(db, ctx).Waiting, run)
+                display: (run, m, db, ctx) => EngineGrid.BlockerText(EngineViewUtils.Of(db, ctx).Waiting, run)
+                detailPage: Activity detail
+              - type: Text
+                name: Stuck
+                label:
+                  text: Will not end on its own
+                value: (run, m, db, ctx) => EngineGrid.Stuck(EngineViewUtils.Of(db, ctx).Waiting, run)
+              - type: Text
+                name: Status
+                label:
+                  text: Status
+                value: (run, m, db, ctx) => EngineGrid.Status(EngineViewUtils.Of(db, ctx).Waiting, run)
+                customSort: (run, m, db, ctx) => EngineGrid.Order(EngineViewUtils.Of(db, ctx).Waiting, run)
+              - type: Text
+                name: Note
+                label:
+                  text: Note
+                value: (run, m, db, ctx) => EngineGrid.Note(run)
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecWillRetry, EngineViewUtils.Of(db, ctx).WillRetry.Count)
+            description: (m, db, ctx) => Texts.Format(App.Translations.EnginePage.HintWillRetry, ActivityRecovery.RecoveryRetryAfterMinutes)
+          - type: Text
+            content: (m, db, ctx) => App.Translations.EnginePage.EmptyRetry
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).WillRetry.Count == 0
+          - type: DataGrid
+            entity: EngineRun
+            dataSource: (m, db, ctx) => EngineGrid.Runs(db, EngineViewUtils.Of(db, ctx).WillRetry).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).WillRetry.Count > 0
+            defaultSortColumn: Status
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            columns:
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (run, m, db, ctx) => run.Kind
+              - type: Text
+                name: Name
+                label:
+                  text: Run
+                value: (run, m, db, ctx) => EngineGrid.Name(run)
+              - type: Entity
+                name: Detail
+                label:
+                  text: About
+                value: (run, m, db, ctx) => run.Activity
+                display: (run, m, db, ctx) => EngineGrid.Detail(run)
+                detailPage: Activity detail
+              - type: Text
+                name: Status
+                label:
+                  text: Status
+                value: (run, m, db, ctx) => EngineGrid.Status(EngineViewUtils.Of(db, ctx).WillRetry, run)
+                customSort: (run, m, db, ctx) => EngineGrid.Order(EngineViewUtils.Of(db, ctx).WillRetry, run)
+              - type: Text
+                name: Note
+                label:
+                  text: Error
+                value: (run, m, db, ctx) => EngineGrid.Note(run)
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecNeedsPerson, EngineViewUtils.Of(db, ctx).NeedsPerson.Count)
+            description: (m, db, ctx) => Texts.Format(App.Translations.EnginePage.HintNeedsPerson, EngineViewUtils.FailedDays, EngineQueue.RetryHorizonDays)
+          - type: Text
+            content: (m, db, ctx) => App.Translations.EnginePage.EmptyFailures
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).NeedsPerson.Count == 0
+          - type: DataGrid
+            entity: EngineRun
+            dataSource: (m, db, ctx) => EngineGrid.Runs(db, EngineViewUtils.Of(db, ctx).NeedsPerson).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).NeedsPerson.Count > 0
+            defaultSortColumn: Status
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            columns:
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (run, m, db, ctx) => run.Kind
+              - type: Text
+                name: Name
+                label:
+                  text: Run
+                value: (run, m, db, ctx) => EngineGrid.Name(run)
+              - type: Entity
+                name: Detail
+                label:
+                  text: About
+                value: (run, m, db, ctx) => run.Activity
+                display: (run, m, db, ctx) => EngineGrid.Detail(run)
+                detailPage: Activity detail
+              - type: Text
+                name: Status
+                label:
+                  text: Status
+                value: (run, m, db, ctx) => EngineGrid.Status(EngineViewUtils.Of(db, ctx).NeedsPerson, run)
+                customSort: (run, m, db, ctx) => EngineGrid.Order(EngineViewUtils.Of(db, ctx).NeedsPerson, run)
+              - type: Text
+                name: Note
+                label:
+                  text: Error
+                value: (run, m, db, ctx) => EngineGrid.Note(run)
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecScheduled, EngineViewUtils.Of(db, ctx).Schedule.Count)
+            description: (m, db, ctx) => App.Translations.EnginePage.HintScheduled
+          - type: HtmlBox
+            htmlContent: (m, db, ctx) => EngineHtmlUtils.Schedule(EngineViewUtils.Of(db, ctx))
+            stylesheet: (m, db, ctx) => EngineHtmlUtils.Css
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecWebhooks, EngineViewUtils.Of(db, ctx).WebhookSources.Sum(s => s.Total))
+            description: (m, db, ctx) => Texts.Format(App.Translations.EnginePage.HintWebhooks, EngineViewUtils.WebhookHours)
+          - type: NotificationBox
+            notificationBoxType: Error
+            content: (m, db, ctx) => Md.E(EngineViewUtils.Of(db, ctx).WebhookError)
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).WebhookError != ""
+          - type: Text
+            content: (m, db, ctx) => Texts.Format(App.Translations.EnginePage.NoWebhook, EngineViewUtils.WebhookHours)
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).WebhookSources.Count == 0
+          - type: DataGrid
+            entity: WebhookHistory
+            dataSource: (m, db, ctx) => EngineGrid.Webhooks(db, EngineViewUtils.Of(db, ctx).WebhookSources.Select(s => s.RowId)).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).WebhookSources.Count > 0
+            defaultSortColumn: Source
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            highlights:
+              - shading: Danger
+                columns:
+                  - Errors
+                when: (call, m, db, ctx) => EngineGrid.Source(EngineViewUtils.Of(db, ctx), call).Errors > 0
+              - shading: Warning
+                columns:
+                  - InFlight
+                when: (call, m, db, ctx) => EngineGrid.Source(EngineViewUtils.Of(db, ctx), call).InFlight > 0
+            columns:
+              - type: Text
+                name: Source
+                label:
+                  text: Source
+                value: (call, m, db, ctx) => call.Source
+              - type: Long
+                name: Total
+                label:
+                  text: Received
+                value: (call, m, db, ctx) => EngineGrid.Source(EngineViewUtils.Of(db, ctx), call).Total
+                summaryType: Sum
+              - type: Long
+                name: InFlight
+                label:
+                  text: In flight
+                value: (call, m, db, ctx) => EngineGrid.Source(EngineViewUtils.Of(db, ctx), call).InFlight
+                summaryType: Sum
+              - type: Long
+                name: Errors
+                label:
+                  text: Errors
+                value: (call, m, db, ctx) => EngineGrid.Source(EngineViewUtils.Of(db, ctx), call).Errors
+                summaryType: Sum
+          - type: DataGrid
+            entity: WebhookHistory
+            label: (m, db, ctx) => App.Translations.EnginePage.SubInFlight
+            dataSource: (m, db, ctx) => EngineGrid.Webhooks(db, EngineViewUtils.Of(db, ctx).WebhooksInFlight).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).WebhooksInFlight.Count > 0
+            defaultSortColumn: When
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            columns:
+              - type: Text
+                name: Source
+                label:
+                  text: Source
+                value: (call, m, db, ctx) => call.Source
+              - type: Entity
+                name: Call
+                label:
+                  text: Call
+                value: (call, m, db, ctx) => call
+                display: (call, m, db, ctx) => EngineGrid.WebhookName(call)
+                detailPage: WebhookHistory detail
+              - type: Text
+                name: State
+                label:
+                  text: Status
+                value: (call, m, db, ctx) => EngineGrid.WebhookState(call)
+              - type: Text
+                name: When
+                label:
+                  text: Received
+                value: (call, m, db, ctx) => EngineGrid.Ago(call.DateCreated)
+                customSort: (call, m, db, ctx) => call.DateCreated
+          - type: DataGrid
+            entity: WebhookHistory
+            label: (m, db, ctx) => App.Translations.EnginePage.SubLastErrors
+            dataSource: (m, db, ctx) => EngineGrid.Webhooks(db, EngineViewUtils.Of(db, ctx).WebhookErrors).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).WebhookErrors.Count > 0
+            defaultSortColumn: When
+            defaultSortDirection: Desc
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            columns:
+              - type: Text
+                name: Source
+                label:
+                  text: Source
+                value: (call, m, db, ctx) => call.Source
+              - type: Entity
+                name: Call
+                label:
+                  text: Call
+                value: (call, m, db, ctx) => call
+                display: (call, m, db, ctx) => EngineGrid.WebhookName(call)
+                detailPage: WebhookHistory detail
+              - type: Text
+                name: State
+                label:
+                  text: Status
+                value: (call, m, db, ctx) => EngineGrid.WebhookState(call)
+              - type: Text
+                name: When
+                label:
+                  text: Received
+                value: (call, m, db, ctx) => EngineGrid.Ago(call.DateCreated)
+                customSort: (call, m, db, ctx) => call.DateCreated
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecMail, EngineViewUtils.Of(db, ctx).MailQueued + EngineViewUtils.Of(db, ctx).MailSending + EngineViewUtils.Of(db, ctx).MailFailed)
+            description: (m, db, ctx) => Texts.Format(App.Translations.EnginePage.HintMail, EngineViewUtils.Of(db, ctx).MailQueued, EngineViewUtils.Of(db, ctx).MailSending, EngineViewUtils.Of(db, ctx).MailFailed, EngineViewUtils.Of(db, ctx).MailSentToday)
+          - type: NotificationBox
+            notificationBoxType: Error
+            content: (m, db, ctx) => Md.E(EngineViewUtils.Of(db, ctx).MailError)
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).MailError != ""
+          - type: Text
+            content: (m, db, ctx) => App.Translations.EnginePage.EmptyMail
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Mail.Count == 0 && EngineViewUtils.Of(db, ctx).MailError == ""
+          - type: DataGrid
+            entity: MailQueue
+            dataSource: (m, db, ctx) => EngineGrid.Mail(db, EngineViewUtils.Of(db, ctx)).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Mail.Count > 0
+            defaultSortColumn: Scheduled
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            highlights:
+              - shading: Danger
+                when: (mail, m, db, ctx) => mail.MailQueueState == MailQueueState.FAILED
+            columns:
+              - type: Text
+                name: State
+                label:
+                  text: Status
+                value: (mail, m, db, ctx) => mail.MailQueueState.Name
+              - type: Text
+                name: Recipient
+                label:
+                  text: Recipient
+                value: (mail, m, db, ctx) => EngineGrid.Shorten(mail.Recipient, 40)
+              - type: Text
+                name: Subject
+                label:
+                  text: Subject
+                value: (mail, m, db, ctx) => EngineGrid.Shorten(mail.Subject, 70)
+              - type: Text
+                name: Scheduled
+                label:
+                  text: Scheduled for
+                value: (mail, m, db, ctx) => EngineGrid.Time(mail.ScheduledFor)
+                customSort: (mail, m, db, ctx) => mail.ScheduledFor
+              - type: Long
+                name: Attempts
+                label:
+                  text: Attempts
+                value: (mail, m, db, ctx) => mail.Attempts
+              - type: Text
+                name: Error
+                label:
+                  text: Error
+                value: (mail, m, db, ctx) => EngineGrid.Shorten(mail.LastError, 220)
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecCalendar, EngineViewUtils.Of(db, ctx).Subscriptions.Count + EngineViewUtils.Of(db, ctx).CalendarOpen.Count)
+            description: (m, db, ctx) => App.Translations.EnginePage.HintCalendar
+          - type: NotificationBox
+            notificationBoxType: Error
+            content: (m, db, ctx) => Md.E(EngineViewUtils.Of(db, ctx).CalendarError)
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).CalendarError != ""
+          - type: DataGrid
+            entity: EngineRun
+            label: (m, db, ctx) => App.Translations.EnginePage.SubOpenPushes
+            dataSource: (m, db, ctx) => EngineGrid.Runs(db, EngineViewUtils.Of(db, ctx).CalendarOpen).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).CalendarOpen.Count > 0
+            defaultSortColumn: Status
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            columns:
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (run, m, db, ctx) => run.Kind
+              - type: Text
+                name: Name
+                label:
+                  text: Run
+                value: (run, m, db, ctx) => EngineGrid.Name(run)
+              - type: Entity
+                name: Detail
+                label:
+                  text: About
+                value: (run, m, db, ctx) => run.Activity
+                display: (run, m, db, ctx) => EngineGrid.Detail(run)
+                detailPage: Activity detail
+              - type: Text
+                name: Status
+                label:
+                  text: Status
+                value: (run, m, db, ctx) => EngineGrid.Status(EngineViewUtils.Of(db, ctx).CalendarOpen, run)
+                customSort: (run, m, db, ctx) => EngineGrid.Order(EngineViewUtils.Of(db, ctx).CalendarOpen, run)
+              - type: Text
+                name: Note
+                label:
+                  text: Note
+                value: (run, m, db, ctx) => EngineGrid.Note(run)
+          - type: Text
+            content: (m, db, ctx) => App.Translations.EnginePage.EmptySubscriptions
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Subscriptions.Count == 0
+          - type: DataGrid
+            entity: OutlookSubscription
+            label: (m, db, ctx) => App.Translations.EnginePage.SubGraph
+            dataSource: (m, db, ctx) => EngineGrid.Subscriptions(db, EngineViewUtils.Of(db, ctx)).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Subscriptions.Count > 0
+            defaultSortColumn: Expires
+            pageSize: 10
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            highlights:
+              - shading: Warning
+                when: (sub, m, db, ctx) => EngineGrid.SubscriptionWarning(EngineViewUtils.Of(db, ctx), sub) != ""
+            columns:
+              - type: Text
+                name: User
+                label:
+                  text: Mailbox
+                value: (sub, m, db, ctx) => sub.UserEmail
+              - type: Text
+                name: Status
+                label:
+                  text: Status
+                value: (sub, m, db, ctx) => sub.Status.Name
+              - type: Text
+                name: Expires
+                label:
+                  text: Expires
+                value: (sub, m, db, ctx) => EngineGrid.Time(sub.ExpiresAt.ToLocalTime())
+                customSort: (sub, m, db, ctx) => sub.ExpiresAt
+              - type: Text
+                name: Renewed
+                label:
+                  text: Renewed
+                value: '(sub, m, db, ctx) => sub.LastRenewedAt.HasValue ? EngineGrid.Time(sub.LastRenewedAt.Value.ToLocalTime()) : ""'
+                customSort: (sub, m, db, ctx) => sub.LastRenewedAt
+              - type: Long
+                name: Failures
+                label:
+                  text: Failed renewals
+                value: (sub, m, db, ctx) => sub.RenewalFailureCount
+              - type: Text
+                name: Warning
+                label:
+                  text: Note
+                value: (sub, m, db, ctx) => EngineGrid.SubscriptionWarning(EngineViewUtils.Of(db, ctx), sub)
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecErp, EngineViewUtils.Of(db, ctx).Erp?.Problems.Count ?? 0)
+            description: (m, db, ctx) => Texts.Format(App.Translations.EnginePage.HintErp, ErpStatus.ProblemDays)
+          - type: NotificationBox
+            notificationBoxType: Error
+            content: (m, db, ctx) => Md.E(EngineViewUtils.Of(db, ctx).ErpError)
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).ErpError != ""
+          - type: HtmlBox
+            htmlContent: (m, db, ctx) => EngineHtmlUtils.Erp(EngineViewUtils.Of(db, ctx).Erp)
+            stylesheet: (m, db, ctx) => EngineHtmlUtils.Css
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecIntegrations, EngineViewUtils.Of(db, ctx).Integrations.Count(r => r.Level != "ok"))
+            description: (m, db, ctx) => App.Translations.EnginePage.HintIntegrations
+          - type: NotificationBox
+            notificationBoxType: Error
+            content: (m, db, ctx) => Md.E(EngineViewUtils.Of(db, ctx).IntegrationsError)
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).IntegrationsError != ""
+          - type: Text
+            content: (m, db, ctx) => App.Translations.EnginePage.EmptyReport
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Integrations.Count == 0
+          - type: HtmlBox
+            htmlContent: (m, db, ctx) => EngineHtmlUtils.Integrations(EngineViewUtils.Of(db, ctx))
+            stylesheet: (m, db, ctx) => EngineHtmlUtils.Css
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Integrations.Count > 0
+      - type: Stack
+        visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Allowed
+        margin:
+          top: Lg
+        gap: Sm
+        elements:
+          - type: SectionHeader
+            title: (m, db, ctx) => EngineGrid.Title(App.Translations.EnginePage.SecRecent, EngineViewUtils.Of(db, ctx).Recent.Count)
+            description: (m, db, ctx) => Texts.Format(App.Translations.EnginePage.HintRecent, EngineViewUtils.RecentHours)
+          - type: Text
+            content: (m, db, ctx) => App.Translations.EnginePage.EmptyRecent
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Recent.Count == 0
+          - type: DataGrid
+            entity: EngineRun
+            dataSource: (m, db, ctx) => EngineGrid.Runs(db, EngineViewUtils.Of(db, ctx).Recent).ToList().AsQueryable()
+            visible: (m, db, ctx) => EngineViewUtils.Of(db, ctx).Recent.Count > 0
+            defaultSortColumn: Status
+            pageSize: 15
+            displayMode: Compact
+            density: Comfortable
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 0
+            columns:
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (run, m, db, ctx) => run.Kind
+              - type: Text
+                name: Name
+                label:
+                  text: Run
+                value: (run, m, db, ctx) => run.Name
+              - type: Text
+                name: Detail
+                label:
+                  text: About
+                value: (run, m, db, ctx) => EngineGrid.Detail(run)
+              - type: Text
+                name: Status
+                label:
+                  text: Status
+                value: (run, m, db, ctx) => EngineGrid.Status(EngineViewUtils.Of(db, ctx).Recent, run)
+                customSort: (run, m, db, ctx) => EngineGrid.Order(EngineViewUtils.Of(db, ctx).Recent, run)
+              - type: Text
+                name: Note
+                label:
+                  text: Note
+                value: (run, m, db, ctx) => EngineGrid.Note(run)
+accessCondition: (model, db, ctx) => Operator.Is(db, ctx)
+modalWindowSize: Medium

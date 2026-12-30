@@ -1,0 +1,53 @@
+translations:
+  - name: NoProduct
+    default: No product.
+  - name: VersionCaptured
+    default: v{0} captured.
+  - name: Version
+    default: No version.
+  - name: VHasSnapshotRestore
+    default: v{0} has no snapshot to restore.
+  - name: VCouldRestored
+    default: "v{0} could not be restored: {1}"
+  - name: ProductArchivedThroughProposal
+    default: a product is not archived through a proposal.
+  - name: IdProductFamily
+    default: no {0} with id '{1}' in this product family.
+  - name: Archive
+    default: no {0} '{1}' to archive.
+  - name: NewRecordNeedsName
+    default: a new record needs a name.
+  - name: PriceTierIdProductFamily
+    default: no price tier with id '{0}' in this product family.
+  - name: PriceTierArchive
+    default: no price tier '{0}' to archive.
+  - name: ProductProductFamily
+    default: product '{0}' is not in this product family.
+  - name: NewPriceTierNeedsName
+    default: a new price tier needs a name.
+  - name: VersionRestored
+    default: v{0} restored as v{1}
+  - name: VersionArchived
+    default: "{0} record(s) it did not have archived."
+  - name: StampDeleted
+    default: deleted
+  - name: StampInVersion
+    default: in v{0}
+  - name: StampNoLongerExists
+    default: it no longer exists
+  - name: StampChangedNow
+    default: changed since, now v{0}
+  - name: StampChanged
+    default: changed since
+  - name: StampTemplate
+    default: Template
+  - name: StampTextPrompt
+    default: Text prompt
+  - name: StampOutputPrompt
+    default: Output prompt
+  - name: StampDocumentTemplate
+    default: Document template
+  - name: StampWrittenFrom
+    default: "Written {0} from: {1}."
+  - name: StampCreatedFrom
+    default: "Created {0} from: {1}."

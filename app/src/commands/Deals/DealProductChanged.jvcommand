@@ -1,0 +1,16 @@
+title:
+  text: Deal product changed
+code: |-
+  (model, db, ctx) =>
+  {
+      var deal = model.Entity;
+
+      ProductFamilyUtils.SyncOpenActivitiesFromDeal(db, deal, productChanged: true);
+
+      DealProducts.FollowMainProduct(db, deal);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal

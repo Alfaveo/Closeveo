@@ -1,0 +1,12 @@
+title:
+  text: Rebase proposal
+resultType: Any
+code: (model, db, ctx) => ConfigProposalUtils.Rebase(db, model.Entity)
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ConfigProposal
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

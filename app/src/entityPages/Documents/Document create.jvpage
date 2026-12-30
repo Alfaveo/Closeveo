@@ -1,0 +1,64 @@
+entity: GeneratedDocument
+entityPage: Create
+address: document-create
+elements:
+  - type: PageHeader
+    title:
+      text: New document
+    subtitle: (item, db, ctx) => DocumentsUi.CreateSubtitle(item)
+    visual:
+      type: Icon
+      icon: TextFile
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Document detail
+        label:
+          text: Create
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Deal
+              options: (item, db, ctx) => Scope.DealOptions(db.DealSet, db, ctx, item.Deal)
+            - type: Field
+              property: DocumentTemplate
+              options: |-
+                (document, db, ctx) => Scope.DocumentTemplates(db.DocumentTemplateSet, db, ctx)
+                    .Where(x => x == document.DocumentTemplate || (!x.Archived && !x.ProductSection && (x.Product == null || document.Deal == null
+                        || x.Product == document.Deal.Product)))
+                    .OrderBy(x => x.Name)
+              validators:
+                - message:
+                    text: Choose a template
+                  severity: Error
+                  when: (document, db, ctx) => document.DocumentTemplate != null
+          - - type: Field
+              property: Contact
+              options: |-
+                (document, db, ctx) => Scope.Contacts(db.ContactSet, db, ctx)
+                    .Where(x => x == document.Contact || document.Deal == null || x == document.Deal.Contact
+                        || (document.Deal.Company != null && x.Company == document.Deal.Company))
+                    .OrderBy(x => x.Surname)
+              tooltip:
+                text: Empty means the main contact of the deal.
+            - type: Field
+              property: PriceTier
+              visible: (document, db, ctx) => document.Deal != null && document.Deal.PriceTier == null
+              options: |-
+                (document, db, ctx) => Scope.PriceTiers(db.PriceTierSet, db, ctx)
+                    .Where(x => !x.Archived && document.Deal != null && x.Product == document.Deal.Product)
+                    .OrderBy(x => x.Order)
+              tooltip:
+                text: The deal has no prices yet; the tier adds them before the document is filled.
+      - type: Field
+        property: Brief
+        label:
+          text: Instructions (optional)
+        tooltip:
+          text: What the document should say or stress. The AI writes it from the data of the deal and from this.
+        visible: (document, db, ctx) => document.DocumentTemplate != null && DocumentFill.RunsModel(db, document.DocumentTemplate)
+        height: 160px
+modalWindowSize: Medium

@@ -1,0 +1,19 @@
+title:
+  text: Stamp the product of a deal item
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var item = model.Entity;
+      if (item == null || !Scope.CanUse(db, ctx, item))
+          return;
+      if (DealProducts.Stamp(item))
+          db.SaveChangesWithoutEventPropagation();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: DealItem
+      defaultLabel:
+        text: Entity

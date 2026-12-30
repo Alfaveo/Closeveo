@@ -1,0 +1,59 @@
+title:
+  text: Set up from the materials
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var started = AnalysisAutopilot.Start(db, ctx, model.CompanyName, model.Web, model.RegistrationNumber, model.Transcript, model.Notes,
+          model.Currency, model.Reference, model.File);
+      if (started.Refusal != null)
+          return started.Refusal;
+      return new RedirectResult(App.Urls.Pages.Process_analysis_detail.Generate(started.Analysis.Id), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: CompanyName
+      stringKind: Plain
+      defaultLabel:
+        text: Company
+    - type: String
+      name: Web
+      stringKind: Plain
+      defaultLabel:
+        text: Web
+    - type: String
+      name: RegistrationNumber
+      stringKind: Plain
+      defaultLabel:
+        text: Registration number
+    - type: String
+      name: Transcript
+      stringKind: Multiline
+      defaultLabel:
+        text: Call transcript
+    - type: String
+      name: Notes
+      stringKind: Multiline
+      defaultLabel:
+        text: Notes
+    - type: Document
+      name: File
+      documentKind: General
+      nullable: true
+      defaultLabel:
+        text: Recording or document
+  references:
+    - type: Codebook
+      name: Currency
+      codebook: Currency
+      defaultCodebookEntry: CZK
+      defaultLabel:
+        text: Currency
+    - type: DirectNullable
+      name: Reference
+      entity: Product
+      defaultLabel:
+        text: Reference configuration
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ConfigImport)

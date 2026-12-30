@@ -1,0 +1,16 @@
+title:
+  text: Cancel the steps of a product removed from a deal
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var deal = model.Entity;
+      if (deal == null || !Access.MayWrite(ctx, db) || !Scope.CanUse(db, ctx, deal))
+          return;
+      DealSteps.OnItemRemoved(db, deal);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Deal

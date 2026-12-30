@@ -1,0 +1,49 @@
+entity: WebhookHistory
+entityPage: Detail
+address: webhookhistory-detail
+elements:
+  - type: PageHeader
+    title: (history, db, ctx) => history.Name
+    subtitle: (history, db, ctx) => SettingsUi.WebhookSubtitle(history)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: WebhookHistory list
+        icon: ArrowLeft
+        label:
+          text: Webhook history
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        icon: Delete
+        page: WebhookHistory list
+        label:
+          text: Delete
+        confirmationQuestion: (history, db, ctx) => Texts.Format(App.Translations.SettingsUi.DeleteRecordQuestion, history.Name)
+  - type: PageContent
+    elements:
+      - type: PageView
+        enabled: false
+        elements:
+          - type: Stack
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: MeetingId
+                    - type: Field
+                      property: ClientReferenceId
+                    - type: Field
+                      property: ParsedUser
+                      options: (history, db, ctx) => Scope.People(db.AppUserSet, db, ctx)
+                  - - type: Field
+                      property: Participants
+                    - type: Field
+                      property: ParsedActivity
+                      options: (history, db, ctx) => Scope.Activities(db.ActivitySet, db, ctx)
+              - type: Field
+                property: Payload
+accessCondition: (item, db, ctx) => Operator.Is(db, ctx) || (Scope.CanView(db, ctx, item) && Access.CanManageConfig(ctx, db))
+modalWindowSize: Medium

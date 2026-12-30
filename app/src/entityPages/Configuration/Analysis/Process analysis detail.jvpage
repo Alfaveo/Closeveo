@@ -1,0 +1,188 @@
+entity: ProcessAnalysis
+entityPage: Detail
+address: process-analysis-detail
+elements:
+  - type: PageHeader
+    title: (analysis, db, ctx) => analysis.Name
+    subtitle: (analysis, db, ctx) => SettingsUi.AnalysisSubtitle(analysis)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (analysis, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: AnalysisAutopilotContinue
+        label:
+          text: Continue
+        icon: PaperPlane
+        visible: (analysis, db, ctx) => analysis.Autopilot && AnalysisRules.IsOpen(analysis)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: AnalysisApprove
+        label:
+          text: Approve brief
+        icon: CheckCircle
+        visible: (analysis, db, ctx) => analysis.Status == AnalysisStatus.BRIEF
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: GenerateConfiguration
+        label:
+          text: Generate configuration
+        icon: Cogs
+        visible: (analysis, db, ctx) => AnalysisRules.CanPropose(analysis)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: AnalysisGenerateBrief
+        label:
+          text: Generate brief
+        icon: TextFile
+        visible: (analysis, db, ctx) => AnalysisRules.IsOpen(analysis)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: AnalysisAskQuestions
+        label:
+          text: Ask questions
+        icon: Comments
+        visible: (analysis, db, ctx) => AnalysisRules.IsOpen(analysis)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: AnalysisResearch
+        label:
+          text: Research the company
+        icon: Search
+        visible: (analysis, db, ctx) => AnalysisRules.IsOpen(analysis)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: ExecuteCommand
+        command: AnalysisCancel
+        style: Danger
+        label:
+          text: Cancel analysis
+        icon: Delete
+        visible: (analysis, db, ctx) => AnalysisRules.IsOpen(analysis) || analysis.Status == AnalysisStatus.APPROVED
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        content: (analysis, db, ctx) => analysis.Error
+        notificationBoxType: Error
+        visible: (analysis, db, ctx) => !string.IsNullOrWhiteSpace(analysis.Error)
+      - type: PageView
+        entity: ProcessAnalysis
+        sharedView: Process analysis view
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Brief
+            icon: TextFile
+            elements:
+              - type: HtmlBox
+                htmlContent: (analysis, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-autopilot", analysis.Id, () => AnalysisAutopilot.ProgressHtml(db, analysis))
+                stylesheet: (analysis, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-autopilot", analysis.Id, () => AnalysisAutopilot.ProgressHtml(db, analysis))
+              - type: HtmlBox
+                htmlContent: (analysis, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-brief", analysis.Id, () => AnalysisUtils.BriefHtml(analysis))
+                stylesheet: (analysis, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-brief", analysis.Id, () => AnalysisUtils.BriefHtml(analysis))
+              - type: Field
+                property: Brief
+          - label:
+              text: Sources
+            icon: FolderTree
+            elements:
+              - type: Stack
+                elements:
+                  - type: ColumnLayout
+                    columns:
+                      - - type: DocumentList
+                          itemEntity: Attachment
+                          documentAttribute: File
+                          createdByAttribute: UserCreated
+                          createdOnAttribute: DateCreated
+                          parentEntityReference: Analysis
+                      - - type: HtmlBox
+                          htmlContent: (analysis, db, ctx) => HtmlBoxStyles.Html(db, ctx, "cv-research", analysis.Id, () => CompanyResearch.HtmlForAnalysis(db, analysis))
+                          stylesheet: (analysis, db, ctx) => HtmlBoxStyles.Css(db, ctx, "cv-research", analysis.Id, () => CompanyResearch.HtmlForAnalysis(db, analysis))
+          - label:
+              text: Questions and answers
+            icon: Comments
+            elements:
+              - type: Comments
+                itemEntity: ProductChat
+                title:
+                  text: AI Chat
+                textAttribute: Text
+                creatorAttribute: UserCreated
+                createdAtAttribute: DateCreated
+                parentEntityReference: Analysis
+          - label:
+              text: Proposal
+            icon: Keynote
+            elements:
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 15
+                dataSource: (analysis, db, ctx) => db.ConfigProposalSet.Where(x => x.Analysis == analysis)
+                entity: ConfigProposal
+                defaultSortColumn: Created
+                defaultSortDirection: Desc
+                columns:
+                  - type: Entity
+                    name: Proposal
+                    label:
+                      text: Proposal
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Config proposal detail
+                  - type: Text
+                    name: Status
+                    label:
+                      text: Status
+                    value: (proposal, model, db, ctx) => SettingsUi.ProposalStatus(proposal.Status)
+                    customSort: (proposal, model, db, ctx) => proposal.Status
+                  - type: Text
+                    name: Product
+                    label:
+                      text: Product
+                    value: (proposal, model, db, ctx) => proposal.Product.Name
+                  - type: Text
+                    name: Created
+                    label:
+                      text: Created
+                    value: (proposal, model, db, ctx) => proposal.DateCreated.ToShortDateString() + " " + proposal.DateCreated.ToShortTimeString()
+                    customSort: (proposal, model, db, ctx) => proposal.DateCreated
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+accessCondition: (item, db, ctx) => Scope.Analyses(db.ProcessAnalysisSet, db, ctx).Any(x => x == item)
+modalWindowSize: Medium

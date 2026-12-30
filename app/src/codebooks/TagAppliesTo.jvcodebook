@@ -1,0 +1,19 @@
+id: 5f3bac2a-2994-473a-88bf-28fb6433664f
+displayName: Tag applies to
+displayNamePlural: Tag applies to
+display: (item) => item.Name
+attributes:
+  - id: 217be458-dfed-48a5-ade2-0662cbf408fb
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 268ee5fa-8c7e-4860-8395-1732301a30fa
+    code: COMPANY
+    Name:
+      text: Companies
+  - id: 3524cfe0-8d26-4bd4-8355-95f4486c0494
+    code: DEAL
+    Name:
+      text: Deals

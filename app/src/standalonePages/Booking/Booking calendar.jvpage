@@ -1,0 +1,40 @@
+model:
+  attributes:
+    - name: meeting
+      type: String
+    - name: Slug
+      type: String
+    - name: Type
+      type: String
+    - name: Tz
+      type: String
+    - name: Day
+      type: String
+    - name: Lang
+      type: String
+    - name: name
+      type: String
+    - name: email
+      type: String
+    - name: phone
+      type: String
+    - name: company
+      type: String
+    - name: note
+      type: String
+    - name: Return
+      type: String
+    - name: Reschedule
+      type: String
+publicAddress: calendar
+publicAccessTechnicalUser: Public
+elements:
+  - type: HtmlBox
+    htmlContent: |-
+      (m, db, ctx) => PublicBooking.CalendarHtml(db, new PublicBooking.Query
+      {
+          Meeting = m.meeting, Slug = m.Slug, Type = m.Type, Tz = m.Tz, Day = m.Day, Lang = m.Lang,
+          Name = m.name, Email = m.email, Phone = m.phone, Company = m.company, Note = m.note,
+          Return = m.Return, Reschedule = m.Reschedule,
+      })
+    stylesheet: (m, db, ctx) => PublicBooking.Css

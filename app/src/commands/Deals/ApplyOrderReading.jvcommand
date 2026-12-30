@@ -1,0 +1,21 @@
+title:
+  text: Apply to the deal items
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Reading == null)
+          return new CommandResult(false, App.Translations.OrderRead.PickFile);
+      if (model.Reading.Applied)
+          return new CommandResult(true, App.Translations.OrderRead.AlreadyApplied);
+      var changed = OrderReadingUtils.Apply(db, model.Reading);
+      return new CommandResult(true, changed == 0 ? App.Translations.OrderRead.NothingToApply : Texts.Format(App.Translations.OrderRead.Applied, changed));
+  }
+model:
+  references:
+    - type: Direct
+      name: Reading
+      entity: OrderReading
+      defaultLabel:
+        text: Order read by AI
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && model.Reading != null && Scope.CanUse(db, ctx, model.Reading, model.Reading.Deal) && Scope.CanView(db, ctx, model.Reading)

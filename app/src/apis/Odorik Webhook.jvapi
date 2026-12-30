@@ -1,0 +1,12 @@
+commandApis:
+  - type: CommandPOST
+    name: Odorik Webhook
+    endpointName: odorik-webhook
+    description: ""
+    command: OdorikWebhook
+    authentication: Custom
+    allowedUsers:
+      - Odorik
+    customAuthentication: Odorik
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

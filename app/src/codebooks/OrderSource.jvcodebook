@@ -1,0 +1,21 @@
+id: 647e28f6-8b86-4169-a54d-33dfe69671b8
+displayName: Order source
+displayNamePlural: Order sources
+display: (item) => item.Name
+attributes:
+  - id: b8e28032-30de-4d30-b580-300472304054
+    type: String
+    name: Name
+entries:
+  - id: 2756d1c8-c8c8-49e7-8179-cb86bfdba1e9
+    code: MANUAL
+    Name:
+      text: Entered by hand
+  - id: 1ad22e73-ee51-4013-b1d6-aa113dd85e20
+    code: AI
+    Name:
+      text: Read by AI (document or text)
+  - id: 7a3695e4-e3d1-451e-bc4a-72aa019d75fe
+    code: API
+    Name:
+      text: Imported (API)

@@ -1,0 +1,61 @@
+id: e1dce225-080b-4d75-9709-6827939fb808
+displayName:
+  text: Sales Target
+displayNamePlural:
+  text: Sales Targets
+display: (item) => item.Name
+icon: Analytics
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.Product, item.Owner, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 0d3c517e-e3a3-4274-988a-b5e58f6a7189
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: DateTime
+    id: 92c3e4df-2616-4dc6-b317-ebb287bb74de
+    name: PeriodFrom
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Period From
+  - type: DateTime
+    id: d1e9d0a5-eb67-4f76-829f-66322630d6fd
+    name: PeriodTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Period To
+  - type: Decimal
+    id: 3d67c851-8640-43ff-ab5a-dea506965cb9
+    name: Amount
+    defaultLabel:
+      text: Amount
+references:
+  - type: Codebook
+    id: 271a38fd-7363-4e1a-b8c1-c7a1d41dc4fe
+    name: Currency
+    codebook: Currency
+    defaultCodebookEntry: CZK
+    defaultLabel:
+      text: Currency
+  - type: DirectNullable
+    id: ce6dc8c9-2d46-490a-9573-48b0bd680ecd
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: DirectNullable
+    id: 238d2b33-16a7-4800-afa6-8cb5158c7788
+    name: Owner
+    entity: AppUser
+    defaultLabel:
+      text: Owner
+  - type: Direct
+    id: 921a1733-98f5-4061-b0f8-de5a64c057d8
+    name: Tenant
+    entity: Tenant

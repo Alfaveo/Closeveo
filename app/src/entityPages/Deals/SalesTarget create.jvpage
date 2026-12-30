@@ -1,0 +1,22 @@
+entity: SalesTarget
+entityPage: Create
+address: salestarget-create
+elements:
+  - type: PageHeader
+    title:
+      text: New sales target
+    visual:
+      type: Icon
+      icon: Analytics
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: SalesTarget detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: SalesTarget
+        sharedView: SalesTarget view
+modalWindowSize: Medium
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

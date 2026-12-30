@@ -1,0 +1,191 @@
+entity: Product
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Product
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: ParentProduct
+              tooltip:
+                text: Any product but this one and the products below it; settings left empty here are taken from it.
+              options: (product, db, ctx) => ProductFamilyUtils.GetPossibleParents(Scope.Products(db.ProductSet, db, ctx), product)
+          - - type: Field
+              property: ProductType
+              tooltip:
+                text: Goods sold in an order become delivered units (serial number).
+            - type: Field
+              property: Currency
+              tooltip:
+                text: "\"From parent product\" = the nearest parent product's currency."
+              options: (product, db, ctx) => ProductSettings.CurrencyOptions(product.ParentProduct)
+            - type: Field
+              property: RepPicksPriceItems
+              tooltip:
+                text: On, a chosen price tier adds no items to the deal - the rep adds the articles; it reprices the rows the deal has. Off, it adds the whole price list. A sub-product takes its parent's setting.
+            - type: Field
+              property: Tenant
+              options: (item, db, ctx) => Scope.Tenants(db.TenantSet, db, ctx).OrderBy(x => x.Code)
+              visible: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+              enabled: false
+            - type: Field
+              property: Archived
+      - type: SectionHeader
+        title:
+          text: Sales
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DealSummaryPrompt
+              tooltip:
+                text: Empty = the parent product's deal summary prompt.
+              options: (product, db, ctx) => ProductFamilyUtils.PromptOptions(Scope.Prompts(db.PromptSettingSet, db, ctx), product, product.ParentProduct, product.DealSummaryPrompt)
+            - type: Field
+              property: OtherProcessProduct
+              visible: (product, db, ctx) => product.ParentProduct == null
+              tooltip:
+                text: What happens when a rep adds a product of another process (another product tree) to a deal of this process. Linked deal = a deal of its own, linked to this one. Item in the deal = one more item. It is the default, the rep can decide otherwise. Products of this process are always items.
+            - type: Field
+              property: ErpTarget
+              visible: (product, db, ctx) => ModulesUi.HasErp(db, ctx) || product.ErpTarget != null
+              options: (product, db, ctx) => Scope.ErpTargets(db.ErpTargetSet, db, ctx).Where(x => x == product.ErpTarget || x.Enabled).OrderBy(x => x.Code)
+          - - type: Field
+              property: DeliveredIn
+              tooltip: (product, db, ctx) => App.Translations.DokumentyUi.DeliveredInTooltip
+              visible: (product, db, ctx) => ModulesUi.HasErp(db, ctx)
+            - type: Field
+              property: Members
+              tooltip:
+                text: "Colleagues who sell or deliver this product: they see all its deals and inquiries (also of its sub-products). Only an administrator changes it."
+              options: (item, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+              enabled: (item, db, ctx) => Access.Can(ctx, db, Permission.MembersManage)
+      - type: SectionHeader
+        title:
+          text: Look of offers
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Logo
+              tooltip:
+                text: Empty = the parent product's logo.
+            - type: Field
+              property: RefLogo
+              tooltip:
+                text: Empty = the parent product's references logo.
+          - - type: Field
+              property: ProductCSSFile
+              tooltip:
+                text: Empty = the parent product's stylesheet.
+      - type: PageView
+        name: Booking
+        entity: Product
+        visible: (product, db, ctx) => BookingSettings.IsOn(db, ctx)
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Booking of meetings
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: BookingSlug
+                      tooltip:
+                        text: The end of the address of the product's public booking page. Small letters, digits and dashes, for example consultation. Empty = no public page.
+                      validators:
+                        - message:
+                            text: Only small letters, digits and dashes (for example consultation).
+                          severity: Error
+                          when: (product, db, ctx) => BookingSettings.OwnerSlugFormat(product.BookingSlug)
+                        - message:
+                            text: This address is already taken. Choose another one.
+                          severity: Error
+                          when: (product, db, ctx) => BookingSettings.OwnerSlugFree(db, product)
+                  - - type: Field
+                      property: Owner
+                      label:
+                        text: Who takes the booked meetings
+                      tooltip:
+                        text: Meetings booked on the product's page go to this person's calendar. Without a person the page offers nothing.
+                      options: (product, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+                      validators:
+                        - message:
+                            text: A product with a booking address needs a person who takes the meetings.
+                          severity: Error
+                          when: (product, db, ctx) => string.IsNullOrEmpty(product.BookingSlug) || product.Owner != null
+              - type: Text
+                content: (product, db, ctx) => BookingSettings.PublicLine(product.BookingSlug)
+              - type: SectionHeader
+                title:
+                  text: Meeting types
+                actions:
+                  - type: Button
+                    action: OpenPage
+                    style: Secondary
+                    page: MeetingType create
+                    openTarget: Modal
+                    label:
+                      text: New meeting type
+                    icon: Create
+                    visible: (product, db, ctx) => Access.CanManageConfig(ctx, db)
+                    parameters:
+                      Product: (product, db, ctx) => product
+              - type: NotificationBox
+                content:
+                  text: No meeting type on this product yet, so its page offers a default 30-minute meeting. Add one with New meeting type.
+                notificationBoxType: Info
+                visible: (product, db, ctx) => !BookingSettings.TypesOf(db, ctx, product).Any()
+              - type: DataGrid
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                pageSize: 50
+                entity: MeetingType
+                dataSource: (product, db, ctx) => BookingSettings.TypesOf(db, ctx, product)
+                visible: (product, db, ctx) => BookingSettings.TypesOf(db, ctx, product).Any()
+                displayMode: Compact
+                defaultSortColumn: MeetingType
+                columns:
+                  - type: Entity
+                    name: MeetingType
+                    label:
+                      text: Meeting type
+                    value: (item, product, db, ctx) => item
+                    display: (item, product, db, ctx) => item.Name
+                    detailPage: MeetingType detail
+                    openTarget: Modal
+                  - type: Text
+                    name: Slug
+                    label:
+                      text: Address of the type
+                    value: (meetingType, product, db, ctx) => meetingType.Slug
+                  - type: Text
+                    name: PublicUrl
+                    label:
+                      text: Public link
+                    value: (meetingType, product, db, ctx) => BookingSettings.TypePublicUrl(meetingType.Slug)
+                  - type: Long
+                    name: Duration
+                    label:
+                      text: Duration (min)
+                    value: (meetingType, product, db, ctx) => meetingType.DurationMinutes
+                  - type: Text
+                    name: Active
+                    label:
+                      text: Active
+                    value: "(meetingType, product, db, ctx) => meetingType.Active ? App.Translations.Tenancy.Yes : App.Translations.Tenancy.No"
+                    customSort: (meetingType, product, db, ctx) => meetingType.Active
+                  - type: Action
+                    name: Actions
+                    actions:
+                      - actionType: EntityDelete
+                        icon: Delete
+                        label:
+                          text: Delete
+                        confirmationQuestion:
+                          text: Delete this meeting type? Its public link stops working; bookings already made stay.

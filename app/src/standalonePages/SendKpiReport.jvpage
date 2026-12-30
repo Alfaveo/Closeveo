@@ -1,0 +1,30 @@
+command: SendKpiReport
+elements:
+  - type: PageHeader
+    title:
+      text: Send weekly sales overview
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send
+        icon: PaperPlane
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Recipient
+      - type: Field
+        property: Days
+        label:
+          text: Extra period
+        tooltip:
+          text: An extra column for this many days; 0 = only 7/30/90 days.
+        rightAddon: (model, db, ctx) => FieldAddon.OfString(App.Translations.FormsUi.Days)
+      - type: Field
+        property: SendNow
+        label:
+          text: Send now
+        tooltip:
+          text: Otherwise it is sent only on Monday.
+modalWindowSize: Small

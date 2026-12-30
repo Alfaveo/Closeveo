@@ -1,0 +1,16 @@
+title:
+  text: Company saved
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var what = CompanyCountry.OnCompanySaved(db, model.Entity, ctx);
+      App.Log.Debug($"CompanyChanged: {model.Entity.Name}: {what}");
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Company
+      defaultLabel:
+        text: Entity

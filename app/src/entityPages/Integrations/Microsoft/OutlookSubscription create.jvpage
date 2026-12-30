@@ -1,0 +1,13 @@
+entity: OutlookSubscription
+entityPage: Create
+address: outlooksubscription-create
+elements:
+  - type: PageHeader
+    title:
+      text: Outlook Subscription
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: OutlookSubscription detail
+modalWindowSize: Small

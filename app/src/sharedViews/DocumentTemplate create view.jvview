@@ -1,0 +1,16 @@
+entity: DocumentTemplate
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+        - type: Field
+          property: DocumentType
+          options: (item, db, ctx) => db.DocumentTypeSet.ToList().OrderBy(x => DocumentTypeLabels.Of(x.Name)).AsQueryable()
+      - - type: Field
+          property: Product
+          options: (item, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+        - type: Field
+          property: NumberPrefix
+          tooltip:
+            text: For example NAB-; the number is added to it.

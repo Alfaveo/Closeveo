@@ -1,0 +1,29 @@
+title:
+  text: Split product
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var actor = UserUtils.CurrentAppUser(db, ctx.User);
+      var result = DealSplitMerge.SplitProduct(db, model?.Deal, model?.Product, actor, model?.Name);
+      return new RedirectResult(App.Urls.Pages.Deal_detail.Generate(result.NewDeal.Id), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: New deal name (optional)
+  references:
+    - type: DirectNullable
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Deal
+    - type: DirectNullable
+      name: Product
+      entity: Product
+      defaultLabel:
+        text: Product to split off
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Deal, model.Product) && (model.Deal == null || (Scope.CanViewDeal(db, ctx, model.Deal) && DealSplitMerge.IsOpen(model.Deal) && !DealQualification.IsInquiry(model.Deal)))

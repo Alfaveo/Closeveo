@@ -1,0 +1,149 @@
+translations:
+  - name: Created
+    default: Created
+  - name: Proposed
+    default: Proposed (not created)
+  - name: NotDone
+    default: Not done
+  - name: Open
+    default: open
+  - name: DocumentBeingGenerated
+    default: a draft for you to check and confirm; an e-mail that sends it unlocks once you confirm it
+  - name: DocumentAsDraft
+    default: ", as a draft to confirm"
+  - name: KindDocument
+    default: Document
+  - name: KindEmail
+    default: E-mail
+  - name: KindCall
+    default: Call
+  - name: KindMeeting
+    default: Meeting
+  - name: KindTask
+    default: Task
+  - name: KindNote
+    default: Note
+  - name: KindActivity
+    default: Activity
+  - name: TypeReschedule
+    default: Move
+  - name: TypeNewDeal
+    default: New deal
+  - name: TypeOther
+    default: Action
+  - name: NoDeal
+    default: there is no deal to work on.
+  - name: UnknownType
+    default: unknown action type '{0}'.
+  - name: Failed
+    default: "it failed: {0}"
+  - name: ActionN
+    default: action {0}
+  - name: DealRefNotEarlier
+    default: "'deal' points at '{0}', which is not an earlier action of this answer."
+  - name: DealNotCreated
+    default: its deal (action {0}) was not created{1}
+  - name: NotADealAction
+    default: action {0} does not create a deal.
+  - name: DealRefInvalid
+    default: "'deal' is '{0}', neither a deal id nor $n."
+  - name: DealNotOfCustomer
+    default: the deal {0} is not an open deal of this customer.
+  - name: OnNewDealOf
+    default: on the new deal of {0}
+  - name: OnDeal
+    default: on deal '{0}'
+  - name: DealNotConfirmed
+    default: its deal ({0}) is not confirmed yet.
+  - name: TemplateUnavailable
+    default: the template '{0}' is not available for this deal (unknown id, archived, another product, a template that sends itself, or an engine step).
+  - name: NoDocumentBefore
+    default: "'{0}' sends the link of a document, and no document precedes it - create the document first (or say which document it should send)."
+  - name: FollowsUnconfirmed
+    default: it follows {0}, which is not confirmed yet - confirm that one first.
+  - name: AlreadyExists
+    default: "'{0}' already exists ({1})."
+  - name: After
+    default: after '{0}'
+  - name: AfterProposed
+    default: after {0}
+  - name: PlannedAt
+    default: ", planned {0}"
+  - name: NoDate
+    default: ", no date"
+  - name: AfterRefNotEarlier
+    default: "'after' points at '{0}', which is not an earlier action of this answer."
+  - name: FollowsNotDone
+    default: it follows action {0}, which was not done.
+  - name: AfterRefInvalid
+    default: "'after' is '{0}', neither an activity id nor $n."
+  - name: AfterOnProposedDeal
+    default: the activity {0} cannot be on a deal that is only proposed.
+  - name: AfterNotOnDeal
+    default: the activity {0} is not on this deal (or it is cancelled).
+  - name: DateInPast
+    default: the date {0} is in the past and was not used
+  - name: ConfirmSendsInvitation
+    default: confirming it sends the calendar invitation to the customer
+  - name: InvitationWaits
+    default: the invitation is ready, the customer gets it once you send it from the meeting
+  - name: SetDateByHand
+    default: "set the date ({0}) by hand: a dated call or meeting would send a calendar invitation to the customer"
+  - name: NoteNotUsed
+    default: the document is filled from merge fields only, the note was not used
+  - name: NoteKept
+    default: "note: {0}"
+  - name: TaskNeedsName
+    default: a task needs a name.
+  - name: TaskOpen
+    default: the task '{0}' is already open.
+  - name: TaskDescription
+    default: Task '{0}' for {1}{2}, planned {3}
+  - name: NoteNeedsText
+    default: a note needs a text.
+  - name: NoteDescription
+    default: Note '{0}' on the deal
+  - name: NotActivityId
+    default: "'{0}' is not an activity id."
+  - name: ActivityNotOnDeal
+    default: the activity {0} is not on this deal.
+  - name: OnlyOpenMoves
+    default: "'{0}' is {1}, only an open activity can be moved."
+  - name: EngineStep
+    default: "'{0}' is an engine step, its date is not the rep's."
+  - name: MoveByHand
+    default: "'{0}' is a {1}; move calls and meetings by hand, the calendar invitation goes with them."
+  - name: CustomerBooked
+    default: "'{0}' is a time the customer booked - it is not moved."
+  - name: DateMissing
+    default: the date '{0}' is missing or in the past.
+  - name: AlreadyPlanned
+    default: "'{0}' is already planned for {1}."
+  - name: MovedTo
+    default: "'{0}' moved to {1}"
+  - name: WasPlanned
+    default: (planned {0})
+  - name: CalendarAlreadySent
+    default: the calendar event is already sent - send it again after the move
+  - name: NewDealOnlyFromCommitments
+    default: a new deal is created from the call commitments or with Create Linked Deal.
+  - name: ProductNotListed
+    default: the product '{0}' is not in the list of products a deal may be created for.
+  - name: SameProduct
+    default: "'{0}' is the product of this deal - its work goes on this deal."
+  - name: FamilyRoot
+    default: "'{0}' is only a family root - a deal needs a specific product."
+  - name: CustomerHasDeal
+    default: the customer already has the deal '{0}' for '{1}'.
+  - name: NewDealDescription
+    default: New deal for '{0}'
+  - name: FirstMeetingAt
+    default: ", first call or meeting {0}"
+  - name: FirstPlanned
+    default: "'{0}' planned {1}"
+  - name: FunnelNoCall
+    default: the funnel of the product starts with no call or meeting - the agreed date is for you to plan
+  - name: UserUnknown
+    default: "the user '{0}' is unknown (users: {1})."
+  - name: UserAmbiguous
+    default: "the user '{0}' is ambiguous (users: {1})."

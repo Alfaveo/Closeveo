@@ -1,0 +1,88 @@
+address: webhookhistory-list
+elements:
+  - type: PageHeader
+    title:
+      text: Webhook histories
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    pageSize: 15
+    dataSource: "(_, db, ctx) => Operator.Is(db, ctx) ? db.WebhookHistorySet : Scope.WebhookHistory(db.WebhookHistorySet, db, ctx)"
+    entity: WebhookHistory
+    defaultSortColumn: DateCreated
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: WebhookHistory
+        label:
+          text: Webhook history
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: WebhookHistory detail
+      - type: Text
+        name: MeetingId
+        label:
+          text: Meeting Id
+        value: (webhookHistory, model, db, ctx) => webhookHistory.MeetingId
+      - type: Text
+        name: ClientReferenceId
+        label:
+          text: Client reference Id
+        value: (webhookHistory, model, db, ctx) => webhookHistory.ClientReferenceId
+      - type: Text
+        name: EventType
+        label:
+          text: Event type
+        value: (webhookHistory, model, db, ctx) => webhookHistory.EventType
+      - type: Text
+        name: Participants
+        label:
+          text: Participants
+        value: (webhookHistory, model, db, ctx) => webhookHistory.Participants
+      - type: Text
+        name: Timestamp
+        label:
+          text: Timestamp
+        value: (webhookHistory, model, db, ctx) => webhookHistory.ReceivedAt.ToShortDateString()
+        customSort: (webhookHistory, model, db, ctx) => webhookHistory.ReceivedAt
+      - type: Text
+        name: UserCreated
+        label:
+          text: User Created
+        value: (webhookHistory, model, db, ctx) => webhookHistory.UserCreated.Name
+      - type: Text
+        name: DateCreated
+        label:
+          text: Date Created
+        value: (webhookHistory, model, db, ctx) => webhookHistory.DateCreated.ToShortDateString()+ " " + webhookHistory.DateCreated.ToShortTimeString()
+        customSort: (webhookHistory, model, db, ctx) => webhookHistory.DateCreated
+      - type: Entity
+        name: ParsedActivity
+        label:
+          text: Parsed activity
+        value: (webhookHistory, model, db, ctx) => webhookHistory.ParsedActivity
+        display: (webhookHistory, model, db, ctx) => webhookHistory.ParsedActivity.Name
+        detailPage: Activity detail
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (webhookHistory, model, db, ctx) => webhookHistory.State
+      - type: Entity
+        name: ParsedUser
+        label:
+          text: Parsed user
+        value: (webhookHistory, model, db, ctx) => webhookHistory.ParsedUser
+        display: (webhookHistory, model, db, ctx) => webhookHistory.ParsedUser.Name
+        detailPage: User detail
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageModel: true
+    fullPage: true
+accessCondition: "(item, db, ctx) => Access.CanManageConfig(ctx, db) "
+modalWindowSize: Medium

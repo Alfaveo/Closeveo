@@ -1,0 +1,26 @@
+title:
+  text: Connect Google
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var appUser = model.Entity;
+      if (appUser.Account?.Id != ctx.User.Id && !Access.CanManageConfig(ctx, db))
+          return new CommandResult(false, App.Translations.Integrations.GoogleConnectOnlySelf);
+      var tenant = TenantContext.Current(db, ctx);
+      using var tenantScope = tenant != null ? TenantRun.Enter(tenant) : TenantRun.ForUser(db, appUser);
+      if (!TenantConfig.AmbientGoogle(ctx).Enabled || !GoogleOAuthService.IsConfigured())
+          return new CommandResult(false, App.Translations.Integrations.GoogleNotConfigured);
+
+      if (MicrosoftOAuthService.IsConnected(appUser))
+          return new CommandResult(false, App.Translations.Integrations.MicrosoftCalendarConnectedFirst);
+      App.Log.Info($"ConnectGoogleCalendar: '{appUser.Name}' is sent to Google consent (redirect_uri={GoogleOAuthService.RedirectUri()}).");
+      return new RedirectResult(GoogleOAuthService.BuildAuthorizeUrl(appUser), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: AppUser
+executeCondition: (model, db, ctx) => Scope.CanUse(db, ctx, model.Entity)

@@ -1,0 +1,9 @@
+title:
+  text: Get instance url
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var url = App.Urls.HomePage.Generate();
+      return new CommandResult(true, $"{url}");
+  }

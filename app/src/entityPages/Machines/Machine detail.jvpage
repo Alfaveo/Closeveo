@@ -1,0 +1,86 @@
+entity: Machine
+entityPage: Detail
+address: machine-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => MachineUtils.Display(item.ModelName, item.SerialNumber)
+    subtitle: (item, db, ctx) => MachineUtils.Subtitle(item, DateTime.Today)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Machine list
+        icon: ArrowLeft
+        label:
+          text: All delivered units
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company detail
+        entity: (machine, db, ctx) => machine.Partner
+        icon: Building
+        label:
+          text: Partner
+        visible: (machine, db, ctx) => machine.Partner != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Deal detail
+        entity: (machine, db, ctx) => machine.SaleDeal
+        icon: Fax
+        label:
+          text: Sale deal
+        visible: (machine, db, ctx) => machine.SaleDeal != null
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Machine
+        sharedView: Machine view
+        enabled: (item, db, ctx) => Access.MayWrite(ctx, db)
+      - type: DataGrid
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        pageSize: 15
+        label:
+          text: Orders and service calls
+        margin:
+          top: Lg
+        visible: (machine, db, ctx) => SalesOrders.Enabled(db, ctx)
+        dataSource: (machine, db, ctx) => Scope.SalesOrders(db.SalesOrderSet, db, ctx).Where(o => o == machine.SalesOrder || o.ServicedUnit == machine)
+        entity: SalesOrder
+        defaultSortColumn: OrderDate
+        defaultSortDirection: Desc
+        columns:
+          - type: Entity
+            name: Number
+            label:
+              text: Order
+            value: (o, m, db, ctx) => o
+            display: (o, m, db, ctx) => o.Number
+            detailPage: SalesOrder detail
+          - type: Text
+            name: OrderDate
+            label:
+              text: Date
+            value: (o, m, db, ctx) => o.OrderDate.ToString("dd.MM.yyyy")
+            customSort: (o, m, db, ctx) => o.OrderDate
+          - type: Text
+            name: Kind
+            label:
+              text: Kind
+            value: (o, m, db, ctx) => o.Kind.Name
+          - type: Text
+            name: Note
+            label:
+              text: Note
+            value: (o, m, db, ctx) => o.Note
+            sortable: false
+        density: Comfortable
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Large

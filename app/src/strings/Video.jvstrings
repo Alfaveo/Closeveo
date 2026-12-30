@@ -1,0 +1,17 @@
+translations:
+  - name: TeamsNeedsMicrosoft
+    default: Teams needs the Microsoft 365 calendar
+  - name: MeetNeedsGoogle
+    default: Google Meet needs the Google calendar
+  - name: ZoomOff
+    default: Zoom is switched off on this instance
+  - name: NoConference
+    default: no video conference
+  - name: NewMeetingsLabel
+    default: "Video conference of new meetings:"
+  - name: JoinOnline
+    default: Join the online meeting
+  - name: JoinNamed
+    default: Join the {0} meeting
+  - name: OnlineMeeting
+    default: online meeting

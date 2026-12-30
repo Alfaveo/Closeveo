@@ -1,0 +1,176 @@
+id: aceff542-2888-4e92-86f7-b27b87636ee0
+displayName:
+  text: Default Activity
+displayNamePlural:
+  text: Default Activities
+display: (item) => item.Name
+createCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db)) && Scope.CanUse(db, ctx, item.DefaultAssignmentTo, item.InputPrompt, item.Product, item.ActivityRules, item.OutputPrompt, item.DocumentTemplate, item.Tenant)
+updateCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db)) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => (Access.CanManageConfig(ctx, db)) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 4c081e6c-b988-4ce6-b2c6-752e023fdb22
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: String
+    id: d67a0651-028d-4a19-9be5-bf1b79b7d4aa
+    name: Description
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Description
+  - type: String
+    id: 0e5dcedb-97ce-4eee-b597-ba9e94218a4c
+    name: EmailSubject
+    stringKind: Plain
+    defaultLabel:
+      text: Email subject
+  - type: String
+    id: f4416797-af71-4148-8282-e5ceae288948
+    name: ApiUrl
+    stringKind: Plain
+    defaultLabel:
+      text: ApiUrl
+  - type: String
+    id: 58b9532b-fa71-4bd8-bbca-60ea940291b6
+    name: ApiPayload
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: ApiPayload
+  - type: Bool
+    id: 24557933-6bb4-41e4-a94f-69520f95ceda
+    name: Archived
+    defaultLabel:
+      text: Archived
+  - type: Long
+    id: b26e5efa-1232-435c-b927-d4676d97168f
+    name: DaysOffset
+    defaultLabel:
+      text: Days Offset
+  - type: Bool
+    id: ddbda018-14df-4345-abc8-216bd9d5c8e6
+    name: AutoComplete
+    defaultLabel:
+      text: Auto Complete
+  - type: Bool
+    id: e40a2732-0026-4917-a220-a290a8636721
+    name: ImplicitStep
+    defaultLabel:
+      text: Implicit Step
+  - type: Bool
+    id: 06701aec-f99d-4e43-801a-7a0ff433bd71
+    name: PersonalizeByEdits
+    defaultLabel:
+      text: Personalize by Edits
+  - type: Bool
+    id: aab6ed9d-abcf-4b54-bd26-fdd6f1f9932e
+    name: Favorite
+    defaultLabel:
+      text: Favorite
+  - type: Long
+    id: a108f86f-8530-457a-b8f4-4ac9544e2d4d
+    name: ExpectedDuration
+    defaultLabel:
+      text: Expected duration (min)
+  - id: fc43cbed-cb39-4465-b8d1-c39dda2c3146
+    type: String
+    name: Key
+    stringKind: Plain
+    defaultLabel:
+      text: Step key
+references:
+  - type: Codebook
+    id: aa06366d-d1aa-4d9d-8ccd-8dc0aa2dde66
+    name: Type
+    codebook: ActivityType
+    defaultCodebookEntry: Meeting
+    defaultLabel:
+      text: Type
+  - type: DirectNullable
+    id: 58faaae6-2dae-44b4-831c-9b90b8be2d34
+    name: DefaultAssignmentTo
+    entity: AppUser
+    defaultLabel:
+      text: Default assignment to
+  - type: DirectNullable
+    id: 8c1b74cd-f3aa-42b7-aca5-5f6e2e1d7072
+    name: InputPrompt
+    entity: PromptSetting
+    defaultLabel:
+      text: Input Prompt
+  - type: DirectNullable
+    id: 7f27bad6-a1ce-48e2-b9c1-fed269776c1c
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: EntityComposition
+    id: 2c6614a8-6199-48e6-a471-294811cd398a
+    name: ActivityRules
+    entity: ActivityRules
+    defaultLabel:
+      text: Activity Rules
+    complementary: DefaultActivity
+  - type: Codebook
+    id: 74ffd40e-c3a1-49f1-8041-4f61273803be
+    name: DefaultActivityState
+    codebook: ActivityState
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Default Activity State
+  - type: DirectNullable
+    id: 8a72846c-4718-43ee-9caf-6727a2c142cd
+    name: OutputPrompt
+    entity: PromptSetting
+    defaultLabel:
+      text: Output Prompt
+  - type: Codebook
+    id: 36b3fe5d-645d-4770-aeba-6f417de96476
+    name: StepOperation
+    codebook: StepOperation
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Step Operation
+  - type: Codebook
+    id: 5cd6e71d-5391-4f0c-81c4-26cb84c8af6c
+    name: StepVisibility
+    codebook: StepVisibility
+    defaultCodebookEntry: BUSINESS
+    defaultLabel:
+      text: Visibility
+  - type: Codebook
+    id: 1e81621b-4397-4012-9b7a-3710041c2648
+    name: StepInputSource
+    codebook: StepInputSource
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Step Input
+  - type: DirectNullable
+    id: 7828fff3-68a5-48b0-8f32-6591a366d4c4
+    name: DocumentTemplate
+    entity: DocumentTemplate
+    defaultLabel:
+      text: Document Template
+  - type: CodebookManyToMany
+    id: 597a5acd-479a-41c6-a98d-a3e8e0d551cd
+    name: ImplicitAfterType
+    codebook: ActivityType
+    defaultLabel:
+      text: "Implicit After Type "
+  - type: Direct
+    id: 74261b27-c368-47d6-96c9-b6dcc6084c77
+    name: Tenant
+    entity: Tenant
+businessEvents:
+  - command: StampKeyOfDefaultActivity
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: Key
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+audit: {}

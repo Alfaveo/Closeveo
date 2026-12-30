@@ -1,0 +1,18 @@
+entity: TenantMembership
+entityPage: Detail
+address: tenantmembership-detail
+elements:
+  - type: PageHeader
+    title: '(membership, db, ctx) => membership.User != null ? membership.User.Name : ""'
+    subtitle: (membership, db, ctx) => SettingsUi.MembershipSubtitle(membership)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: TenantMembership
+        sharedView: TenantMembership view
+accessCondition: (item, db, ctx) => Operator.Is(db, ctx) || Access.CanOn(ctx, db, Permission.MembersManage, item.Tenant)
+modalWindowSize: Medium

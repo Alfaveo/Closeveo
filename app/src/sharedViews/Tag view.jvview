@@ -1,0 +1,33 @@
+entity: Tag
+elements:
+  - type: Stack
+    elements:
+      - type: Field
+        property: Name
+      - type: Field
+        property: AppliesTo
+        enabled: (tag, db, ctx) => !db.DealSet.Any(d => d.Tags.Any(t => t.Id == tag.Id)) && !db.CompanySet.Any(c => c.Tags.Any(t => t.Id == tag.Id))
+        tooltip:
+          text: A tag is for companies or for deals. Once it is on a record it stays so.
+      - type: Field
+        property: Colour
+      - type: SectionHeader
+        title:
+          text: Repeated activity
+        description:
+          text: Optional. Every company or deal with this tag gets a new activity from the template when the last done one is older than the number of days and none is open; a deal only while it is open. Leave both empty for a plain tag.
+      - type: Field
+        property: ActivityTemplate
+        options: (tag, db, ctx) => Scope.Steps(db.DefaultActivitySet, db, ctx).Where(x => !x.Archived).OrderBy(x => x.Name)
+        validators:
+          - message:
+              text: Fill in both the template and the number of days, or neither.
+            severity: Error
+            when: (tag, db, ctx) => (tag.ActivityTemplate == null) == (tag.RepeatEveryDays == null)
+      - type: Field
+        property: RepeatEveryDays
+        validators:
+          - message:
+              text: At least one day.
+            severity: Error
+            when: (tag, db, ctx) => tag.RepeatEveryDays == null || tag.RepeatEveryDays >= 1

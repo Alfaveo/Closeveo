@@ -1,0 +1,40 @@
+title:
+  text: Make Call form Activity
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (model.Activity == null)
+          return new CommandResult(false, App.Translations.Calls.ActivityNotSet);
+
+      var phone = VoipApi.ResolvePhone(model.Phone, model.Activity, null);
+
+      var setupError = VoipApi.ValidateSetup(model.User, phone);
+      if (setupError != null)
+          return new CommandResult(false, setupError);
+
+      var call = VoipApi.PlaceOn(db, model.User, phone, model.Activity);
+      if (!call.Success)
+          return new CommandResult(false, call.ErrorMessage);
+
+      model.Activity.Description = model.ActivityDescription;
+      db.SaveChanges();
+      return new CommandResult(true, "");
+  }
+model:
+  attributes:
+    - type: String
+      name: Phone
+      stringKind: Plain
+    - type: String
+      name: ActivityDescription
+      stringKind: Plain
+  references:
+    - type: Direct
+      name: User
+      entity: AppUser
+    - type: Direct
+      name: Activity
+      entity: Activity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && ModuleCatalog.IsOn(db, ctx, "TELEPHONY") && Scope.CanUse(db, ctx, model.User, model.Activity)

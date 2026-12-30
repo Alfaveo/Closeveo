@@ -1,0 +1,145 @@
+title:
+  text: Create New Deal
+resultType: RedirectResult
+code: |-
+  (model, db, ctx) =>
+  {
+      Contact contact = null!;
+      Company company = null!;
+
+      if (model.Company != null)
+      {
+          company = model.Company;
+      }
+      else if (!string.IsNullOrEmpty(model.NewCompany))
+      {
+          company = db.CompanySet.Add(new Company
+          {
+              Name = model.NewCompany,
+              VAT = model.VAT,
+              ICO = model.ICO
+          });
+
+      }
+
+      if (model.Contact != null)
+      {
+          contact = model.Contact;
+      }
+
+      else if (!string.IsNullOrWhiteSpace(model.NewContact)
+            || !string.IsNullOrWhiteSpace(model.Surname)
+            || !string.IsNullOrWhiteSpace(model.Email)
+            || !string.IsNullOrWhiteSpace(model.Phone))
+      {
+          contact = db.ContactSet.Add(new Contact
+          {
+              Name = model.NewContact,
+              Surname = model.Surname,
+              Email = model.Email,
+              Phone = model.Phone
+
+          });
+          if (company != null)
+          {
+              contact.Company = company;
+          }
+      }
+
+      var owner = model.Owner
+          ?? UserUtils.ResolveDealOwner(db, current: UserUtils.CurrentAppUser(db, ctx.User));
+
+      var newDeal = DealQualification.AddDeal(db, DealStage._1SCREENING, item =>
+      {
+          item.Name = model.Name;
+          item.Value = model.Value;
+          item.Contact = contact;
+          item.Company = company;
+          item.Product = model.Product;
+          item.Owner = owner;
+      });
+
+      db.SaveChanges();
+      try
+      {
+          var started = DealUtils.StartManualDeal(db, newDeal);
+          App.Log.Info($"CreateNewDeal: '{newDeal.Name}' - {started} entry activity(ies).");
+      }
+      catch (Exception ex)
+      {
+          App.Log.Error($"CreateNewDeal: the entry activities of '{newDeal.Name}' could not be created", ex);
+      }
+      return new RedirectResult(App.Urls.Pages.Deal_detail.Generate(newDeal.Id), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: NewContact
+      stringKind: Plain
+      defaultLabel:
+        text: New Contact
+    - type: String
+      name: Email
+      stringKind: Plain
+      defaultLabel:
+        text: Email
+    - type: String
+      name: Phone
+      stringKind: Plain
+      defaultLabel:
+        text: Phone
+    - type: String
+      name: NewCompany
+      stringKind: Plain
+      defaultLabel:
+        text: New Company
+    - type: String
+      name: VAT
+      stringKind: Plain
+      defaultLabel:
+        text: VAT
+    - type: String
+      name: ICO
+      stringKind: Plain
+      defaultLabel:
+        text: ICO
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Name
+    - type: Decimal
+      name: Value
+      defaultLabel:
+        text: Value
+    - type: String
+      name: Surname
+      stringKind: Plain
+      defaultLabel:
+        text: Surname
+    - type: Bool
+      name: FromContact
+      defaultLabel:
+        text: Opened from a contact
+  references:
+    - type: DirectNullable
+      name: Company
+      entity: Company
+      defaultLabel:
+        text: Company
+    - type: DirectNullable
+      name: Contact
+      entity: Contact
+      defaultLabel:
+        text: Contact
+    - type: DirectNullable
+      name: Product
+      entity: Product
+      defaultLabel:
+        text: Product
+    - type: DirectNullable
+      name: Owner
+      entity: AppUser
+      defaultLabel:
+        text: Owner
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Company, model.Contact, model.Product, model.Owner)

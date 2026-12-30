@@ -1,0 +1,22 @@
+entity: MeetingType
+entityPage: Create
+address: meeting-type-create
+elements:
+  - type: PageHeader
+    title:
+      text: New meeting type
+    visual:
+      type: Icon
+      icon: Calendar
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: MeetingType detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: MeetingType
+        sharedView: MeetingType view
+accessCondition: (item, db, ctx) => BookingSettings.CanCreateType(db, ctx, item)
+modalWindowSize: Large

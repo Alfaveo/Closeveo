@@ -1,0 +1,20 @@
+command: CalendarLeadForm
+accessCondition: (model, db, ctx) => Operator.Is(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Calendar inquiry form
+    subtitle:
+      text: Cal.com webhook test
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send
+  - type: Field
+    property: Payload
+    label:
+      text: Request body (JSON)
+    defaultRows: 10
+modalWindowSize: Large

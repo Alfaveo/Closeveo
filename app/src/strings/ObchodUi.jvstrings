@@ -1,0 +1,45 @@
+translations:
+  - name: DealNumber
+    default: No. {0}
+  - name: DealWon
+    default: "Won: {0}"
+  - name: DealWonNoReason
+    default: The deal is won.
+  - name: DealLost
+    default: "Lost: {0}"
+  - name: DealLostNoReason
+    default: The deal is lost.
+  - name: DealOverdue
+    default: "A step is overdue since {0}: {1}"
+  - name: CompanyIco
+    default: ID {0}
+  - name: CompanyCustomer
+    default: customer
+  - name: CompanyOpenDeals
+    default: "open deals: {0}"
+  - name: CompanyInquiries
+    default: "inquiries: {0}"
+  - name: InquiryBanner
+    default: Inquiry outside the pipeline · received {0}. Move the stage to qualify it, or mark it lost to discard it.
+  - name: InquiryBannerSource
+    default: "Inquiry outside the pipeline · received {0} · source: {1}. Move the stage to qualify it, or mark it lost to discard it."
+  - name: InquiryBannerNoDate
+    default: Inquiry outside the pipeline. Move the stage to qualify it, or mark it lost to discard it.
+  - name: InquiryBannerSourceNoDate
+    default: "Inquiry outside the pipeline · source: {0}. Move the stage to qualify it, or mark it lost to discard it."
+  - name: ErpId
+    default: ERP {0}
+  - name: Closed
+    default: closed
+  - name: BillingMonthly
+    default: monthly
+  - name: BillingEveryMonths
+    default: every {0} months
+  - name: PipelineOpen
+    default: "{0} open"
+  - name: PipelineValue
+    default: "{0} in the pipeline"
+  - name: KanbanSteps
+    default: "Steps:"
+  - name: KanbanResult
+    default: "Result:"

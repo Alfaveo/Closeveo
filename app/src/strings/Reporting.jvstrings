@@ -1,0 +1,15 @@
+translations:
+  - name: NotMonday
+    default: It is not Monday, the weekly sales overview is not sent.
+  - name: NoRecipient
+    default: "There is nobody to send the report to: fill in the recipient or SMTPEmail in the Emails feature."
+  - name: SendingFailed
+    default: "Sending failed: {0}"
+  - name: EmailsDisabled
+    default: "The report was NOT sent: the Emails feature is disabled. {0}"
+  - name: ReportQueued
+    default: The report is queued for {0} and goes out at the next run. {1}
+  - name: DaysWithoutActivity
+    default: "{0} days without activity"
+  - name: RepeatedWithoutProgress
+    default: "{0}x repeated without progress"

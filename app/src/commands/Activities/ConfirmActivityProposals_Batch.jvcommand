@@ -1,0 +1,18 @@
+title:
+  text: Confirm selected proposals
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var message = ActivityProposals.ConfirmMany(db, model.Selection.Query().ToList(), UserUtils.CurrentAppUser(db, ctx.User));
+      return new CommandResult(true, message);
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: ActivityProposal
+      defaultLabel:
+        text: Selection
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Selection)

@@ -1,0 +1,34 @@
+command: SplitDealProduct
+elements:
+  - type: PageHeader
+    title:
+      text: Split product
+    subtitle: (model, db, ctx) => FormsUi.DealSubtitle(db, ctx, model.Deal)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Split product
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Product
+        tooltip:
+          text: Items of this product family and its unstarted steps will move to a new linked deal.
+        options: (model, db, ctx) => DealSplitMerge.SplittableProductOptions(db, ctx, model.Deal)
+        validators:
+          - message:
+              text: Select a product to split off.
+            severity: Error
+            when: (model, db, ctx) => model.Product != null
+      - type: Field
+        property: Name
+        tooltip:
+          text: Leave empty to name the new deal after this deal and the product.
+      - type: NotificationBox
+        notificationBoxType: Info
+        visible: (model, db, ctx) => DealSplitMerge.SplitPreviewNote(db, ctx, model.Deal, model.Product) != ""
+        content: (model, db, ctx) => DealSplitMerge.SplitPreviewNote(db, ctx, model.Deal, model.Product)
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Deal, model.Product) && (model.Deal == null || (Scope.CanViewDeal(db, ctx, model.Deal) && DealSplitMerge.IsOpen(model.Deal) && !DealQualification.IsInquiry(model.Deal)))

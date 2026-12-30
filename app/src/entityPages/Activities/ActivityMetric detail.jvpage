@@ -1,0 +1,36 @@
+entity: ActivityMetric
+entityPage: Detail
+address: activitymetric-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => ActivityUi.MetricSubtitle(item)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Activity detail
+        entity: (item, db, ctx) => item.Activity
+        icon: ArrowLeft
+        label:
+          text: Activity
+        visible: (item, db, ctx) => item.Activity != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: ActivityMetric list
+        icon: ArrowLeft
+        label:
+          text: All metrics
+        visible: (item, db, ctx) => item.Activity == null
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: ActivityMetric
+        sharedView: ActivityMetric view
+accessCondition: (item, db, ctx) => item.Activity != null && Scope.CanView(db, ctx, item.Activity)
+modalWindowSize: Medium

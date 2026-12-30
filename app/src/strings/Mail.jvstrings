@@ -1,0 +1,103 @@
+translations:
+  - name: UndeliveredPrefix
+    default: "Undelivered:"
+  - name: UndeliveredTask
+    default: <p>The e-mail to {0} was not delivered ({1}). Check the address and send it again.</p>
+  - name: NothingChanged
+    default: Nothing changed - both fields are empty.
+  - name: SmtpImapPasswordsChanged
+    default: SMTP and IMAP passwords changed.
+  - name: SmtpPasswordChanged
+    default: SMTP password changed.
+  - name: ImapPasswordChanged
+    default: IMAP password changed.
+  - name: ReadNowTriesMailbox
+    default: Read now tries the mailbox right away.
+  - name: ReadingOff
+    default: Reading is off for this mailbox.
+  - name: MailboxRead
+    default: Mailbox read.
+  - name: EMailCouldQueued
+    default: "The e-mail could not be queued: {0}"
+  - name: ThereMessageCancel
+    default: There is no message to cancel.
+  - name: MessageHasAlreadyBeenSent
+    default: The message has already been sent — it cannot be taken back.
+  - name: MessageBeingSentRightNow
+    default: The message is being sent right now. Wait for the run to finish.
+  - name: MessageAlreadyCancelled
+    default: The message is already cancelled.
+  - name: MessageCannotMoveCancelledAdd
+    default: The message cannot move from {0} to CANCELLED — add the transition in the designer.
+  - name: MessageCancelledWillSent
+    default: The message was cancelled and will not be sent.
+  - name: ThereMessageSend
+    default: There is no message to send.
+  - name: MessageHasAlreadyBeenSent2
+    default: The message has already been sent.
+  - name: MessageBeingSentRightNow2
+    default: The message is being sent right now.
+  - name: MessageCancelledSendEMail
+    default: The message was cancelled. Send the e-mail from the activity again.
+  - name: MessageAlreadyBeingHandledQueue
+    default: The message is already being handled by the queue run.
+  - name: Sent
+    default: Sent to {0}.
+  - name: SendingFailedMessageBackQueue
+    default: Sending failed ({0}). The message is back in the queue and will be tried once more.
+  - name: SendingFailed
+    default: "Sending failed: {0}"
+  - name: ThereMessageRetry
+    default: There is no message to retry.
+  - name: MessageAlreadyQueue
+    default: The message is already in the queue.
+  - name: MessageCannotMoveQueuedAdd
+    default: The message cannot move from {0} to QUEUED — add the transition in the designer.
+  - name: MessageBackQueueGoesOut
+    default: The message is back in the queue and goes out at the next run.
+  - name: TriageOurDomain
+    default: sender domain {0} is ours
+  - name: TriageBounce
+    default: delivery failure notice
+  - name: TriageExpectsReply
+    default: expects a reply
+  - name: TriageDomainOf
+    default: sender domain belongs to {0}
+  - name: TriageAiUnreadable
+    default: the model gave no usable category
+  - name: TriageFailed
+    default: "classification failed: {0}"
+  - name: TriageReplyInThread
+    default: reply in the thread of '{0}'
+  - name: TriageKnownSender
+    default: known sender {0}
+  - name: MessageFailedTryAgain
+    default: The message failed. Use "Try again" - it puts it back in the queue first.
+  - name: TextNotGeneratedYet
+    default: The text has not been generated yet - the unmodified template remains, DO NOT SEND. Wait for the previous activity to be evaluated, or write the body by hand.
+  - name: BoxDefaultOnly
+    default: by default only
+  - name: BoxThroughM365
+    default: through Microsoft 365 of {0}
+  - name: BoxOverSmtp
+    default: over SMTP
+  - name: BoxReadsInbox
+    default: the inbox every 5 minutes; unknown senders go through the triage
+  - name: BoxOff
+    default: off - Closeveo does not read this mailbox
+  - name: BoxNotConfigured
+    default: not configured
+  - name: BoxHistory
+    default: "{0} sent, {1} received (kept {2} days)"
+  - name: UnknownOutcome
+    default: Unknown outcome - the process stopped while the message was being sent. Check the sent mail before sending it again.
+  - name: BoxMarkDefault
+    default: default
+  - name: BoxMarkArchived
+    default: archived
+  - name: BoxReadOff
+    default: off
+  - name: BoxNever
+    default: never
+  - name: BoxFailed
+    default: failed {0}

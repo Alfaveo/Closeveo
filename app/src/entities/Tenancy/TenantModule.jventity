@@ -1,0 +1,77 @@
+id: 5d64a70e-04de-4a7c-88d3-820e90880284
+displayName:
+  text: Tenant Integration
+displayNamePlural:
+  text: Tenant Integrations
+display: (item) => item.Name
+createCondition: (item, db, ctx) => (Access.Can(ctx, db, Permission.IntegrationsManage)) && Scope.CanUse(db, ctx, item.Tenant)
+updateCondition: (item, db, ctx) => (Access.CanOn(ctx, db, Permission.IntegrationsManage, item.Tenant)) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => (Access.CanOn(ctx, db, Permission.IntegrationsManage, item.Tenant)) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: f572a6ca-1a7a-4689-89d9-42e2cd06618c
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: a18f9709-37c8-4a5b-a5a2-ee697fc850c4
+    name: Url
+    stringKind: Plain
+    defaultLabel:
+      text: Url
+  - type: String
+    id: d8820a1e-3a0c-4d47-ab75-1915a854f9a9
+    name: ApiKey
+    stringKind: Plain
+    defaultLabel:
+      text: Api Key
+  - type: String
+    id: db9cb815-de8a-453b-a7f0-3c4bf7e6ad16
+    name: RemoteTenantCode
+    stringKind: Plain
+    defaultLabel:
+      text: Remote Tenant Code
+  - type: Bool
+    id: d52fa7ed-6b3e-478d-8f5e-4cfb1beb9e0a
+    name: Enabled
+    defaultLabel:
+      text: Enabled
+  - type: String
+    id: 44c98cda-7dfb-4ccc-85ce-b01b6b20656c
+    name: Note
+    stringKind: Plain
+    defaultLabel:
+      text: Note
+  - type: String
+    id: 935adca7-1deb-4f08-84c5-6777f2a3fc53
+    name: Options
+    stringKind: Multiline
+  - type: String
+    id: f1169b66-9858-4cfd-a23c-dd2e5f993057
+    name: Secrets
+    stringKind: Plain
+  - type: DateTime
+    id: f231d79e-34e4-461c-b6e5-6098eca7c76a
+    name: SecretsUpdatedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Secrets Updated At
+references:
+  - type: Direct
+    id: 614b8f73-1173-4753-a877-b83f0604e68b
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+  - type: Codebook
+    id: 5c318ada-700a-4630-bd00-7f5499daed62
+    name: Partner
+    codebook: Module
+    defaultCodebookEntry: FLOWERP
+    defaultLabel:
+      text: Partner
+audit:
+  access: (db, ctx) => false

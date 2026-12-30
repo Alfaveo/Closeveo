@@ -1,0 +1,32 @@
+entity: PriceItem
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+        - type: Field
+          property: PriceTier
+          options: |-
+            (priceItem, db, ctx) => Scope.PriceTiers(db.PriceTierSet, db, ctx)
+                .Where(x => x == priceItem.PriceTier || !x.Archived)
+                .OrderBy(x => x.Product.Name).ThenBy(x => x.Order)
+        - type: Field
+          property: Product
+          tooltip:
+            text: The product this row sells (a price list can hold rows of several products of the family). Empty = the product of the price list.
+          options: (priceItem, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+        - type: Field
+          property: PriceItemType
+        - type: Field
+          property: DeliveryKind
+          visible: (priceItem, db, ctx) => ModulesUi.HasErp(db, ctx)
+          tooltip:
+            text: Project or support raise an application in Makej; Hourly rate = the agreed rate (the price is per unit, nothing is ordered).
+      - - type: Field
+          property: Price
+          rightAddon: (priceItem, db, ctx) => ProductsUi.CurrencyAddon(priceItem)
+        - type: Field
+          property: Unit
+        - type: Field
+          property: Count
+          visible: (priceItem, db, ctx) => priceItem.DeliveryKind != DeliveryKind.RATE

@@ -1,0 +1,29 @@
+command: GrantSupportAccess
+elements:
+  - type: PageHeader
+    title:
+      text: Grant support access
+    subtitle: (model, db, ctx) => FormsUi.TenantSubtitle(db, ctx, model.Tenant)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Grant
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Hours
+        label:
+          text: Hours
+        tooltip:
+          text: 1 to 72.
+        rightAddon: h
+        value: (model, db, ctx) => 24L
+      - type: Field
+        property: Reason
+        label:
+          text: Reason
+        tooltip:
+          text: The customer sees the reason.
+modalWindowSize: Small

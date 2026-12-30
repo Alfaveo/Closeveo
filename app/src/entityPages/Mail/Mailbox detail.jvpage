@@ -1,0 +1,99 @@
+entity: Mailbox
+entityPage: Detail
+address: mailbox-detail
+elements:
+  - type: PageHeader
+    title: (mailbox, db, ctx) => MailUi.MailboxTitle(mailbox)
+    subtitle: (mailbox, db, ctx) => MailUi.MailboxSubtitle(mailbox)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (mailbox, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: My profile details
+        entity: (mailbox, db, ctx) => mailbox.Owner
+        icon: ArrowLeft
+        visible: (mailbox, db, ctx) => !TenantAdmin.CanOpenSettings(db, ctx) && mailbox.Owner != null && mailbox.Owner.Account == ctx.User
+        label:
+          text: My profile
+    endActions:
+      - type: Button
+        style: Secondary
+        action: OpenPage
+        page: ChangeMailboxPassword
+        openTarget: Modal
+        label:
+          text: Change password
+        icon: Lock
+        visible: (mailbox, db, ctx) => mailbox.EmailProvider == EmailProvider.Smtp
+        parameters:
+          Entity: (mailbox, db, ctx) => mailbox
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: ReadMailboxNow
+        label:
+          text: Read now
+        icon: InboxIn
+        visible: (mailbox, db, ctx) => mailbox.ReadInbound
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        title:
+          text: Last problem
+        content: (mailbox, db, ctx) => Md.E(mailbox.LastError)
+        notificationBoxType: Error
+        visible: (mailbox, db, ctx) => !string.IsNullOrWhiteSpace(mailbox.LastError)
+      - type: NotificationBox
+        title:
+          text: Microsoft
+        content: (mailbox, db, ctx) => Md.E(MailboxStatus.MicrosoftProblem(mailbox))
+        notificationBoxType: Error
+        visible: (mailbox, db, ctx) => MailboxStatus.MicrosoftProblem(mailbox) != null
+      - type: PageView
+        entity: Mailbox
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Mailbox
+              - type: PageView
+                sharedView: Mailbox view
+      - type: PageView
+        name: State
+        entity: Mailbox
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: State
+              - type: ColumnLayout
+                columns:
+                  - - type: Text
+                      content:
+                        text: Last read
+                      style: Important
+                    - type: Text
+                      content: (mailbox, db, ctx) => MailboxStatus.LastRead(mailbox)
+                  - - type: Text
+                      content:
+                        text: History
+                      style: Important
+                    - type: Text
+                      content: (mailbox, db, ctx) => MailboxStatus.History(db, mailbox)
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

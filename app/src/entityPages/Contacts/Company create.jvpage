@@ -1,0 +1,74 @@
+entity: Company
+entityPage: Create
+address: company-create
+elements:
+  - type: PageHeader
+    title:
+      text: New company
+    subtitle:
+      text: Enter the ID or the name and fill in the details from the register.
+    visual:
+      type: Icon
+      icon: Building
+    endActions:
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: GetCompanyFromICO
+        label:
+          text: Look up by ID
+        icon: Search
+        enabled: (company, db, ctx) => company.ICO != null
+        parameters:
+          Entity: (model, db, ctx) => model
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+      - type: Button
+        style: Secondary
+        action: ExecuteCommand
+        command: FindNameInAresFromCreatePage
+        label:
+          text: Look up by name
+        icon: Search
+        enabled: (company, db, ctx) => company.Name != null
+        parameters:
+          Name: (company, db, ctx) => company.Name
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Company detail
+  - type: PageContent
+    elements:
+      - type: SectionHeader
+        title:
+          text: Company
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              validators:
+                - message:
+                    text: Fill in the name.
+                  severity: Error
+                  when: (company, db, ctx) => !string.IsNullOrEmpty(company.Name)
+          - - type: Field
+              property: ICO
+            - type: Field
+              property: Territories
+              options: (company, db, ctx) => Scope.Territories(db.TerritorySet, db, ctx).OrderBy(x => x.Name)
+      - type: SectionHeader
+        title:
+          text: Address
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Adress
+            - type: Field
+              property: ZIP
+          - - type: Field
+              property: City
+            - type: Field
+              property: Country
+modalWindowSize: Medium

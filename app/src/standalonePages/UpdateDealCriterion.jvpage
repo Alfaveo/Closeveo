@@ -1,0 +1,28 @@
+command: UpdateDealCriterion
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => StageCriteria.CriterionTitle(db, ctx, model.StageCriterion)
+    subtitle: (model, db, ctx) => FormsUi.DealSubtitle(db, ctx, model.Deal)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        notificationBoxType: Info
+        visible: (model, db, ctx) => StageCriteria.QuestionNote(db, ctx, model.StageCriterion) != ""
+        content: (model, db, ctx) => StageCriteria.QuestionNote(db, ctx, model.StageCriterion)
+      - type: Field
+        property: Status
+        options: (model, db, ctx) => CriterionStatus.AllEntries.AsQueryable()
+      - type: Field
+        property: Value
+        defaultRows: 3
+      - type: Field
+        property: Quote
+        defaultRows: 3
+        tooltip:
+          text: What the customer said, word for word.
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => StageCriteria.MayRecord(db, ctx, model.Deal, model.StageCriterion)

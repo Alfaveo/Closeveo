@@ -1,0 +1,139 @@
+entity: AppUser
+entityPage: Detail
+address: user-detail
+elements:
+  - type: PageHeader
+    title: (appUser, db, ctx) => appUser.Name
+    subtitle: (appUser, db, ctx) => SettingsUi.UserSubtitle(db, ctx, appUser)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: User list
+        icon: ArrowLeft
+        label:
+          text: Users
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: User list
+        icon: Delete
+        label:
+          text: Delete
+        confirmationQuestion: (appUser, db, ctx) => Texts.Format(App.Translations.SettingsUi.DeleteUserQuestion, appUser.Name)
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Profile
+            icon: UserCircle
+            elements:
+              - type: Text
+                style: Quoted
+                content:
+                  text: "Who you are in Closeveo: the name colleagues and customers see."
+              - type: PageView
+                entity: AppUser
+                enabled: (appUser, db, ctx) => Operator.IsDeveloper(db, ctx)
+                sharedView: AppUser view
+              - type: Field
+                property: Note
+          - label:
+              text: Working time
+            icon: AlarmClock
+            elements:
+              - type: PageView
+                entity: AppUser
+                sharedView: AppUser view Work
+          - label:
+              text: Calendar and meetings
+            icon: Calendar
+            elements:
+              - type: Text
+                style: Quoted
+                content:
+                  text: "Connect your calendar: meetings from Closeveo appear in it with an invitation, and what you change in the calendar comes back. The company administrator sets up the connection in Settings › Modules first."
+              - type: PageView
+                entity: AppUser
+                sharedView: AppUser view2
+          - label:
+              text: Booking of meetings
+            icon: Calendar
+            visible: (appUser, db, ctx) => BookingSettings.IsOn(db, ctx)
+            elements:
+              - type: Text
+                style: Quoted
+                content:
+                  text: "Public page where a customer books a meeting with this person: set the address (and save), configure meeting types and availability. Booked meetings land in their calendar and in Closeveo."
+              - type: PageView
+                entity: AppUser
+                sharedView: AppUser view Booking
+          - label:
+              text: Calls
+            icon: Phone
+            elements:
+              - type: Text
+                style: Quoted
+                content:
+                  text: Calls from the application (your extension of the company telephony) and the recordings of online meetings (Fireflies). Recordings are transcribed and summarised by AI.
+              - type: SectionHeader
+                title:
+                  text: Telephony
+              - type: PageView
+                entity: AppUser
+                sharedView: AppUser view Voip
+              - type: SectionHeader
+                title:
+                  text: Meeting recordings (Fireflies)
+              - type: PageView
+                entity: AppUser
+                sharedView: AppUser view Fireflies
+          - label:
+              text: E-mail
+            icon: Envelope
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Mailbox create
+                    openTarget: Modal
+                    label:
+                      text: New mailbox
+                    icon: Create
+                    visible: (appUser, db, ctx) => ModuleCatalog.UserMailboxesOn(db, ctx)
+                    parameters:
+                      Owner: (appUser, db, ctx) => appUser
+              - type: Text
+                style: Quoted
+                content:
+                  text: "Your signature under e-mails from Closeveo, and your own mailbox when the company allows it (Settings › Modules › Mail): e-mails to customers then go from your address and their replies come back to the deal."
+              - type: PageView
+                entity: AppUser
+                sharedView: AppUser Email2
+              - type: PageView
+                entity: AppUser
+                visible: (appUser, db, ctx) => ModuleCatalog.UserMailboxesOn(db, ctx)
+                sharedView: AppUser view Mailboxes
+          - label:
+              text: Notifications and display
+            icon: Bullhorn
+            elements:
+              - type: Text
+                style: Quoted
+                content:
+                  text: What Closeveo tells you by e-mail, and whether lists show also cancelled activities and the system steps of a process.
+              - type: PageView
+                entity: AppUser
+                sharedView: AppUser view Notify
+accessCondition: (item, db, ctx) => Scope.CanViewUser(db, ctx, item)
+modalWindowSize: Medium

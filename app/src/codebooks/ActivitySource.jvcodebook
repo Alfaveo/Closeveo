@@ -1,0 +1,56 @@
+id: 186c1078-9c3d-4d52-8f51-15d0a966c015
+displayName: Activity Source
+displayNamePlural: Activity Sources
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 538a89c5-ee00-4fe4-875d-e6cb76752417
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: e584be56-9f78-4341-b428-6044de2e360a
+    code: Voip
+    Name:
+      text: VOIP
+  - id: 904d7d31-7a7f-4e4d-b27c-ef88ff500148
+    code: Teams
+    Name:
+      text: Teams
+  - id: 7ea49225-ee75-4fbe-8821-44ec55ad8280
+    code: Meet
+    Name:
+      text: Meet
+  - id: bcfa9e66-3686-4d98-a59d-11f85496b39a
+    code: Fireflies
+    Name:
+      text: Fireflies
+  - id: 7db840be-9894-4166-815e-a07ce7494139
+    code: Plaud
+    Name:
+      text: Plaud
+  - id: a3191b64-62eb-4204-9a98-a4f737ef103c
+    code: Email
+    Name:
+      text: Email
+  - id: 0bb4f8e3-3852-45a8-81f0-f4d5bc3b1454
+    code: Outlook
+    Name:
+      text: Outlook
+  - id: 8bd5845b-e812-40b1-b49d-4b5b5e2a6cc6
+    code: ClickToCall
+    Name:
+      text: Click to call
+  - id: 0c649d30-ab3f-4755-a500-9db135c015fa
+    code: Manual
+    Name:
+      text: Manual
+  - id: a4579940-b8ad-4428-bfa7-374194492142
+    code: Assistant
+    Name:
+      text: Assistant
+  - id: 9664ea26-ad12-4c9d-8ae3-3996c6421832
+    code: Retention
+    Name:
+      text: Customer retention

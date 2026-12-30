@@ -1,0 +1,154 @@
+entity: MeetingType
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Meeting type
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (meetingType, db, ctx) => !string.IsNullOrWhiteSpace(meetingType.Name)
+            - type: Field
+              property: Slug
+              tooltip:
+                text: Direct public address (?meeting=ai-strategie). Small letters, digits and dashes; unique across all users and products.
+              validators:
+                - message:
+                    text: Only small letters, digits and dashes (for example 30min or first-call).
+                  severity: Error
+                  when: (meetingType, db, ctx) => BookingSettings.SlugFormat(meetingType.Slug)
+                - message:
+                    text: This address is already used by another meeting type. Choose a different one.
+                  severity: Error
+                  when: (meetingType, db, ctx) => BookingSettings.TypeSlugFree(db, ctx, meetingType)
+            - type: Field
+              property: Description
+              tooltip:
+                text: Shown to the visitor on the public page.
+          - - type: Field
+              property: Active
+              tooltip:
+                text: Only an active type is offered on the public page.
+            - type: Field
+              property: User
+              visible: (meetingType, db, ctx) => meetingType.Product == null
+              enabled: (meetingType, db, ctx) => Access.CanManageConfig(ctx, db)
+              tooltip:
+                text: Whose meeting it is. Fill in either a user or a product, not both.
+              options: (meetingType, db, ctx) => Scope.People(db.AppUserSet, db, ctx).OrderBy(x => x.Name)
+              validators:
+                - message:
+                    text: Fill in either a user or a product, not both.
+                  severity: Error
+                  when: (meetingType, db, ctx) => BookingSettings.OneHost(meetingType)
+            - type: Field
+              property: Product
+              visible: (meetingType, db, ctx) => meetingType.User == null
+              enabled: (meetingType, db, ctx) => Access.CanManageConfig(ctx, db)
+              tooltip:
+                text: A meeting of a product goes to the person set on the product as the one who takes booked meetings.
+              options: (meetingType, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: Language
+              tooltip:
+                text: "The language of the public page when the link does not say: en. Empty = the language of the company."
+              validators:
+                - message:
+                    text: Fill in en, or leave it empty.
+                  severity: Error
+                  when: (meetingType, db, ctx) => BookingSettings.LanguageOk(meetingType.Language)
+      - type: Text
+        content: (meetingType, db, ctx) => BookingSettings.TypePublicLine(meetingType)
+      - type: SectionHeader
+        title:
+          text: Slots
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DurationMinutes
+              validators:
+                - message:
+                    text: Between 5 and 480 minutes.
+                  severity: Error
+                  when: (meetingType, db, ctx) => meetingType.DurationMinutes >= 5 && meetingType.DurationMinutes <= 480
+            - type: Field
+              property: SlotStepMinutes
+              validators:
+                - message:
+                    text: Between 5 and 480 minutes.
+                  severity: Error
+                  when: (meetingType, db, ctx) => meetingType.SlotStepMinutes >= 5 && meetingType.SlotStepMinutes <= 480
+            - type: Field
+              property: BufferBeforeMinutes
+              validators:
+                - message:
+                    text: Can't be negative.
+                  severity: Error
+                  when: (meetingType, db, ctx) => meetingType.BufferBeforeMinutes >= 0
+            - type: Field
+              property: BufferAfterMinutes
+              validators:
+                - message:
+                    text: Can't be negative.
+                  severity: Error
+                  when: (meetingType, db, ctx) => meetingType.BufferAfterMinutes >= 0
+          - - type: Field
+              property: MinNoticeHours
+              validators:
+                - message:
+                    text: Can't be negative.
+                  severity: Error
+                  when: (meetingType, db, ctx) => meetingType.MinNoticeHours >= 0
+            - type: Field
+              property: MaxDaysAhead
+              validators:
+                - message:
+                    text: Between 1 and 365 days.
+                  severity: Error
+                  when: (meetingType, db, ctx) => meetingType.MaxDaysAhead >= 1 && meetingType.MaxDaysAhead <= 365
+            - type: Field
+              property: DailyLimit
+              validators:
+                - message:
+                    text: Can't be negative.
+                  severity: Error
+                  when: (meetingType, db, ctx) => meetingType.DailyLimit >= 0
+      - type: SectionHeader
+        title:
+          text: What a booking starts
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: InquirySource
+              tooltip:
+                text: The inquiry source (scenario) a booking of a new customer enters. Empty = the source "Booking".
+              options: (meetingType, db, ctx) => Scope.InquirySources(db.InquirySourceSet, db, ctx).OrderBy(x => x.Name)
+          - - type: Field
+              property: VideoConference
+            - type: Field
+              property: SendReminder24h
+              tooltip:
+                text: Automatically send a short confirmation reminder e-mail 24 hours before the meeting.
+      - type: SectionHeader
+        title:
+          text: Booking form
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: RequirePhone
+              tooltip:
+                text: Name and e-mail are always required. Turn on to require a phone number as well.
+            - type: Field
+              property: RequireCompany
+              tooltip:
+                text: Turn on to require the visitor's company name.
+          - - type: Field
+              property: RequireNote
+              tooltip:
+                text: Turn on to require a short note about what the visitor wants to cover.

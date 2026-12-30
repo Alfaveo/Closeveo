@@ -1,0 +1,70 @@
+displayName: Items
+displayNamePlural: Items
+attributes:
+  - type: String
+    id: 116f0f44-e739-4bf6-b1ab-832f0c77ff61
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: Decimal
+    id: f7045ac5-26f3-4d52-9f2e-83304986a817
+    name: Price
+    defaultLabel:
+      text: Price
+  - type: Bool
+    id: 82b67afe-d7e3-4810-8baf-81c4b9d5bec2
+    name: Recurring
+    defaultLabel:
+      text: Recurring
+  - type: String
+    id: c7c5bf74-c175-4c3f-a6e3-18cfe2705f8c
+    name: Description
+    stringKind: Multiline
+    defaultLabel:
+      text: Description
+  - type: Decimal
+    id: 2d2579b0-be91-4a2c-a125-a57b746c459f
+    name: From
+    defaultLabel:
+      text: From
+  - type: Decimal
+    id: cad40a9e-f801-4ead-8c3d-d5c962001698
+    name: To
+    defaultLabel:
+      text: To
+  - type: Long
+    id: b5d777b9-de6c-4d8f-b19b-0431e2c43366
+    name: Count
+    defaultLabel:
+      text: Count
+  - type: Bool
+    id: 781773e8-7e99-46cc-a88d-3d56e2cd4419
+    name: ErpAsOffer
+    defaultLabel:
+      text: Erp As Offer
+  - type: Bool
+    id: bb497760-39be-4acb-bf17-51ad22d329a8
+    name: InvoiceOnCompletion
+    defaultLabel:
+      text: Invoice On Completion
+  - type: String
+    id: edad2754-4fe1-440a-ba76-fa5540cd4382
+    name: Unit
+    stringKind: Plain
+    defaultLabel:
+      text: Unit
+references:
+  - type: Codebook
+    id: 61f36376-2c9b-4609-8fac-ef9388b57cde
+    name: PriceItemType
+    codebook: PriceItemType
+    defaultCodebookEntry: FIXED
+    defaultLabel:
+      text: Price Item Type
+  - type: Codebook
+    id: 034a680a-8de1-4b06-9563-91a86c246c4f
+    name: DeliveryKind
+    codebook: DeliveryKind
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Delivery Kind

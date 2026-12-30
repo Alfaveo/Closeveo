@@ -1,0 +1,16 @@
+displayName: ActivityVoipCall
+displayNamePlural: ActivityVoipCalls
+attributes:
+  - type: String
+    id: 86fb747e-a15f-409b-bfd9-64abb5c4771c
+    name: VoipCallId
+    stringKind: Plain
+    defaultLabel:
+      text: Voip call id
+  - type: DateTime
+    id: eab31769-2c8b-4dd2-8b3b-26991b1e46b1
+    name: VoipCallRecordDate
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Voip call record date

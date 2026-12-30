@@ -1,0 +1,21 @@
+entity: AIModel
+entityPage: Create
+address: aimodels-create
+elements:
+  - type: PageHeader
+    title:
+      text: New AI model
+    visual:
+      type: Icon
+      icon: MindShare
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: AIModels detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: AIModel
+        sharedView: AIModel view
+modalWindowSize: Medium

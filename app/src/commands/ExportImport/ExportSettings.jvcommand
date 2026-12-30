@@ -1,0 +1,18 @@
+title:
+  text: Export Settings
+resultType: DocumentResult
+code: |-
+  (model, db, ctx) =>
+  {
+      AmbientUser.Remember(ctx);
+      var content = YamlExportUtils.BuildExportFileContent(db, out var export);
+
+      var fileName = "export-app-settings-"
+          + BusinessTimeZone.FromUtc(DateTime.UtcNow).ToString("yyyy.MM.dd-HH.mm", System.Globalization.CultureInfo.InvariantCulture)
+          + ".yaml";
+
+      return new DocumentResult(fileName, content,
+           $"Exported: {export.AiModels.Count} AI models, {export.PromptSettings.Count} prompts, {export.Products.Count} products, {export.DocumentTemplates.Count} document templates, {export.DefaultActivities.Count} activities, {export.LeadSettings.Count} inquiry sources.",
+          null);
+  }
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ConfigImport) || Access.Can(ctx, db, Permission.ConfigManage)

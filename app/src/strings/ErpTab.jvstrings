@@ -1,0 +1,107 @@
+translations:
+  - name: TargetsUnreadable
+    default: "The ERP targets could not be read: {0}"
+  - name: DealNoTarget
+    default: "This deal has no ERP target: its product (and its parent) names none, so nothing is exported or invoiced from it."
+  - name: DeliveryApp
+    default: delivery app
+  - name: EarlierTarget
+    default: earlier target of this deal
+  - name: TargetDisabled
+    default: This target is disabled.
+  - name: NotYetAuto
+    default: Not in {0} yet. A won deal gets there with <b>Send to ERP</b> or automatically on 7WON.
+  - name: NotYetStep
+    default: Not in {0} yet. A won deal gets there with <b>Send to ERP</b> (or the Export to ERP step of its process).
+  - name: BusinessCase
+    default: Business case {0}
+  - name: NumberPending
+    default: (number pending)
+  - name: Pending
+    default: (pending)
+  - name: ColOrder
+    default: Order
+  - name: ColStatus
+    default: Status
+  - name: ColLines
+    default: Lines
+  - name: ColInvoice
+    default: Invoice
+  - name: ColSynced
+    default: Synced
+  - name: ColOffer
+    default: Offer
+  - name: ColService
+    default: Service
+  - name: ColState
+    default: State
+  - name: ColTermsIn
+    default: Terms in {0}
+  - name: ColDetail
+    default: Detail
+  - name: ColRecurringLine
+    default: Recurring line
+  - name: ColPlan
+    default: Plan
+  - name: ColEntitlement
+    default: Entitlement
+  - name: ColKind
+    default: Kind
+  - name: ColContact
+    default: Contact
+  - name: ColRoleIn
+    default: Role in {0}
+  - name: ColPrice
+    default: Price
+  - name: ColNumber
+    default: Number
+  - name: ColDeal
+    default: Deal
+  - name: Offers
+    default: Offers
+  - name: OffersHint
+    default: Created NEW in {0}; a person there sends them to the customer, whose confirmation makes the order.
+  - name: Subscriptions
+    default: Subscriptions
+  - name: NotSentYet
+    default: "Not sent yet:"
+  - name: SendCreatesOffer
+    default: <b>Send to ERP</b> creates an offer for them.
+  - name: SendCreatesBoth
+    default: <b>Send to ERP</b> creates orders and offers for them.
+  - name: SendCreatesOrder
+    default: <b>Send to ERP</b> creates an order for them.
+  - name: Billing
+    default: Billing
+  - name: NoInvoiceYet
+    default: No invoice issued from this deal yet. <b>Issue one-off invoice</b> invoices the one-off lines, <b>Start recurring invoicing</b> schedules the recurring ones (or the process steps do).
+  - name: Application
+    default: Application
+  - name: NoApplication
+    default: No application in {0} yet - the step <b>Create Makej application</b> (erp://MAKEJ/application.create) creates it.
+  - name: NoEntitlement
+    default: "No entitlement: the deal's lines are one-off work, delivered as projects."
+  - name: TargetHolds
+    default: This target holds {0}.
+  - name: CompanyNotInErp
+    default: Not in any ERP yet - the company gets there with the export of its first won deal.
+  - name: NotInYet
+    default: Not in {0} yet.
+  - name: InSince
+    default: In {0} since {1}, last synced {2}. Changes made here go there with <b>Sync to ERP</b>
+  - name: ComeBackAuto
+    default: changes made in {0} come back automatically.
+  - name: ComeBackWhenOn
+    default: changes made in {0} come back once Sync from ERP is switched on.
+  - name: Contacts
+    default: Contacts
+  - name: PriceList
+    default: Price list {0}
+  - name: PriceListHint
+    default: Every price agreed with this customer; anything else comes from the price list of the product's tier.
+  - name: BusinessCases
+    default: Business cases
+  - name: StartedIn
+    default: "started in {0}: {1}"
+  - name: LastErrors
+    default: Last errors

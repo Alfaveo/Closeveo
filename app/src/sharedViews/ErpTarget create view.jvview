@@ -1,0 +1,32 @@
+entity: ErpTarget
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: Url
+              label:
+                text: Address
+              validators:
+                - message:
+                    text: The address must be a whole address (https://...).
+                  severity: Error
+                  when: (target, db, ctx) => ErpTargets.UrlIsSound(target.Url)
+          - - type: Field
+              property: Code
+              enabled: false
+              tooltip:
+                text: Filled in by the application; processes name the connection by it (erp://CODE/...).
+            - type: Field
+              property: ApiKey
+      - type: PageView
+        visible: (item, db, ctx) => Operator.Is(db, ctx)
+        elements:
+          - type: Field
+            property: Tenant
+            value: (item, db, ctx) => item.Tenant ?? TenantContext.Current(db, ctx)
+            width: 50%
+            options: (item, db, ctx) => Scope.Tenants(db.TenantSet, db, ctx).OrderBy(x => x.Code)

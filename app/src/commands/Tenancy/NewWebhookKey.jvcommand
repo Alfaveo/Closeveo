@@ -1,0 +1,16 @@
+title:
+  text: New webhook key
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, TenantIntegrationAdmin.NewWebhookKey(db, ctx, null, model.Partner == null ? "" : model.Partner.Code));
+  }
+model:
+  references:
+    - type: Codebook
+      name: Partner
+      codebook: Module
+      defaultLabel:
+        text: Provider
+executeCondition: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.IntegrationsManage)

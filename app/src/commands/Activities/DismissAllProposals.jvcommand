@@ -1,0 +1,17 @@
+title:
+  text: Dismiss all proposals
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var dismissed = ActivityProposals.DismissAll(db, model.Activity, UserUtils.CurrentAppUser(db, ctx.User));
+      return new CommandResult(true, $"Proposals dismissed: {dismissed}");
+  }
+model:
+  references:
+    - type: Direct
+      name: Activity
+      entity: Activity
+      defaultLabel:
+        text: Activity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Activity)

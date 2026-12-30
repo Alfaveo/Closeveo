@@ -1,0 +1,74 @@
+id: b92a0da3-9148-4b2d-bf65-53328f49fe74
+displayName:
+  text: Outlook Subscription
+displayNamePlural:
+  text: Outlook Subscriptions
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item.User)
+updateCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: e28bb831-2507-4616-ad3b-11d19ea9b5e0
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 03ee31e4-1a64-4886-a9a5-a3ec20fc8e55
+    name: ClientState
+    stringKind: Plain
+    defaultLabel:
+      text: Client State
+  - type: DateTime
+    id: 871f8dad-1f0f-42e7-8d50-bcc9a48b53dd
+    name: ExpiresAt
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Expires At
+  - type: DateTime
+    id: a9a92d9b-8db2-494e-b84e-15bd6103704a
+    name: LastRenewedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Last Renewed At
+  - type: Long
+    id: 1506dde2-c032-4ac7-8a85-9f4d9dbbd48a
+    name: RenewalFailureCount
+    defaultLabel:
+      text: Renewal Failure Count
+  - type: String
+    id: 7b49c633-c33d-4209-a597-31a70d0a74ce
+    name: Resource
+    stringKind: Plain
+    defaultLabel:
+      text: Resource
+  - type: String
+    id: e6f15612-462d-4485-b0df-9aa11ff6b0c5
+    name: SubscriptionId
+    stringKind: Plain
+    defaultLabel:
+      text: Subscription Id
+  - type: String
+    id: a200e22f-2417-4cf7-9bab-f39bb78df151
+    name: UserEmail
+    stringKind: Plain
+    defaultLabel:
+      text: User Email
+references:
+  - type: DirectNullable
+    id: 5a1711f1-ee8e-40eb-bf01-6887407905c1
+    name: User
+    entity: AppUser
+    defaultLabel:
+      text: User
+  - type: Codebook
+    id: 249cd599-50f7-41d1-8975-524a46e3a259
+    name: Status
+    codebook: OutlookSubscriptionStatus
+    defaultCodebookEntry: ACTIVE
+    defaultLabel:
+      text: Status
+audit: {}

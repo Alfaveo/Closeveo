@@ -1,0 +1,61 @@
+id: 9997fb9e-2077-4986-a738-73cfef4e4596
+displayName:
+  text: Prompt Setting
+displayNamePlural:
+  text: Prompt Settings
+display: (item) => item.Name
+icon: Bullhorn
+createCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item.DefaultActivities, item.Product, item.Tenant)
+updateCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 5d75743a-bb8b-4b69-a17a-73eed32db98a
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 82b551f8-4614-41ae-b33d-fbe99134fd80
+    name: Prompt
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Prompt
+  - type: Bool
+    id: 5ac95017-687c-45de-8d61-c95076fb8655
+    name: Archived
+    defaultLabel:
+      text: Archived
+references:
+  - type: EntityAggregation
+    id: 04aa646f-b2e9-4d1f-b504-34988098388e
+    name: DefaultActivities
+    entity: DefaultActivity
+    defaultLabel:
+      text: Default Activities
+    complementary: InputPrompt
+  - type: Codebook
+    id: 0c278799-8603-42dd-83da-f9d401dcbbc6
+    name: DefaultPromptFor
+    codebook: DefaultPromptFor
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Default Prompt For
+  - type: DirectNullable
+    id: 2feb54b2-4f8a-4b97-bfa2-aba84c47ae7e
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: Direct
+    id: d1ee27e3-1ca9-4132-aeb2-f08b0b5f7de4
+    name: AIModel
+    entity: AIModel
+    defaultLabel:
+      text: AI Model
+  - type: Direct
+    id: 74bc3b34-5baa-4abe-8d82-5fa269e51fb4
+    name: Tenant
+    entity: Tenant
+audit: {}

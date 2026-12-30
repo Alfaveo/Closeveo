@@ -1,0 +1,131 @@
+translations:
+  - name: DocumentName
+    default: Document {0}
+  - name: SignedByCustomer
+    default: Signed by the customer {0}
+  - name: PdfFailed
+    default: The PDF could not be generated; details are in the log.
+  - name: PdfLocked
+    default: The document is signed or sent; its PDF stays as the customer has it.
+  - name: PdfNoPrice
+    default: The offer has no price yet. Add price items to the deal (or untick Optional on those that are part of the offer), then generate the PDF.
+  - name: PdfIssued
+    default: PDF {0} generated.
+  - name: PdfNewVersionConfirm
+    default: The document already has a PDF. Generate a new version?
+  - name: PdfNewVersion
+    default: New version of PDF {0} generated.
+  - name: BeingGeneratedLinkAppears
+    default: The document is being generated. When it is ready, the link for the customer appears here.
+  - name: FormatModelReads
+    default: "'{0}' is not a format the model reads."
+  - name: HasMbModelReadsFiles
+    default: "'{0}' has {1:0.0} MB - the model reads files of up to {2} MB."
+  - name: PublicLinkInvalid
+    default: This link is not valid or has expired
+  - name: PublicLinkAskNew
+    default: Please ask your contact person for a new link.
+  - name: AiEmpty
+    default: The AI returned empty output.
+  - name: AiBlocked
+    default: The AI returned GENERATION_BLOCKED instead of a document. The prompts are no longer supposed to block - try generating again; the previous offer was left unchanged.
+  - name: AiNotHtml
+    default: The AI did not return an HTML document.
+  - name: AiNoTemplate
+    default: The AI did not receive the offer template body. Check that the activity's product has an offer template filled in; the previous offer was left unchanged.
+  - name: AiTooShort
+    default: The output is suspiciously short ({0} chars versus the template's {1}).
+  - name: AiOwnDocument
+    default: The AI did not fill the template but wrote its own document ({0} of {1} marked template elements kept). The previous offer was left unchanged.
+  - name: NotReady
+    default: "The document is not ready for the customer yet: {0} field(s) are still unfilled ({1}). Edit them on the Document tab or run Regenerate with AI; the link for the customer appears here once no field is left unfilled."
+  - name: NoDocument
+    default: There is no document.
+  - name: StillUnfilled
+    default: The document still carries unfilled fields ({0}).
+  - name: TypeOffer
+    default: Offer
+  - name: TypeContract
+    default: Contract
+  - name: TypeOnePager
+    default: One-pager
+  - name: TypeWorkbook
+    default: Workbook
+  - name: ActionConfirm
+    default: Confirm
+  - name: ActionMarkSent
+    default: Mark as sent
+  - name: ActionReopen
+    default: Back to draft
+  - name: ActionMarkSigned
+    default: Mark as signed
+  - name: ActionCancel
+    default: Cancel document
+  - name: BodyLocked
+    default: The document is confirmed for the customer, so its content is locked. Take it back to a draft first.
+  - name: FillFailed
+    default: The document could not be filled. {0}
+  - name: FillNotSaved
+    default: The written document could not be saved.
+  - name: FillQueued
+    default: The document is being prepared (since {0}). It can be confirmed once it is done.
+  - name: FillWillRetry
+    default: "The document could not be filled: {0} The next attempt runs after {1}; editing the document by hand stops it."
+  - name: TemplateHasNoBody
+    default: The document template {0} has no content.
+  - name: NoTemplateToFill
+    default: The document has no template to be filled from.
+  - name: BriefFromActivity
+    default: Material from the activity "{0}"
+  - name: BriefInstructions
+    default: The sales rep's instructions for this document
+  - name: FilledFromTemplateOnly
+    default: There was nothing to write the document from, so it is only the template with the data of the deal.
+  - name: AiDroppedPrices
+    default: the AI removed the price block
+  - name: ConfirmStillFilling
+    default: The document is still being filled.
+  - name: ConfirmEmpty
+    default: The document is empty.
+  - name: ConfirmNoPrice
+    default: The document has a price section and the deal offers no price. Add price items to the deal, or untick Optional on those that are part of the offer.
+  - name: ConfirmHint
+    default: This is a draft, only your company sees it. Confirm it to make the link for the customer work.
+  - name: EmailWaitsForConfirmation
+    default: The document in this e-mail is still a draft. Confirm the document first, then the e-mail can be sent.
+  - name: EmailLinkWithoutDocument
+    default: The e-mail links a document, but the deal has no confirmed one to link. Create and confirm the document, or remove the link from the text.
+  - name: WorkDocument
+    default: document
+  - name: RegenerateInfo
+    default: The document is written again from its brief and the data of the deal. A confirmed document has to go back to a draft first.
+  - name: Regenerating
+    default: The document is being written again.
+  - name: RegenerateConfirm
+    default: The AI writes the document again and replaces its current content. Continue?
+  - name: EmailSubject
+    default: Document {0}
+  - name: EmailText
+    default: "Please find the document {0} here:"
+  - name: EmailName
+    default: Send document {0}
+  - name: PublicTitle
+    default: Document
+  - name: ChangedMeanwhile
+    default: the document was changed while the AI was answering
+  - name: StepIsDocumentStep
+    default: A document is no longer made by a step. A rule of an activity creates it directly (Next documents on the rule) and how it is filled is set on its template. This step stays only for the history of the activities it made.
+  - name: LintLiveDocumentStep
+    default: "'{0}': a live document step - a rule creates the document directly now (Next documents). The step hands its settings and rules to the template '{1}' and is archived at the next start of the application or after a settings import."
+  - name: LintDocumentStepNoTemplate
+    default: "'{0}': a document step without a document template - it creates nothing and cannot be converted. Archive it and list the document on the rule (Next documents)."
+  - name: LintRuleArchivedDocument
+    default: Rule '{0}' [{1}] creates the document of an ARCHIVED template '{2}' - the document will never be created.
+  - name: SectionOfOffer
+    default: section of an offer
+  - name: LintRuleSectionDocument
+    default: Rule '{0}' [{1}] creates the document of the template '{2}', which is a section of an offer - the offer of the deal's main product takes a section in by itself; as a document of its own it has no header, signature or footer. Remove it from the rule.
+  - name: LintDocumentSiblingNext
+    default: Rule '{0}' [NEXT] creates the document '{1}' of the sibling edition '{2}' - it is created only when the activity is qualified to that edition before NEXT. Intended for a screening; otherwise list a template without a product or of '{3}'.
+  - name: LintDocumentSiblingDropped
+    default: Rule '{0}' [{1}] creates the document '{2}' of the sibling edition '{3}' - it is dropped whenever the deal stays on '{4}', i.e. on every normal close. List a template without a product or of '{4}'.

@@ -1,0 +1,76 @@
+title:
+  text: Activity email create reply
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = model.Entity;
+
+      try
+      {
+          AppUser appUser = db.AppUserSet.FirstOrDefault(u => u.Account == ctx.User)!;
+
+          if (appUser == null)
+              return new CommandResult(false, App.Translations.Activities.NoProfileToReply);
+
+          string originalSubject = activity.EmailSubject ?? "";
+          string emailSubject = originalSubject.StartsWith("Re:", StringComparison.OrdinalIgnoreCase) ? originalSubject : $"Re: {originalSubject}";
+          string emailReferences = string.IsNullOrWhiteSpace(activity.EmailReferences)
+              ? activity.EmailMessageId
+              : activity.EmailReferences + (string.IsNullOrWhiteSpace(activity.EmailMessageId) ? "" : $" {activity.EmailMessageId}");
+
+          var replyBox = MailboxUtils.ReplyMailbox(db, appUser, activity);
+          var signature = !string.IsNullOrWhiteSpace(replyBox?.Signature) ? replyBox.Signature : appUser.EmailSignature;
+
+          var newEmailActivity = db.ActivitySet.Add(new Activity
+          {
+              Name = activity.Name,
+              AssignedTo = appUser,
+              Type = ActivityType.OutgoingEmail,
+              Contact = activity.Contact,
+              Deal = activity.Deal,
+              DefaultActivity = activity.DefaultActivity,
+
+              ActivityState = ActivityState.NEW,
+              EmailProvider = activity.EmailProvider,
+              EmailThreadId = activity.EmailThreadId,
+              EmailMessageId = "",
+
+              EmailSentAt = null,
+              EmailQueued = false,
+
+              EmailFromName = "",
+              Mailbox = replyBox,
+              EmailFromEmail = replyBox?.Email ?? "",
+              EmailToEmail = (replyBox != null && activity.EmailFromEmail == replyBox.Email) ? "" : activity.EmailFromEmail,
+              EmailCcEmails = activity.EmailCcEmails,
+
+              Description =
+                  (
+                      !string.IsNullOrWhiteSpace(signature)
+                          ? "<br>" + signature
+                          : ""
+                  )
+                  + activity.EmailBodyHeader
+                  + activity.Description,
+              EmailSubject = emailSubject,
+
+              EmailReferences = emailReferences,
+              EmailInReplyTo = activity.EmailMessageId,
+          });
+          db.SaveChanges();
+          return new RedirectResult(App.Urls.Pages.Activity_detail.Generate(newEmailActivity), RedirectResult.Target.SameTab);
+      }
+      catch (Exception ex)
+      {
+          App.Log.Error($"Create email activity reply: {ex}");
+          return new CommandResult(false, Texts.Format(App.Translations.Activities.ReplyFailed, ex.Message));
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

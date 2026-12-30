@@ -1,0 +1,23 @@
+title:
+  text: Regenerate open activities
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, ScriptPersonalization.RegenerateActivitiesFromTemplate(db, model.Template, model.IncludeEdited));
+
+
+  }
+model:
+  attributes:
+    - type: Bool
+      name: IncludeEdited
+      defaultLabel:
+        text: Include Edited
+  references:
+    - type: DirectNullable
+      name: Template
+      entity: DefaultActivity
+      defaultLabel:
+        text: Template
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Template)

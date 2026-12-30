@@ -1,0 +1,23 @@
+entity: PriceTier
+entityPage: Create
+address: pricetier-create
+elements:
+  - type: PageHeader
+    title:
+      text: New price tier
+    subtitle: '(item, db, ctx) => item.Product != null ? item.Product.Name : ""'
+    visual:
+      type: Icon
+      icon: MoneyCircle
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: PriceTier detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: PriceTier
+        sharedView: PriceTier create view
+modalWindowSize: Small
+accessCondition: (item, db, ctx) => Access.CanManageConfig(ctx, db)

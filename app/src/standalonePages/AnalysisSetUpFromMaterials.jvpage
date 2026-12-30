@@ -1,0 +1,58 @@
+command: AnalysisSetUpFromMaterials
+elements:
+  - type: PageHeader
+    title:
+      text: Set up from the materials
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Set up
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        notificationBoxType: Simple
+        content:
+          text: |-
+            The AI sets up the sales process of a new company from the materials: it creates the product (process), transcribes the recordings, researches the company, writes the brief and proposes the steps, the templates and the price list. You review the proposal before you apply it.
+
+            1. Fill in the company you set the process up for (name, registration number, web).
+            2. Add the transcript or the recording of the first call, or a document and notes.
+            3. The reference configuration says what to start from; empty = the default starter set. The currency is the currency of the price list.
+            4. Click Set up. The process analysis opens: review the brief and the preview, then apply it.
+      - type: ColumnLayout
+        columns:
+          - - type: SectionHeader
+              title:
+                text: Company
+            - type: Field
+              property: CompanyName
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (model, db, ctx) => !String.IsNullOrWhiteSpace(model.CompanyName)
+            - type: Field
+              property: RegistrationNumber
+            - type: Field
+              property: Web
+          - - type: SectionHeader
+              title:
+                text: Settings
+            - type: Field
+              property: Reference
+              tooltip:
+                text: The configuration to start from.
+              options: (model, db, ctx) => AnalysisAutopilot.ReferenceRoots(db.ProductSet, db, ctx)
+            - type: Field
+              property: Currency
+            - type: Field
+              property: File
+      - type: Field
+        property: Transcript
+        defaultRows: 8
+      - type: Field
+        property: Notes
+        defaultRows: 3
+modalWindowSize: Large

@@ -1,0 +1,27 @@
+entity: AIModel
+entityPage: Detail
+address: aimodels-detail
+elements:
+  - type: PageHeader
+    title: (aIModel, db, ctx) => aIModel.Name
+    subtitle: (aIModel, db, ctx) => SettingsUi.AiModelSubtitle(aIModel)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        icon: ArrowLeft
+        visible: (aIModel, db, ctx) => TenantAdmin.CanOpenSettings(db, ctx)
+        label:
+          text: Settings
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: AIModel
+        sharedView: AIModel view
+accessCondition: (item, db, ctx) => Scope.CanEditShared(db, ctx)
+modalWindowSize: Medium

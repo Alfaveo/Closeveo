@@ -1,0 +1,305 @@
+translations:
+  - name: DealNotLoaded
+    default: The deal could not be loaded, the export did not run.
+  - name: NoDealsMatch
+    default: No deals match the selected filters.
+  - name: ProductNotLoaded
+    default: The product could not be loaded, the export did not run.
+  - name: ChooseDealExport
+    default: Choose a YAML export of deals.
+  - name: FileOver10MB
+    default: The file is larger than 10 MB.
+  - name: DryRunNothingSaved
+    default: "Dry run, nothing saved:"
+  - name: ImportFinished
+    default: "Import finished:"
+  - name: ImportNotDone
+    default: "Import not done: {0}"
+  - name: NoYamlSelected
+    default: No YAML file was selected, nothing was imported.
+  - name: NoJsonSelected
+    default: No JSON file was selected, nothing was imported.
+  - name: InvalidJson
+    default: "The file is not valid JSON, nothing was imported: {0}"
+  - name: NoCompaniesInFile
+    default: The file carries no companies, nothing was imported.
+  - name: ImportFailed
+    default: "The import failed: {0}"
+  - name: ChooseTenantImportIntoMode
+    default: Choose the tenant to import into - in mode SAAS a settings file is imported into one tenant. Nothing was imported.
+  - name: FileRefusedBeforeAnythingWritten
+    default: "The file was refused before anything was written: {0}"
+  - name: FileEmpty
+    default: the file is empty
+  - name: RecordWithoutKey
+    default: "{0}: a record without a key"
+  - name: ReferenceMissingKeyImportWould
+    default: '{0}: reference to a missing key "{1}" - the import would log it and leave the field empty'
+  - name: ModelModelNameMissing
+    default: "model {0}: the model name is missing"
+  - name: ModelBackupModelFileMust
+    default: 'model {0}: the backup model "{1}" is not in the file - it must already be on the instance, else the link stays empty'
+  - name: PromptEmptyText
+    default: "prompt {0}: empty text"
+  - name: PromptAimodelkeyMissingProviderModel
+    default: "prompt {0}: aiModelKey is missing. The provider and model live on the AI model and the prompt only points at it; without the key the prompt has no model."
+  - name: PromptContainsEmDashHouse
+    default: "prompt {0}: contains an em dash, the house rule forbids it"
+  - name: ProductOwnParent
+    default: "product {0}: is its own parent"
+  - name: ProductProductcssfilecontentProductExistsInstance
+    default: "product {0}: no productCSSFileContent - the product exists on the instance and keeps its current stylesheet"
+  - name: ProductEmptyProductcssfilecontentStylesheetInherited
+    default: "product {0}: empty productCSSFileContent - the stylesheet is not inherited from the parent, so the scripts and documents of this product render unstyled"
+  - name: ProductHasPriceListBut
+    default: "product {0}: has a price list but no document template - the prices have nowhere to show"
+  - name: ProductPriceTierHasItem
+    default: 'product {0}: price tier "{1}" has no item'
+  - name: PriceItemTypeZeroPrice
+    default: "price item {0}: type {1} with a zero price"
+  - name: PriceItemDescriptionCardOffer
+    default: "price item {0}: no description, the card in the offer is a name and a number only"
+  - name: ProductDealsummarypromptkeyDealDescriptionComes
+    default: "product {0}: no dealSummaryPromptKey - the deal description comes from the built-in fallback"
+  - name: TemplateEmptyBody
+    default: "template {0}: empty body"
+  - name: TemplateMissingPricesRenderedDeal
+    default: "template {0}: {1} is missing - the prices are not rendered from the deal items and the document keeps what is hard-coded in the HTML"
+  - name: TemplateCustomerSignatureBlock
+    default: "template {0}: no customer signature block"
+  - name: TemplateCompanyLogo
+    default: "template {0}: no company logo"
+  - name: TemplateFooterCompanyIdentity
+    default: "template {0}: no footer with the company identity"
+  - name: TemplateSectionWithoutProduct
+    default: "template {0}: a section of an offer without a product - no offer ever takes it in; set the product the section describes"
+  - name: ActivityStepKeyNotPlain
+    default: 'activity {0}: the step key "{1}" will be stored as "{2}" (lower case, no accents, letters and digits joined by a hyphen)'
+  - name: ActivityStepKeyWithoutLetter
+    default: 'activity {0}: the step key "{1}" has no letter or digit - the step would get the key made of its name; write a key or leave the step key out'
+  - name: ActivityRuleDefaultactivitykeyHasKey
+    default: 'activity {0}: rule[{1}].defaultActivityKey is "{2}", it has to be the key of this same activity - it is the owner of the rule, not the target. Otherwise the rule detaches from the activity and vanishes in the UI'
+  - name: ActivityNextLeadsNowhereRep
+    default: "activity {0}: NEXT leads nowhere, the rep gets no next step after the evaluation"
+  - name: ActivityOperationRetiredSepCall
+    default: "activity {0}: operation {1} was retired - the call writes the transcript and summary itself and takes the prompt by role (TRANSCRIPT / SUMMARY). Remove the step, keep the prompt with defaultPromptFor."
+  - name: ActivityOperationPostCallChain
+    default: "activity {0}: operation {1} is a post-call chain step that already exists on a running instance as a shared record, so a second one would run beside it. When the import targets an EMPTY instance, carry it and set `tenant.standalone: true`"
+  - name: ActivityDocumentFillMustType
+    default: "activity {0}: DOCUMENT_FILL must be of type Document, not {1} (the lint after the import checks it too)"
+  - name: ActivityDocumentFillWithoutPinned
+    default: "activity {0}: DOCUMENT_FILL without a pinned template - the template is the second input of the step, without it there is nothing to fill"
+  - name: ActivityOperationNeedsOutputPrompt
+    default: "activity {0}: operation {1} needs an output prompt, else it has nothing to write with"
+  - name: ActivityHasStepInputBut
+    default: "activity {0}: has the step input {1} but no operation - nothing runs"
+  - name: ActivityPinnedTemplateWithoutOperation
+    default: "activity {0}: a pinned template without the operation DOCUMENT_FILL is not used"
+  - name: ActivityEMailWithoutSubject
+    default: "activity {0}: e-mail without a subject"
+  - name: ActivityStateAiSetApplication
+    default: "activity {0}: the state AI is set by the application while the AI prepares a new activity - a template starting in AI starts in NEW"
+  - name: ActivityStateSendMakesSense
+    default: 'activity {0}: the state SEND makes sense for OutgoingEmail only (it means "send automatically")'
+  - name: ActivityWithoutNoresponseRuleRep
+    default: "activity {0}: {1} without a NORESPONSE rule - the rep has nothing to pick when the customer goes quiet"
+  - name: ActivityWithoutLostRuleLoss
+    default: "activity {0}: {1} without a LOST rule - a loss cannot be recorded"
+  - name: ActivityScriptContainsEmDash
+    default: "activity {0}: the script contains an em dash"
+  - name: InquirySourceWithoutActivity
+    default: "leadSetting {0}: without an activity, a new inquiry from this source creates nothing"
+  - name: ActivityRuleEntryPointLeads
+    default: "activity {0}: no rule and no entry point leads to it - it is unreachable in the process"
+  - name: StandaloneImportWithoutGlobalPrompt
+    default: "standalone import without a global prompt in the role {0}: {1}"
+  - name: StandaloneImportWithoutStepPropagate
+    default: "standalone import without the step PROPAGATE_DEAL_DESCRIPTION: an empty instance has no such step, so the deal description is never rewritten"
+  - name: StepDealDescriptionMustImplicit
+    default: step {0} (deal description) must be implicit after the call and the meeting with the input PREVIOUS_OUTPUT
+  - name: DemoNoInputPrompt
+    default: "demo: no activity has an input prompt - it cannot be shown that the next script is personalised by what was said last time"
+  - name: DemoNoAssessment
+    default: "demo: no AI_ASSESSMENT step - the rep's assessment after a call cannot be shown"
+  - name: DemoNoFill
+    default: "demo: no rule creates a document - the offer generation cannot be shown"
+  - name: DemoNoDealSummary
+    default: "demo: no product has a dealSummaryPromptKey - the deal summary runs on the built-in fallback"
+  - name: DemoNoOffer
+    default: "demo: no template of type Offer - nothing to fill or sign"
+  - name: DemoNoEmail
+    default: "demo: no activity of type OutgoingEmail - working with e-mail cannot be shown"
+  - name: DemoNoSend
+    default: "demo: no activity with the state SEND - an automatically sent e-mail cannot be shown"
+  - name: DemoNoWidget
+    default: "demo: no script has an interactive block - the rep has nowhere to write numbers during the call and CaptureWidgetValues sends no data to ApiPayload"
+  - name: DemoNoWin
+    default: "demo: no rule leads to 7WON - the process has no win"
+  - name: DemoNoLoss
+    default: "demo: no rule leads to 9LOST - the process has no loss"
+  - name: DemoNoPriceList
+    default: "demo: no product has a price list"
+  - name: DemoNoInquirySource
+    default: "demo: no leadSetting - there is no source an inquiry enters the process from"
+  - name: DemoNoDealSetting
+    default: "demo: no dealSetting - a demo/trial/offer cannot be started by hand on a deal, only by the rules from the start"
+  - name: ValErrors
+    default: "{0} error(s):"
+  - name: ValWarnings
+    default: "{0} warning(s):"
+  - name: ValMore
+    default: ... and {0} more
+  - name: ValAndMore
+    default: and {0} more
+  - name: ValNoFindings
+    default: no findings
+  - name: ValKeyTwice
+    default: '{0}: key "{1}" is in the file twice'
+  - name: ValInvalidCode
+    default: '{0}: "{1}" is not a valid code ({2})'
+  - name: ValModelNotGateway
+    default: 'model {0}: "{1}" is not a name for the AI gateway - the provider belongs in it, e.g. gemini/{1} or anthropic/{1}'
+  - name: ValPromptsExternalModels
+    default: "prompts point at {0} model(s) that are not in the file: {1}. The import looks the models up in the file only, so the prompt stays without a model and its save fails. Add the models to aiModels with their `id` from the export of the target instance."
+  - name: ValBandWithoutRange
+    default: "price item {0}: type BAND without from/to renders as one price"
+  - name: ValUnknownDocumentType
+    default: 'template {0}: type "{1}" does not exist on the instance yet. DocumentType is matched by name and the import CREATES it; known types: {2}'
+  - name: ValUnfilledPlaceholders
+    default: "template {0}: unfilled placeholders remain {1} - the customer will see them in the fixed text"
+  - name: ValTemplateMarkers
+    default: "template {0}: unsubstituted markers remain {1}"
+  - name: ValTwoRules
+    default: "activity {0}: two rules for the state {1}"
+  - name: ValOperationInput
+    default: "activity {0}: operation {1} cannot take the input {2} - the engine refuses it as a configuration error (StepRunner.ConfigurationError). Allowed: {3}"
+  - name: ValActivityMarkers
+    default: "activity {0}: unsubstituted markers remain in the text {1}"
+  - name: ValBuiltInTranscript
+    default: the transcription runs on the built-in prompt
+  - name: ValBuiltInSummary
+    default: the call summary runs on the built-in prompt
+  - name: ValVerbatimTokens
+    default: "activity {0}: template {1} uses {2} but prompt {3} does not list them as verbatim tokens - the model may fill or delete them and the document loses its logo or signature block for good"
+  - name: ValNoBrandOverride
+    default: "product {0}: the stylesheet has no override of the brand colours, the template's default blue {1} stays - take the colours from the company's web and fill brand.colors in tenant.yaml"
+  - name: ValDefaultBrand
+    default: "product {0}: the brand colours are still the template's default blue {1} - take them from the company's web, else the offer and the scripts look like somebody else's draft"
+  - name: ValBrandPartial
+    default: "product {0}: --brand overridden but not --{1} - the document will have mismatched colours"
+  - name: ImpFileEmpty
+    default: The file is empty, nothing was imported.
+  - name: ImpNotYaml
+    default: "The file is not valid YAML, nothing was imported: {0}"
+  - name: ImpDealExport
+    default: This is a DEAL export (it starts with `deals:`), not a settings file - upload it in Import Deals. Nothing was imported.
+  - name: ImpNoSettings
+    default: The file carries no settings at all (no products, prompts, activities or templates). It is probably the wrong file or a source manifest instead of the built import. Nothing was imported.
+  - name: ImpTenantsLeftOut
+    default: tenants ({0}) and erpTargets ({1}) are set up by the operator - left out
+  - name: ImpNewerFormat
+    default: The file has settings format {0}, this application reads format {1} at most. Update the application first; nothing was imported.
+  - name: ImpDryRun
+    default: "Dry run: the file is valid, nothing was written."
+  - name: ImpFinished
+    default: "Import finished: {0}."
+  - name: ImpFinishedFailed
+    default: Import finished with {0} failed records ({1}) - see the log for the reason of each one.
+  - name: ImpValidator
+    default: "Validator: {0}"
+  - name: ImpTenantsTargets
+    default: "Tenants and ERP targets: {0}"
+  - name: ImpNotImported
+    default: "Not imported: {0}."
+  - name: MigratedCustomer
+    default: Existing customer migrated from the old system ({0}). The active services are the deal's price lines.
+  - name: Dimp1
+    default: Select a non-empty YAML file up to 10 MB.
+  - name: Dimp2
+    default: Expected a single YAML document with a deals array.
+  - name: Dimp3
+    default: "Invalid YAML deal export: {0}"
+  - name: Dimp4
+    default: The file must contain 1 to 100 deals in the deals array.
+  - name: Dimp5
+    default: Every deal needs dealNumber, name, company and product.
+  - name: Dimp6
+    default: "Duplicate deal number: {0}."
+  - name: Dimp7
+    default: "{0}: unknown stage {1}."
+  - name: Dimp8
+    default: "{0}: too many activities, documents or items."
+  - name: Dimp9
+    default: "{0}: an activity needs a name and a valid type/state."
+  - name: Dimp10
+    default: "{0}/{1}: unknown stage at creation."
+  - name: Dimp11
+    default: "{0}/{1}: the end is before the start."
+  - name: Dimp12
+    default: "{0}/{1}: invalid visibility."
+  - name: Dimp13
+    default: "{0}/{1}: invalid evidence kind."
+  - name: Dimp14
+    default: "{0}: duplicate activity key."
+  - name: Dimp15
+    default: "{0}: cycle of previous activities."
+  - name: Dimp16
+    default: "{0}/{1}: previous activity is missing."
+  - name: Dimp17
+    default: "{0}: invalid price item."
+  - name: Dimp18
+    default: "{0}: empty document."
+  - name: Dimp19
+    default: "{0}: duplicate document number {1}."
+  - name: Dimp20
+    default: "{0}: document refers to a missing or ambiguous activity {1}."
+  - name: Dimp21
+    default: "{0}/{1}: document {2} is missing."
+  - name: Dimp22
+    default: "Missing assignee: the signed-in user has no AppUser record and the owner from the file was not found."
+  - name: Dimp23
+    default: "{0}: appendToExisting needs exactly one existing deal with this number, found {1}."
+  - name: Dimp24
+    default: "{0}: every document appended to an existing deal needs its documentNumber."
+  - name: Dimp25
+    default: "{0}: document {1} already exists - was this file imported already? Nothing was imported."
+  - name: Dimp26
+    default: "{0}: file currency {1} does not match the product."
+  - name: Dimp27
+    default: "{0}: ambiguous or missing previous deal '{1}'."
+  - name: Dimp28
+    default: Cannot unambiguously find {0}. Fix the settings or the file first.
+  - name: DimpSummary
+    default: "Deals: {0}, appended to existing deals: {1}, activities: {2}, added evidence: {3}, documents: {4}, skipped existing deals: {5}."
+  - name: DimpUserNotFound
+    default: User '{0}' not found; assigned to {1}.
+  - name: DimpAppended
+    default: "Appended to existing deal {0} - {1}: {2} activities, {3} documents ({4}). The deal itself is not changed."
+  - name: DimpDeal
+    default: "Deal: {0} - {1}"
+  - name: DimpSnapshotNote
+    default: A state snapshot is loaded without running the workflow. The export contains no attachments, PDFs, signatures or external links; they are not restored.
+  - name: DimpOlderExport
+    default: "An older export has no activity keys or hierarchy: the original steps stay separate, transcripts are written to the call and the assessment is added as a step. A new export keeps the hierarchy."
+  - name: DimpEvidenceEra
+    default: "The export dates from the evidence-step era: no evidence steps are created, the transcript belongs to the call and is imported onto it."
+  - name: DimpNoTemplate
+    default: Activity template '{0}' does not exist on this instance; activity '{1}' is imported without rules.
+  - name: DimpDocumentStepsClosed
+    default: "Open document steps imported as closed: {0}. A document is made without an activity now; the document of such a step stays on the deal as the file has it."
+  - name: DimpImportedAssessment
+    default: Imported assessment
+  - name: DimpImportedDocument
+    default: Imported document
+  - name: DimpImportedText
+    default: Imported document text; without the original PDF and signature.
+  - name: CriterionNameMissing
+    default: "stage criterion {0}: name is missing"
+  - name: CriterionProductMissing
+    default: "stage criterion {0}: product is missing"
+  - name: CriterionStageNotOpen
+    default: "stage criterion {0}: stage '{1}' is not an open deal stage"
+  - name: CriterionKeyTwice
+    default: "stage criterion {0}: key '{1}' is used twice in one product and stage; only the first one counts"
+  - name: CriterionKeyWithoutLetter
+    default: "stage criterion {0}: key '{1}' contains no letter or digit"

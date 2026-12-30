@@ -1,0 +1,22 @@
+title:
+  text: Download inquiry import report
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      var job = model.Entity;
+      if (job == null || job.ReportCsv == null || !job.ReportCsv.HasAnyRevision())
+          return new CommandResult(false, App.Translations.Inquiries.ImportReportNotReady);
+
+      var revision = job.ReportCsv.GetLatestRevision()!;
+      var fileName = string.IsNullOrWhiteSpace(revision.FileName) ? "import-report.csv" : revision.FileName;
+      return new DocumentResult(fileName, revision.Content, App.Translations.Inquiries.ImportReportDownloaded, null);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: InquiryImportJob
+      defaultLabel:
+        text: Inquiry import job
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanView(db, ctx, model.Entity)

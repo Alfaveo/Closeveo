@@ -1,0 +1,50 @@
+entity: TenantMembership
+elements:
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: User
+              enabled: false
+              validators:
+                - message:
+                    text: A membership stays with its person; for another person deactivate it and add a member.
+                  severity: Error
+                  when: (membership, db, ctx) => TenantAdmin.KeepsUser(db, membership)
+                - message:
+                    text: The person already has a membership in this company.
+                  severity: Error
+                  when: (membership, db, ctx) => TenantAdmin.IsUnique(db, membership)
+                - message:
+                    text: A membership stays in its company.
+                  severity: Error
+                  when: (membership, db, ctx) => TenantAdmin.KeepsTenant(db, membership)
+          - - type: Field
+              property: Role
+              options: (membership, db, ctx) => TenantAdmin.GrantableRoles(db, ctx, membership.Tenant)
+              validators:
+                - message:
+                    text: The roles Owner and Admin are given and changed only by who administers the company (Owner only by an owner) or the operator.
+                  severity: Error
+                  when: (membership, db, ctx) => TenantAdmin.CanSaveMembership(db, ctx, membership)
+                - message:
+                    text: The company must have an active owner. First add a second owner, then demote or deactivate this one.
+                  severity: Error
+                  when: (membership, db, ctx) => TenantAdmin.KeepsAnOwner(db, membership, false)
+      - type: Field
+        property: Active
+        validators:
+          - message:
+              text: The company must have an active owner. First add a second owner, then demote or deactivate this one.
+            severity: Error
+            when: (membership, db, ctx) => TenantAdmin.KeepsAnOwner(db, membership, false)
+      - type: Field
+        property: Note
+      - type: PageView
+        visible: (membership, db, ctx) => Operator.Is(db, ctx)
+        elements:
+          - type: Field
+            property: Tenant
+            enabled: false
+            width: 50%

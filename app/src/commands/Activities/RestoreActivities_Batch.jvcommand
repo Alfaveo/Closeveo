@@ -1,0 +1,27 @@
+title:
+  text: Restore selected
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var restored = 0;
+      foreach (var activity in model.Selection.Query().ToList())
+      {
+          if (activity.ActivityState != ActivityState.CANCEL)
+              continue;
+          activity.ActivityState = ActivityState.NEW;
+          restored++;
+      }
+      if (restored > 0)
+          db.SaveChanges();
+      return new CommandResult(true, Texts.Format(App.Translations.Activities.RestoredCount, restored));
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      entity: Activity
+      defaultLabel:
+        text: Selection
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Selection)

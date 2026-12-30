@@ -1,0 +1,71 @@
+entity: PriceItem
+elements:
+  - type: Stack
+    elements:
+      - type: SectionHeader
+        title:
+          text: Item
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: Product
+              tooltip:
+                text: The product this row sells (a price list can hold rows of several products of the family). Empty = the product of the price list.
+              options: (priceItem, db, ctx) => Scope.Products(db.ProductSet, db, ctx).OrderBy(x => x.Name)
+            - type: Field
+              property: PriceItemType
+            - type: Field
+              property: From
+              label:
+                text: Price from
+              rightAddon: (priceItem, db, ctx) => ProductsUi.CurrencyAddon(priceItem)
+              visible: (priceItem, db, ctx) => priceItem.PriceItemType == PriceItemType.BAND
+            - type: Field
+              property: Recurring
+            - type: Field
+              property: BillingMonths
+              visible: (priceItem, db, ctx) => priceItem.Recurring
+              rightAddon: (priceItem, db, ctx) => FieldAddon.OfString(App.Translations.DokumentyUi.MonthsShort)
+              validators:
+                - message:
+                    text: Billing every 1, 3, 6 or 12 months (0 = monthly)
+                  severity: Error
+                  when: (priceItem, db, ctx) => priceItem.BillingMonths == 0 || priceItem.BillingMonths == 1 || priceItem.BillingMonths == 3 || priceItem.BillingMonths == 6 || priceItem.BillingMonths == 12
+            - type: Field
+              property: Order
+          - - type: Field
+              property: Price
+              rightAddon: (priceItem, db, ctx) => ProductsUi.CurrencyAddon(priceItem)
+            - type: Field
+              property: Unit
+            - type: Field
+              property: Count
+              visible: (priceItem, db, ctx) => priceItem.DeliveryKind != DeliveryKind.RATE
+            - type: Field
+              property: To
+              label:
+                text: Price to
+              rightAddon: (priceItem, db, ctx) => ProductsUi.CurrencyAddon(priceItem)
+              visible: (priceItem, db, ctx) => priceItem.PriceItemType == PriceItemType.BAND
+            - type: Field
+              property: Optional
+            - type: Field
+              property: OrderGroup
+      - type: Field
+        property: Description
+        defaultRows: 3
+      - type: ColumnLayout
+        visible: (priceItem, db, ctx) => ModulesUi.HasErp(db, ctx) || !string.IsNullOrEmpty(priceItem.ErpId) || (priceItem.DeliveryKind != null && priceItem.DeliveryKind != DeliveryKind.NONE)
+        columns:
+          - - type: Field
+              property: DeliveryKind
+              tooltip:
+                text: Project or support raise an application in Makej; Hourly rate = the agreed rate (the price is per unit, nothing is ordered).
+            - type: Field
+              property: ErpId
+          - - type: Field
+              property: ErpAsOffer
+            - type: Field
+              property: InvoiceOnCompletion

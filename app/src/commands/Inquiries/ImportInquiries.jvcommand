@@ -1,0 +1,89 @@
+title:
+  text: Import inquiries
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      DocumentResult ErrorReport(string message)
+      {
+          var errorRows = new[] { InquiryImportUtils.ErrorRow(message) };
+          return new DocumentResult("import-report.csv", InquiryImportUtils.BuildReportCsv(errorRows), message, null);
+      }
+
+      if (model.Document == null || !model.Document.HasAnyRevision())
+          return ErrorReport("No CSV file was selected.");
+
+      var setting = model.InquirySource;
+      if (setting == null)
+          return ErrorReport("No InquirySource was selected for the import batch.");
+
+      if (setting.DefaultUser == null)
+      {
+          return ErrorReport($"InquirySource '{setting.Name}' has no DefaultUser. Import stopped - the inquiries would have no owner.");
+      }
+
+      if (!InquiryUtils.EntryTemplatesOf(setting).Any())
+          return ErrorReport($"InquirySource '{setting.Name}' has no DefaultActivity. Import stopped - the inquiries would not get a qualification call.");
+
+      var revision = model.Document.GetLatestRevision()!;
+      var csvBytes = revision.Content;
+
+      List<Dictionary<string, string>> parsed;
+      try
+      {
+          parsed = InquiryImportUtils.ParseCsv(csvBytes);
+      }
+      catch (FormatException ex)
+      {
+          App.Log.Warning($"Inquiry import: invalid CSV - {ex.Message}");
+          return ErrorReport(ex.Message);
+      }
+
+      RedirectResult InBackground()
+      {
+          var job = InquiryImportJobRunner.Enqueue(db, ctx, setting, revision.FileName, csvBytes, parsed.Count);
+          return new RedirectResult(App.Urls.Pages.InquiryImportJob_detail.Generate(job), RedirectResult.Target.SameTab);
+      }
+
+      if (InquiryImportUtils.ShouldRunInBackground(parsed.Count, model.DryRun, model.RunInBackground))
+          return InBackground();
+
+      List<InquiryImportRow> rows = null!;
+      void Analyze() => rows = InquiryImportUtils.AnalyzeSlice(parsed, 0, parsed.Count, InquiryImportIdentityIndex.Load(db));
+      void ImportNow()
+      {
+          Analyze();
+          InquiryImportUtils.PlaceAsInquiries(db, setting, rows, UserUtils.CurrentAppUser(db, ctx.User));
+      }
+
+      if (model.DryRun)
+          Analyze();
+      else if (!InquiryImportJobRunner.TryRunAtOnce(setting.Tenant ?? TenantContext.Current(db, ctx), ImportNow))
+          return InBackground();
+
+      var report = InquiryImportUtils.BuildReportCsv(rows);
+      var summary = InquiryImportUtils.BuildSummary(rows, model.DryRun);
+      return new DocumentResult("import-report.csv", report, summary, null);
+  }
+model:
+  attributes:
+    - type: Document
+      name: Document
+      documentKind: General
+      defaultLabel:
+        text: Document
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: DryRun
+    - type: Bool
+      name: RunInBackground
+      defaultLabel:
+        text: Run in background
+  references:
+    - type: DirectNullable
+      name: InquirySource
+      entity: InquirySource
+      defaultLabel:
+        text: Inquiry source
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.InquirySource)

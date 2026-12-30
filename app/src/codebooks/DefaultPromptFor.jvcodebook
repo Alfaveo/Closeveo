@@ -1,0 +1,135 @@
+id: a4a3e036-4a50-46f9-954b-f3ffc09beec1
+displayName: Default Prompt For
+displayNamePlural: Default Prompt Fors
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 45131617-ce72-41a1-952c-d86502d856a8
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: fc8371ae-66df-4bde-bd03-f28aa5a2b031
+    code: DESCRIPTION
+    Name:
+      text: Activity Description
+  - id: 44c9ce4e-d973-49d7-91d1-09639f933b6d
+    code: TRANSCRIPT
+    Name:
+      text: Audio Transcript
+  - id: 7166d7b6-6c24-4b9f-9470-06dcddffe871
+    code: SUMMARY
+    Name:
+      text: Activity Summary
+  - id: 43ab44d2-81c2-4bfb-9fa1-1925c442937d
+    code: DEAL
+    Name:
+      text: Deal Summary
+  - id: 2523133b-042b-4d42-a7d6-77e3ee3d31f5
+    code: WIDGET_BACKFILL
+    Name:
+      text: "System: Call script values"
+  - id: 8ca5f122-25f5-43d0-80a6-a42ac6811383
+    code: ASSESSMENT
+    Name:
+      text: Assessment
+  - id: b43d9f51-e486-418b-862d-0c66c53101b5
+    code: NEXT_MEETING_DATE
+    Name:
+      text: "System: Next meeting date"
+  - id: 928e3ef8-28f5-4f64-bdb5-2d1ca5650a6d
+    code: EMAILOUT
+    Name:
+      text: Outgoing Email
+  - id: d597661b-bfcc-49a9-9a9c-e1fdc706178b
+    code: NONE
+    Name:
+      text: None
+  - id: 6d094019-1cac-4260-b06e-194643659eeb
+    code: LEAD_IDENTITY
+    Name:
+      text: "System: Inquiry identity"
+  - id: fc0e021c-fd28-401d-ae85-fcd97b6b1d30
+    code: ACTIVITY_CHAT
+    Name:
+      text: Activity Chat
+  - id: b71e4a66-052f-45c2-add8-ac0ee9c3d946
+    code: DOCUMENT_CHAT
+    Name:
+      text: Document Chat
+  - id: b20eeda1-1865-4758-bc06-0c3bdb0f36c8
+    code: NAME_SPELLING
+    Name:
+      text: Name spelling
+  - id: b1489591-7d09-40dd-8842-5f3091da6509
+    code: TRANSCRIPT_SPEAKERS
+    Name:
+      text: Transcript speakers
+  - id: 086158be-54b0-4ead-9104-8b8e5a0d3ee8
+    code: TRANSCRIPT_SPELLING
+    Name:
+      text: Transcript spelling
+  - id: 897bf5e3-cc26-45b0-9dd2-9aaec098cf83
+    code: TRANSCRIPT_VOICES
+    Name:
+      text: Transcript voices
+  - id: 1ffecece-a9e0-4728-9c8e-a5721a197bf3
+    code: NOTES_EVIDENCE
+    Name:
+      text: Notes evidence
+  - id: 5da88c0e-5daf-4071-bb7f-37b77288b59b
+    code: OUTCOME_MEANINGS
+    Name:
+      text: Outcome meanings
+  - id: c51a2718-2f70-483b-944f-f49680d51738
+    code: MAIL_TRIAGE
+    Name:
+      text: Mail triage
+  - id: d7861795-c1dc-4bb7-bbbd-6faccfb5993c
+    code: CALENDAR_INVITE
+    Name:
+      text: Calendar invite
+  - id: f9f606ca-3e40-4d7a-8af3-0126ce297ab7
+    code: RESEARCH
+    Name:
+      text: Company research
+  - id: 42fc05f4-fd73-4886-9662-e1644b00ca26
+    code: PRODUCT_CHAT
+    Name:
+      text: Product chat
+  - id: 7758e35b-1787-4bea-99bd-c201089cab71
+    code: ANALYSIS_QUESTIONS
+    Name:
+      text: Analysis questions
+  - id: 852f5298-171d-42e2-990f-0c08eaef0d49
+    code: ANALYSIS_BRIEF
+    Name:
+      text: Analysis brief
+  - id: 3599fe60-34fd-48fa-8ba8-b0d88fe649d0
+    code: GEN_PROCESS
+    Name:
+      text: "Generator: process"
+  - id: 0cd03be8-70a1-45fc-a373-46a5b5f21ffc
+    code: GEN_CONTENT
+    Name:
+      text: "Generator: content"
+  - id: df990c14-14a6-41c9-9d88-0931c867c5e9
+    code: DOCUMENT_READ
+    Name:
+      text: Document reading
+  - id: 16557bf3-3d8d-4ec4-8027-18440685512a
+    code: DAY_SUMMARY
+    Name:
+      text: AI summary of the day (My day)
+  - id: a9b8cae0-fb0f-479f-a0b6-c69d45e4efea
+    code: DEAL_CHOICE
+    Name:
+      text: "System: deal of an inbound message"
+  - id: 8338b463-743a-4156-90d0-284bf90f04b1
+    code: LEAD_TRIAGE
+    Name:
+      text: Inquiry triage
+  - id: 19721b10-19ae-43d6-82b4-ac1df79b9e1b
+    code: STAGE_CRITERIA
+    Name:
+      text: Stage criteria

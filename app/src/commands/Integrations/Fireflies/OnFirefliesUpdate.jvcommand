@@ -1,0 +1,38 @@
+title:
+  text: On fireflies update
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var appUser = model.Entity;
+
+      var tenantToken = appUser.FirefliesToken;
+      appUser.FirefliesLastCheck = DateTime.Now;
+
+      FirefliesUtils.ForgetTokenCheck(tenantToken);
+      if (!string.IsNullOrEmpty(tenantToken) && appUser.FirefliesEnabled)
+      {
+          var api = new FirefliesApi();
+          try
+          {
+              var user = api.Execute<FirefliesDto.UserInfo.UserResponse>(tenantToken, FirefliesQueries.GetUser);
+              App.Log.Debug($"Fireflies token update: {user?.User?.Name} ({user?.User?.Email}) ({user?.User?.UserId})");
+              appUser.FirefliesUserId = user?.User?.UserId ?? "";
+          }
+          catch (Exception ex)
+          {
+
+              App.Log.Warning($"OnFirefliesUpdate: Fireflies rejected the token of '{appUser.Name}' — {ex.Message}");
+              appUser.FirefliesUserId = "";
+          }
+      }
+      else
+      {
+          appUser.FirefliesUserId = "";
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: AppUser

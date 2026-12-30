@@ -1,0 +1,21 @@
+id: ded63b02-d172-4278-94c7-93ef9c6dbd50
+displayName: Criterion status
+displayNamePlural: Criterion statuses
+display: (item) => item.Name
+attributes:
+  - id: 4049fc0a-d0b5-45ea-ae7c-4e8f4db36d26
+    type: String
+    name: Name
+entries:
+  - id: 69000b25-0d7f-492e-9ddf-b0147733798c
+    code: MISSING
+    Name:
+      text: Missing
+  - id: 423c7c57-a177-40c4-9d91-c95779eb34ca
+    code: PARTIAL
+    Name:
+      text: Partial
+  - id: b5268e90-aa2a-4f8f-ad56-25d028afbf70
+    code: EVIDENCED
+    Name:
+      text: Evidenced

@@ -1,0 +1,31 @@
+id: d40cc1c5-42d3-43b5-921f-4b6168d7aa53
+displayName: Price Item Type
+displayNamePlural: Price Item Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 6772eab6-17f6-49b6-b59a-99f98bf4d0aa
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: acf93dd1-e915-4153-b239-dc8961cacc33
+    code: FIXED
+    Name:
+      text: Fixed Price
+  - id: 93f49a69-43f5-49a3-b9dd-b29fcc7ade7a
+    code: BAND
+    Name:
+      text: Price From-To
+  - id: 67a64f5c-ebe3-45ce-a29f-6802db196ced
+    code: FROM
+    Name:
+      text: Price Starts At
+  - id: bbec4f3d-7431-4061-a7dd-7feb57be9cbb
+    code: UNIT
+    Name:
+      text: Unit Price
+  - id: 0d8bca68-ac6c-4a7d-847f-5971d7769aaa
+    code: CUSTOM
+    Name:
+      text: Custom Price

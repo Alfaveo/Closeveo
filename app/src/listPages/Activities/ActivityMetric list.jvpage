@@ -1,0 +1,62 @@
+address: activitymetric-list
+elements:
+  - type: PageHeader
+    title:
+      text: Activity Metrics
+  - type: DataGrid
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    pageSize: 15
+    dataSource: (_, db, ctx) => Scope.ActivityMetrics(db.ActivityMetricSet, db, ctx)
+    entity: ActivityMetric
+    columns:
+      - type: Entity
+        name: ActivityMetric
+        label:
+          text: Activity Metric
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: ActivityMetric detail
+      - type: Entity
+        name: Activity
+        label:
+          text: Activity
+        value: (activityMetric, model, db, ctx) => activityMetric.Activity
+        display: (activityMetric, model, db, ctx) => activityMetric.Activity.Name
+        detailPage: Activity detail
+      - type: Text
+        name: CapturedAt
+        label:
+          text: CapturedAt
+        value: '(activityMetric, model, db, ctx) => activityMetric.CapturedAt.HasValue ? activityMetric.CapturedAt.Value.ToShortDateString()+ " " + activityMetric.CapturedAt.Value.ToShortTimeString() : ""'
+        customSort: (activityMetric, model, db, ctx) => activityMetric.CapturedAt
+      - type: Text
+        name: Code
+        label:
+          text: Code
+        value: (activityMetric, model, db, ctx) => activityMetric.Code
+      - type: Text
+        name: Name
+        label:
+          text: Name
+        value: (activityMetric, model, db, ctx) => activityMetric.Name
+      - type: Text
+        name: Source
+        label:
+          text: Source
+        value: (activityMetric, model, db, ctx) => activityMetric.Source
+      - type: Text
+        name: Value
+        label:
+          text: Value
+        value: (activityMetric, model, db, ctx) => activityMetric.Value
+    filtersView:
+      elements:
+        - type: Stack
+    density: Comfortable
+    editMode: FocusToEdit
+    pageModel: true
+    fullPage: true
+modalWindowSize: Small

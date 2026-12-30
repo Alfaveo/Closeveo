@@ -1,0 +1,6 @@
+entity: Deal
+elements:
+  - type: Field
+    property: Description
+    htmlStylesheets: (deal, db, ctx) => HtmlUtils.ProductCssForDeal(deal)
+    height: 305px

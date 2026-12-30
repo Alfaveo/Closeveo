@@ -1,0 +1,23 @@
+title:
+  text: Write the summary of the day
+mode: AsyncRead
+executeCondition: (model, db, ctx) => ctx.User.Id == App.Security.TechnicalUsers.System.Id
+code: |-
+  (model, db, ctx) =>
+  {
+
+      DaySummary.WriteInBackground(model.User, model.Language);
+  }
+model:
+  attributes:
+    - type: String
+      name: Language
+      stringKind: Plain
+      defaultLabel:
+        text: Language
+  references:
+    - type: Direct
+      name: User
+      entity: AppUser
+      defaultLabel:
+        text: User

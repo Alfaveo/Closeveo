@@ -1,0 +1,12 @@
+title:
+  text: Reject proposal
+resultType: Any
+code: (model, db, ctx) => ConfigProposalUtils.Reject(db, model.Entity, ConfigProposalUtils.UserOf(db, ctx))
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: ConfigProposal
+      defaultLabel:
+        text: Entity
+executeCondition: (model, db, ctx) => Access.CanManageConfig(ctx, db) && Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Entity)

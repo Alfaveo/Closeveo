@@ -1,0 +1,60 @@
+entity: AiUsage
+entityPage: Detail
+address: aiusage-detail
+elements:
+  - type: PageHeader
+    title: (aiUsage, db, ctx) => SettingsUi.AiUsageTitle(aiUsage)
+    subtitle: (aiUsage, db, ctx) => SettingsUi.AiUsageSubtitle(aiUsage)
+    startActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: AiUsage list
+        label:
+          text: List
+  - type: PageContent
+    elements:
+      - type: PageView
+        enabled: false
+        elements:
+          - type: Stack
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Provider
+                    - type: Field
+                      property: Model
+                    - type: Field
+                      property: Source
+                    - type: Field
+                      property: ActivityType
+                  - - type: Field
+                      property: InputTokens
+                    - type: Field
+                      property: OutputTokens
+                    - type: Field
+                      property: ReasoningTokens
+                    - type: Field
+                      property: DurationMs
+                      rightAddon: ms
+                    - type: Field
+                      property: CostUsd
+                      rightAddon: USD
+              - type: SectionHeader
+                title:
+                  text: Related records
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Deal
+                    - type: Field
+                      property: Activity
+                  - - type: Field
+                      property: DefaultActivity
+                    - type: Field
+                      property: Product
+                    - type: Field
+                      property: AppUser
+accessCondition: (item, db, ctx) => Operator.Is(db, ctx) || (Scope.CanView(db, ctx, item) && Access.Can(ctx, db, Permission.UsageView))
+modalWindowSize: Medium

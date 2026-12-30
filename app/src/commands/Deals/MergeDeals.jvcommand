@@ -1,0 +1,32 @@
+title:
+  text: Merge deals
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model?.Deal == null || model.OtherDeal == null || model.Deal.Id == model.OtherDeal.Id)
+          throw new BusinessException(App.Translations.Deals.MergeRequiresTwoOpenDeals);
+      if (!DealSplitMerge.ResolveMergeDirection(model.Deal, model.OtherDeal, model.LeadingDeal, out var source, out var target))
+          throw new BusinessException(App.Translations.Deals.MergeInvalidTarget);
+      var actor = UserUtils.CurrentAppUser(db, ctx.User);
+      var result = DealSplitMerge.MergeDeals(db, source, target, actor);
+      return new RedirectResult(App.Urls.Pages.Deal_detail.Generate(result.TargetDeal.Id), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: Deal
+      entity: Deal
+      defaultLabel:
+        text: Current deal
+    - type: DirectNullable
+      name: OtherDeal
+      entity: Deal
+      defaultLabel:
+        text: Deal to merge with
+    - type: DirectNullable
+      name: LeadingDeal
+      entity: Deal
+      defaultLabel:
+        text: Leading deal (target)
+executeCondition: (model, db, ctx) => Access.MayWrite(ctx, db) && Scope.CanUse(db, ctx, model.Deal, model.OtherDeal, model.LeadingDeal) && (model.Deal == null || (Scope.CanViewDeal(db, ctx, model.Deal) && DealSplitMerge.IsOpen(model.Deal))) && (model.OtherDeal == null || (Scope.CanViewDeal(db, ctx, model.OtherDeal) && DealSplitMerge.IsOpen(model.OtherDeal))) && (model.LeadingDeal == null || (Scope.CanViewDeal(db, ctx, model.LeadingDeal) && DealSplitMerge.IsOpen(model.LeadingDeal)))

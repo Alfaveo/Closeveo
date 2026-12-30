@@ -1,0 +1,10 @@
+title:
+  text: Fill in countries
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = CompanyCountry.FillAll(db);
+      return new CommandResult(true, result.Describe());
+  }

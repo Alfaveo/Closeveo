@@ -1,0 +1,6 @@
+entity: DocumentType
+elements:
+  - type: Stack
+    elements:
+      - type: Field
+        property: Name

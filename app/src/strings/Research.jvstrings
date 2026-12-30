@@ -1,0 +1,127 @@
+translations:
+  - name: Company
+    default: No company.
+  - name: Analysis
+    default: No analysis.
+  - name: CompanyResearchSwitchedOffFeature
+    default: Company research is switched off (Feature Research).
+  - name: FillCompanyNameWebRegistration
+    default: Fill in the company name, its web or its registration number first.
+  - name: ResearchCompanyAlreadyRunningResearch
+    default: The research of this company is already running - the Research tab shows it when it is done.
+  - name: TodaySLimitCompanyResearch
+    default: Today's limit of {0} company research runs is used up (Feature Research). Try again tomorrow.
+  - name: TodaySLimitCompanyResearch2
+    default: Today's limit of {0} company research runs of {1} is used up. Try again tomorrow.
+  - name: ResearchStartedResearchTabShows
+    default: Research started. The Research tab shows the facts in a few minutes.
+  - name: ResearchRowCarriesReportId
+    default: The research row carries no report id.
+  - name: ResearchReportLongerExists
+    default: Research report {0} no longer exists.
+  - name: ResearchSwitchedOffFeatureResearch
+    default: research is switched off (Feature Research)
+  - name: RobotsTxtDoesAllow
+    default: robots.txt of {0} does not allow {1}
+  - name: MoreThanRedirects
+    default: more than {0} redirects
+  - name: ContentTypeImage
+    default: content type '{0}' is not an image
+  - name: ContentTypeTextPage
+    default: content type '{0}' is not a text page
+  - name: ImageOverMb
+    default: the image is over {0} MB
+  - name: AnswerWithinS
+    default: no answer within {0:0} s
+  - name: LabelName
+    default: Name
+  - name: LabelRegistrationNumber
+    default: Registration number
+  - name: LabelVat
+    default: VAT
+  - name: LabelCountry
+    default: Country
+  - name: LabelWeb
+    default: Web
+  - name: LabelIndustry
+    default: Industry
+  - name: LabelEmployees
+    default: Employees
+  - name: LabelFounded
+    default: Founded
+  - name: LabelStreet
+    default: Street
+  - name: LabelCity
+    default: City
+  - name: LabelZip
+    default: ZIP
+  - name: LabelLinkedin
+    default: LinkedIn
+  - name: LabelProducts
+    default: Products and services
+  - name: LabelCustomers
+    default: Customers
+  - name: LabelLocations
+    default: Locations
+  - name: LabelLanguages
+    default: Languages
+  - name: LabelLogoUrl
+    default: Logo
+  - name: LabelBrandColors
+    default: Brand colours
+  - name: DropNotObject
+    default: the answer is not a JSON object
+  - name: DropNotJson
+    default: the answer is not valid JSON ({0})
+  - name: DropNotAllowed
+    default: "{0}: not an allowed field"
+  - name: DropSecondValue
+    default: "{0}: a second value"
+  - name: DropSourceNotRead
+    default: "{0}: the source '{1}' was not read in this run"
+  - name: DropRegisterOnly
+    default: "{0}: only the business register may prove it"
+  - name: DropSummaryNoSource
+    default: "summary: no source read in this run"
+  - name: WhyNotIso
+    default: not an ISO 3166-1 alpha-2 code
+  - name: WhyNotWeb
+    default: not a web address
+  - name: WhyOnlyLinkedin
+    default: only a linkedin.com/company/ page
+  - name: WhyNotNumber
+    default: not a number
+  - name: WhyNoHex
+    default: no hex colour
+  - name: NoFactFound
+    default: No fact with a source was found.
+  - name: LeftOut
+    default: "Left out:"
+  - name: SearchNoTool
+    default: no search tool is configured (Feature Research.SearchTool)
+  - name: SearchFailed
+    default: "search failed: {0}"
+  - name: SearchHttp
+    default: "search answered HTTP {0}: {1}"
+  - name: SearchNotJson
+    default: "search answer is not JSON: {0}"
+  - name: HomePageUnreadable
+    default: "the home page {0} could not be read: {1}"
+  - name: RunStoppedNoAnswer
+    default: The run stopped without an answer (the application restarted or the run was swept).
+  - name: TabNoResearch
+    default: No research yet.
+  - name: TabStalled
+    default: The research started {0} stopped without an answer. Run it again.
+  - name: TabRunning
+    default: Research is running (started {0}). This tab shows the facts when it is done.
+  - name: TabFailed
+    default: "The research of {0} failed: {1}"
+  - name: TabDone
+    default: Research of {0}, {1}, {2} turn(s), {3} tool call(s)
+  - name: TabNothingWritten
+    default: ". Nothing was written: the fields were filled already or nothing was proven."
+  - name: TabFilled
+    default: ". Filled: {0}."
+  - name: TabEarlierRuns
+    default: "{0} earlier run(s)."
