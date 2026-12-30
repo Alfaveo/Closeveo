@@ -4,13 +4,11 @@ Closeveo is a B2B sales CRM built with [Jetveo](https://jetveo.io/). Try it loca
 
 ## Run the demo
 
-1. [Install the Jetveo CLI](https://jetveo.io/starter#install). Skip the starter app.
-2. [Download Closeveo](https://github.com/Alfaveo/Closeveo/archive/refs/heads/main.zip) and unzip it.
-3. Open a terminal in the extracted `Closeveo-main/app` folder and run
+[Install the Jetveo CLI](https://jetveo.io/starter#install), then run this command in a terminal.
 
-   ```sh
-   jv dev
-   ```
+```sh
+jv dev https://github.com/Alfaveo/Closeveo
+```
 
 Open [localhost:8180](http://localhost:8180) and select **Demo Owner**. If prompted, sign in with `demo@example.com` and password `demo`.
 
